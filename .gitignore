@@ -1,0 +1,14 @@
+# macOS and AppleDouble files on external volumes
+.DS_Store
+._*
+# Xcode and Swift build products
+.build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcarchive
+*.dSYM/
+# Local signing material
+*.p12
+*.mobileprovision
+*.provisionprofile
