@@ -9,7 +9,8 @@ let package = Package(
         .library(name: "PixelArt", targets: ["PixelArt"]),
         .executable(name: "PixelLife", targets: ["PixelLife"]),
         .executable(name: "PixelCheck", targets: ["PixelCheck"]),
-        .executable(name: "EpochCheck", targets: ["EpochCheck"])
+        .executable(name: "EpochCheck", targets: ["EpochCheck"]),
+        .executable(name: "InstallerArt", targets: ["InstallerArt"])
     ],
     targets: [
         .target(name: "WorldCore"),
@@ -17,6 +18,7 @@ let package = Package(
         .executableTarget(name: "PixelLife", dependencies: ["WorldCore", "PixelArt"]),
         .executableTarget(name: "PixelCheck", dependencies: ["PixelArt", "WorldCore"]),
         .executableTarget(name: "EpochCheck", dependencies: ["WorldCore"], path: "Tests/EpochCheck"),
+        .executableTarget(name: "InstallerArt", dependencies: ["PixelArt", "WorldCore"], path: "Tools/InstallerArt"),
         .testTarget(name: "PixelLifeTests", dependencies: ["PixelArt", "WorldCore"])
     ]
 )

@@ -1,5 +1,7 @@
 # 一寸文明 · Pixel Life
 
+[下载 macOS 通用安装盘（5.5 MB）](https://github.com/10166/pixel-life/releases/download/v1.0/Pixel-Life-1.0-universal.dmg) · [1.0 发行说明](https://github.com/10166/pixel-life/releases/tag/v1.0) · [54 秒看完《一枚铜铃》](https://github.com/10166/pixel-life/releases/download/v1.0/Pixel-Life-1.0-Bell.mp4)
+
 六个人带着两只羊在河边生起火。你可以给牧场下一场雨，也可以让他们自己决定去处。几百个游戏日以后，北门站的末班高铁滑进暮色，报站前响起的两声，还是开局那枚羊铃。
 
 这是一个运行在 macOS 14 及以上版本的原生菜单栏游戏。地面默认贴着 Dock 上沿，高 **20 pt**，另有 28 和 36 pt 两档。天空透明，只让小太阳和月牙探出屋顶。平时点击、拖拽都会穿过地面，桌面可用区域保持不变。
@@ -8,7 +10,11 @@
 
 ## 现在就玩
 
-本机已构建时可直接打开 [一寸文明.app](build/一寸文明.app)。第一次从源码启动可在仓库根目录执行下面的命令。
+在 macOS 14 或更高版本上打开 DMG，把左边的「一寸文明」拖到右边的「应用程序」，拷贝完成后推出磁盘，从「应用程序」启动。Apple 芯片和 Intel Mac 使用同一个安装包。
+
+![安装示意，拖动左边的小屋图标到右边的应用程序文件夹](docs/media/Install.png)
+
+**签名说明**　本版采用本地临时签名，未经 Apple 公证。本机 Gatekeeper 分发检查未通过，从网上下载后系统可能阻止打开。可以用 Swift 6 工具链从源码运行。在仓库根目录执行下方命令，应用会生成在 `build/一寸文明.app`。
 
 ```sh
 make run
@@ -64,10 +70,10 @@ make run
 
 | 样片 | 内容 | 时长 |
 | --- | --- | ---: |
-| [一枚铜铃](build/一寸文明-一枚铜铃.mp4) | 同步近景与全景的六代短片 | 54 秒 |
-| [第一场雨](build/河湾三幕/第一场雨.mp4) | 牧场、红布与来年的第一场春雨 | 29.75 秒 |
-| [第一束电](build/河湾三幕/第一束电.mp4) | 从落点到导体和街灯 | 27.5 秒 |
-| [第二次仰望](build/河湾三幕/第二次仰望.mp4) | 升空、遗迹、重生与回信 | 51.125 秒 |
+| [一枚铜铃](https://github.com/10166/pixel-life/releases/download/v1.0/Pixel-Life-1.0-Bell.mp4) | 同步近景与全景的六代短片 | 54 秒 |
+| [第一场雨](https://github.com/10166/pixel-life/releases/download/v1.0/Pixel-Life-1.0-Rain.mp4) | 牧场、红布与来年的第一场春雨 | 29.75 秒 |
+| [第一束电](https://github.com/10166/pixel-life/releases/download/v1.0/Pixel-Life-1.0-Lightning.mp4) | 从落点到导体和街灯 | 27.5 秒 |
+| [第二次仰望](https://github.com/10166/pixel-life/releases/download/v1.0/Pixel-Life-1.0-Star.mp4) | 升空、遗迹、重生与回信 | 51.125 秒 |
 
 ## 构建、运行和测试
 
@@ -79,7 +85,7 @@ make run                    # 构建后在后台启动
 make lab                    # 独立试验场，切时代、天气、列车与虚拟感应
 make test                   # 模拟、存档、绘图、交互与叙事回归
 make unit                   # Swift Testing
-make verify                 # 工程、回归、100 种子、画册、界面、影片写入、桌面与特效检查
+make verify                 # 工程、回归、两批快速推演、画册、原生界面、影片、桌面与特效检查
 make sweep COUNT=10000      # 固定种子批量推演
 make epochs COUNT=10000 START=10000  # 并行快进两纪，核对存档、回信和第二次发射
 make compare                # 六时代逐一比较直接绘制和场景复用的 CPU 时间
@@ -89,11 +95,16 @@ make film                   # 输出《一枚铜铃》，逐帧解码验证
 make stories                # 输出河湾三幕，验证中断恢复和音画完整性
 make media                  # 刷新 README 和验收记录的原生截图
 make release                # 含 arm64 和 x86_64 的 app、ZIP 与 SHA-256
+make dmg                    # 重建通用包，绘制安装盘并挂载、拷贝、启动验证
+make dmg-existing           # 直接使用已验证的通用应用包，重做安装盘
+make check-dmg              # 复验最近一次本机生成的安装盘
 make source                 # 源码 ZIP，解压到空目录重新构建并运行回归和 Swift Testing
 make report                 # 汇总与当前应用和源码一致的原生诊断，不重建应用
 ```
 
-`make app` 和依赖它的目标默认生成本机架构。如要带走通用包，最后执行 `make release`。产物为本地临时签名，未做 Developer ID 签名或 Apple 公证。当前工作区的[通用压缩包](build/一寸文明-macOS.zip)和[校验文件](build/一寸文明-macOS.zip.sha256)由构建生成。另有[可独立构建的源码包](build/一寸文明-源码.zip)，含原稿、美术、测试和 Xcode 工程。应用包、样片、独立测试世界和日志均不提交进源码仓库。
+`make app` 和依赖它的目标默认生成本机架构。要带走通用包，最后执行 `make release` 或 `make dmg`。制作 DMG 另需 Python 3.11 及以上，首次会在 `.build/` 中安装两个按 SHA-256 固定的 Finder 元数据工具。游戏和常规编译没有这些依赖。发布页面也提供[通用 ZIP](https://github.com/10166/pixel-life/releases/download/v1.0/Pixel-Life-1.0-macOS.zip)和[校验清单](https://github.com/10166/pixel-life/releases/download/v1.0/SHA256SUMS.txt)。
+
+`make source` 会生成 `build/一寸文明-源码.zip`，含设计原稿、美术、测试、安装盘工具和 Xcode 工程。应用包、样片、独立测试世界和日志均不提交进源码仓库。
 
 ## 存档、联网与权限
 
@@ -118,5 +129,6 @@ make report                 # 汇总与当前应用和源码一致的原生诊�
 | [PixelLife](Sources/PixelLife) | AppKit 菜单与透明面板、IOSurface、Core Animation、Metal 轮廓、SpriteKit、SwiftUI 近景和系统感应 |
 | [PixelCheck](Sources/PixelCheck) | 无界面回归、批量统计、性能基准、图标、透明画册与样片导出 |
 | [Tests](Tests) | Swift Testing 单元测试与两纪并行推演工具 |
+| [InstallerArt](Tools/InstallerArt) | 与游戏共用的像素素材、安装盘背景、磁盘图标和拖动示意 |
 
 增删 Swift 文件或修改故事原文后，使用 `make project` 同步工程和故事，再用 `make check-project` 核对。设计原稿保留在[开发提示](START-HERE.md)、[产品与工程设计](docs/Pixel-Life.md)、[分时代规范](docs/Era-Art.md)和[苇湾故事集](docs/Pixel-Life-Stories.md)。

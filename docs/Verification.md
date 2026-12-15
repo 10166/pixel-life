@@ -19,7 +19,7 @@
 | 两段故事相遇 | [十二段小景](media/BaysideStories.png) · [四篇相逢](media/Meetings.png) · [停在渡船挑灯的一帧](media/Ferry.png) · [船灯明信片](media/Lamp.png) |
 | 遗产与新纪元 | [旧物图录](media/Archive.png) · [十七件旧物](media/Keepsakes.png) · [在轨](media/InOrbit.png) · [废墟和复绿](media/Rebirth.png) · [第二次仰望](media/FirstStar.png) · [放映手册](media/FilmGuide.png) |
 
-美术对照图采用实色衬底便于看清轮廓。常驻层的天空是透明像素。`make gallery` 另生成 [18 张透明原图](../build/Gallery/matrix)，`make preview` 保存[原生界面和明信片](../build/Preview)。诊断只采集游戏自己的视图。
+美术对照图采用实色衬底便于看清轮廓。常驻层的天空是透明像素。`make gallery` 另生成 18 张透明原图，位于 `build/Gallery/matrix`。`make preview` 在 `build/Preview` 保存原生界面和明信片。诊断只采集游戏自己的视图。
 
 ## 发行包与可复现性
 
@@ -31,10 +31,22 @@
 
 | 本次发行物 | SHA-256 |
 | --- | --- |
-| [通用 ZIP](../build/一寸文明-macOS.zip) | `1c8ffa8d4edfa9d2444173aef86b03679c3f818300cf5c5112a449cf42a62dd1` |
+| [主题安装盘](https://github.com/10166/pixel-life/releases/download/v1.0/Pixel-Life-1.0-universal.dmg) | `10aacb31f42d13e576f06f8bb00c4d8f113682b74f487ff259ff4e931b560051` |
+| [通用 ZIP](https://github.com/10166/pixel-life/releases/download/v1.0/Pixel-Life-1.0-macOS.zip) | `1c8ffa8d4edfa9d2444173aef86b03679c3f818300cf5c5112a449cf42a62dd1` |
 | 应用包内 `Contents/MacOS/PixelLife` | `603c573c438137e2cc9f1aefc68bb412e316d4f5eddb72e65804bb02a5158142` |
 
-发布文件由构建产生。新解压的源码目录需要先生成对应文件，再使用指向 `build/` 的链接。重新构建时临时签名和二进制标识可能改变。
+重新构建时临时签名、磁盘的创建时间和二进制标识可能改变。[校验清单](https://github.com/10166/pixel-life/releases/download/v1.0/SHA256SUMS.txt)对应 1.0 发布页的附件。
+
+### 安装窗口与分发
+
+![星空下的牧场和发射架，安装时把游戏图标拖向右侧](media/Installer.png)
+
+[安装美术](../Tools/InstallerArt)复用了人物、羊、磨坊、蒸汽列车与航天建筑。[磁盘图标](media/Volume.png)单独画了载着营地的小硬盘。上图在排版时合成了系统图标，实际图标与标签由 Finder 绘制。[拖动示意](media/Install.png)共 43 帧，播放两遍。安装盘用静态双分辨率 TIFF，不含自启动脚本。
+
+- 用只读方式挂载最终压缩镜像，核对 760 × 480 pt 窗口、112 pt 图标、两个可见项目及右侧符号链接 `/Applications`。macOS 在重新挂载后能分别解析背景别名和书签，AppKit 读到 760 × 480 和 1520 × 960 两个像素尺寸。
+- 把应用复制到新的临时安装目录，逐文件核对 SHA-256、双架构、执行权限与严格代码签名。推出镜像后，LaunchServices 能启动安装副本。探针以菜单栏模式运行，保持原前台应用并按时退出。没有写入系统的应用程序目录。
+- 本机锁屏时通过读回 Finder 布局、系统图片解码和真实文件复制检查安装流程。没有手动拖拽，也没有把合成图当作 Finder 截屏。
+- 镜像和应用都是本地临时签名。本机没有 Developer ID 证书，未做 Apple 公证。两者都通过了 `codesign --verify --strict`，`spctl` 对这两件发行物的分发评估均返回 `rejected`。
 
 ## 固定种子与自然演进
 
@@ -86,7 +98,7 @@ CPU 取 `getrusage` 的用户态与内核态 CPU 时间，100% 代表一个核�
 - **沿河耕作的十分钟漫游，种子 1** 在 568.12 秒首次入轨。施放陨星后 13.34 秒，7 位新居民看见「不落星」。
 - **自动取景并截图，种子 1206** 在 566.21 秒首次入轨。施放陨星后 13.31 秒，8 位新居民看见「不落星」。截至重生已取景 64 次，三代列车均停靠。卫星第二次闪光时，镜头同时留住孩子和旧卫星。
 
-每轮诊断在 `.build/Checks/` 下保留启动参数、原始日志、起止时间与 SHA-256。`make report` 仅汇总当前二进制和当前 Swift 源码均匹配的已完成任务，生成[验收记录](../build/验收记录.json)和[定时采样](../build/性能采样.csv)。长测还核对最终存档中的纪元、步数与人口。缺项会列出，换过二进制的往期结果不填入当前成绩。
+每轮诊断在 `.build/Checks/` 下保留启动参数、原始日志、起止时间与 SHA-256。`make report` 仅汇总当前二进制和当前 Swift 源码均匹配的已完成任务，生成 `build/验收记录.json` 和 `build/性能采样.csv`。长测还核对最终存档中的纪元、步数与人口。缺项会列出，换过二进制的往期结果不填入当前成绩。
 
 ### 进站、升空与第二次仰望
 
@@ -131,14 +143,14 @@ CPU 取 `getrusage` 的用户态与内核态 CPU 时间，100% 代表一个核�
 
 | 原生样片 | 帧数 | 片长 |
 | --- | ---: | ---: |
-| [一枚铜铃](../build/一寸文明-一枚铜铃.mp4) | 1,296 | 54 秒 |
-| [第一场雨](../build/河湾三幕/第一场雨.mp4) | 714 | 29.75 秒 |
-| [第一束电](../build/河湾三幕/第一束电.mp4) | 660 | 27.5 秒 |
-| [第二次仰望](../build/河湾三幕/第二次仰望.mp4) | 1,227 | 51.125 秒 |
+| [一枚铜铃](https://github.com/10166/pixel-life/releases/download/v1.0/Pixel-Life-1.0-Bell.mp4) | 1,296 | 54 秒 |
+| [第一场雨](https://github.com/10166/pixel-life/releases/download/v1.0/Pixel-Life-1.0-Rain.mp4) | 714 | 29.75 秒 |
+| [第一束电](https://github.com/10166/pixel-life/releases/download/v1.0/Pixel-Life-1.0-Lightning.mp4) | 660 | 27.5 秒 |
+| [第二次仰望](https://github.com/10166/pixel-life/releases/download/v1.0/Pixel-Life-1.0-Star.mp4) | 1,227 | 51.125 秒 |
 
 ## 如何复跑
 
-先在仓库执行 `make verify`。如需验证发布文件，最后运行 `make release`，之后直接调用诊断脚本，避免其他目标按本机架构重新打包。
+先在仓库执行 `make verify`。如要重建安装盘，最后运行 `make dmg`。之后直接调用诊断脚本，避免其他目标按本机架构重新打包。
 
 ```sh
 make verify
@@ -146,7 +158,8 @@ make sweep COUNT=10000
 make epochs COUNT=10000 START=10000
 make compare
 make film stories
-make release
+make dmg
+make check-dmg
 xcrun swift Scripts/launch-check.swift
 python3 Scripts/lock-check.py
 

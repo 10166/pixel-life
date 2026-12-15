@@ -17,9 +17,9 @@ files = [Path(p) for p in (
     "Package.swift", "Makefile", "START-HERE.md", "README.md", ".gitignore",
     "PixelLife.xcodeproj/project.pbxproj",
     "PixelLife.xcodeproj/xcshareddata/xcschemes/PixelLife.xcscheme",
-    "Resources/AppIcon.icns", "Resources/Info.plist",
+    "Resources/AppIcon.icns", "Resources/Info.plist", "Scripts/requirements-dmg.txt",
 )]
-for pattern in ("Sources/*/*.swift", "Tests/*/*.swift", "Scripts/*.py", "Scripts/*.swift",
+for pattern in ("Sources/*/*.swift", "Tests/*/*.swift", "Tools/*/*.swift", "Scripts/*.py", "Scripts/*.swift",
                 "Scripts/*.sh", "docs/*.md", "docs/media/*.png"):
     for p in root.glob(pattern):
         item = p.relative_to(root)
