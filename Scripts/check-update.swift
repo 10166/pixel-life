@@ -63,7 +63,8 @@ struct UpdateCheck {
         if release.version == "1.0.1" || CommandLine.arguments.contains("--legacy") { oldVersion = "1.0" }
         else if release.version == "1.1" || CommandLine.arguments.contains("--v101") { oldVersion = "1.0.1" }
         else if release.version == "1.1.1" || CommandLine.arguments.contains("--v11") { oldVersion = "1.1" }
-        else { oldVersion = "1.1.1" }
+        else if release.version == "1.2" || CommandLine.arguments.contains("--v111") { oldVersion = "1.1.1" }
+        else { oldVersion = "1.2" }
         let baseline = root.appendingPathComponent(".build/Release-"+oldVersion+"/build/一寸文明.app")
         if fm.fileExists(atPath:baseline.path) {
             try run("/usr/bin/ditto",[baseline.path,destination.path])
@@ -71,7 +72,7 @@ struct UpdateCheck {
             try run("/usr/bin/ditto",[latest.path,destination.path])
             let info = destination.appendingPathComponent("Contents/Info.plist").path
             try run("/usr/bin/plutil",["-replace","CFBundleShortVersionString","-string",oldVersion,info])
-            let oldBuild = ["1.0":"1","1.0.1":"2","1.1":"3","1.1.1":"4"][oldVersion] ?? "1"
+            let oldBuild = ["1.0":"1","1.0.1":"2","1.1":"3","1.1.1":"4","1.2":"5"][oldVersion] ?? "1"
             try run("/usr/bin/plutil",["-replace","CFBundleVersion","-string",oldBuild,info])
             try run("/usr/bin/codesign",["--force","--sign","-","--timestamp=none","--options","runtime",destination.path])
         }
@@ -120,12 +121,12 @@ struct UpdateCheck {
         let resumed = try saved(saves)
         try require(resumed.seed == oldSave.seed && resumed.tick>oldSave.tick,"Save didn't advance")
         try require(try Installation(at:destination) == expected,"New version not installed")
-        if (oldPlist?["version"] as? Int) == 1 && expected.version != "1.0.1" {
-            let copy = try Data(contentsOf:saves.appendingPathComponent("Archive-v1/bay.plist"))
+        if let version = oldPlist?["version"] as? Int, version < 3 {
+            let copy = try Data(contentsOf:saves.appendingPathComponent("Archive-v\(version)/bay.plist"))
             let current = try Data(contentsOf:saves.appendingPathComponent("bay.plist"))
             let plist = try PropertyListSerialization.propertyList(from:current,format:nil) as? [String:Any]
-            try require(copy == original && (plist?["version"] as? Int) == 2,"v1 migration backup mismatch")
-            print("PASS preserved exact original game bytes on v1 → v2 migration")
+            try require(copy == original && (plist?["version"] as? Int) == 3,"v\(version) migration backup mismatch")
+            print("PASS preserved exact original game bytes on v\(version) → v3 migration")
         }
         print("PASS \(local ? "checkout" : "temporary volume") · \(before.version) → \(expected.version), LaunchServices in-place restart, seed \(resumed.seed) tick \(oldSave.tick) → \(resumed.tick)")
     }

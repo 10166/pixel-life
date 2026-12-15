@@ -6,31 +6,65 @@ import WorldCore
 struct LastLightStrip {
     private var panel: Raster?
     private var key: Identity?
+    private var lit: Raster?
+    private var after: Raster?
+    private var witness: (seed: UInt64, epoch: Int, tick: Int, image: Raster)?
     private struct Identity: Equatable {
         let width, height, lamps: Int
         let region: Homeland
         let dawn: SafeHaven?
+        let origin: Nightfall?
+        let seed: UInt64
     }
 
-    mutating func paint(_ place: LastLight, view: Viewport, input: SceneInput) -> Raster {
+    mutating func remember(_ image: Raster, town: World) {
+        if key != nil { self = LastLightStrip() }
+        if town.nightWarning {
+            witness = (town.seed,town.epoch,town.tick,image)
+        } else if witness != nil { witness = nil }
+    }
+
+    mutating func paint(_ place: LastLight, world: World, view: Viewport, input: SceneInput) -> Raster {
         let w = view.width, h = input.groundOnly ? view.band : view.height
-        let identity = Identity(width:w,height:h,lamps:place.rescued.count,region:place.region,dawn:place.ending)
+        let identity = Identity(width:w,height:h,lamps:place.rescued.count,region:place.region,
+                                dawn:place.ending,origin:place.origin,seed:world.seed)
         if key != identity {
-            panel = Raster.ruinedStrip(place,w,h)
+            let prior = world.beforeNight(place)
+            var renderer = Strip()
+            var setup = SceneInput(time:0,light:.init(hour:16))
+            setup.reduced = true
+            setup.groundOnly = input.groundOnly
+            setup.weather = .clear
+            let empty = renderer.paintTown(prior,in:view,input:setup,vacant:true)
+            panel = empty.ruinedStrip(place)
+            lit = nil
+            after = nil
+            if place.phase == .incoming {
+                if let last = witness, last.seed == world.seed, last.epoch == world.epoch,
+                   last.tick+1 == place.origin?.tick, last.image.width == w && last.image.height == h {
+                    lit = last.image
+                } else {
+                    setup.light = input.light
+                    setup.weather = prior.weather
+                    setup.vehicle = World.center(World.stationTile)
+                    lit = renderer.paintTown(prior,in:view,input:setup)
+                }
+                lit?.keepLowestRows(view.band)
+            }
             key = identity
         }
         var r = panel!
         let frame = input.reduced ? 0 : Int(max(0,input.time)*12)%864_000
-        let focus = Int((place.position(fraction:input.radioFraction)*Double(w)/Double(LastLight.length)).rounded())
+        let focus = Int(LastLight.bank(place.position(fraction:input.radioFraction))*Double(w))
         for site in Refuge.allCases {
-            let x = site.position*w/LastLight.length
+            let x = place.dockX(site.position,width:w)
             let y = site == .relay ? 38 : (site == .garden ? 31 : 26)
             let ready = place.rescued.contains(site) || (site == place.target && place.phase == .escort)
             let bright = ready || input.reduced || (frame/3)%4 < 2
             r.rect(x-1,y-1,3,2,bright ? (ready ? 0xc6f898 : 0xffae4e) : 0x97392c)
             if bright { r.halo(x,y,7,ready ? 0xbaff85 : 0xff8635,143) }
         }
-        let origin = LastLight.shelter*w/LastLight.length
+        let origin = place.dockX(LastLight.shelter,width:w)
         if place.ending == .passage {
             let age = input.reduced ? 190 : min(place.age,190)
             r.rescueBoat(origin-87+age/5,5,phase:frame/2)
@@ -49,6 +83,22 @@ struct LastLightStrip {
         let u = focus + max(0,11-abs(focus-origin)/2)
         r.miniatureRescue(place,at:u,frame:frame)
         r.keepLowestRows(view.band)
+        if let progress = place.wave(input.radioFraction,reduced:input.reduced) {
+            if place.restoring && after == nil {
+                var renderer = Strip()
+                var setup = SceneInput(time:input.time,light:input.light)
+                setup.reduced = true
+                setup.groundOnly = input.groundOnly
+                var street = renderer.paintTown(world,in:view,input:setup)
+                if let end = place.ending { street.northGateMemory(end,station:origin,step:0) }
+                street.keepLowestRows(view.band)
+                after = street
+            }
+            if let source = place.restoring ? after : lit {
+                let fault = place.restoring ? World.stationTile : (place.origin?.fault ?? World.stationTile)
+                return r.outage(source,progress:progress,origin:Corridor(width:w).center(fault),restoring:place.restoring)
+            }
+        }
         return r
     }
 }
@@ -60,11 +110,13 @@ private extension Raster {
         if place.phase == .escort, let site = place.target {
             for i in 0..<site.group {
                 let u = x-side*(11+10*i)
-                let traveler = Raster.pedestrian(color:[0x72a8b7,0xf07d55,0xbcc769][i],layer:false,phase:step+i)
+                let role = site.travelers[i]
+                let color: Ink = [0xffba42,0x72a8b7,0xf07d55,0xbcc769,0xd6935f,0x79afb8,0x9992bf][role]
+                let traveler = Raster.pedestrian(place,role:role,color:color,phase:step+i)
                 stamp(traveler,x:u-5,y:5,flip:place.west)
             }
         }
-        let light = Raster.pedestrian(color:0xffba42,layer:true,phase:place.walking ? step : 0)
+        let light = Raster.pedestrian(place,role:0,color:0xffba42,phase:place.walking ? step : 0)
         let buddy = x+side*(place.phase == .searching ? 14+abs(step%12-6) : 13)
         var dog = Raster(width:12,height:9)
         dog.box(2,2,8,4,0xc48542,Patina.night)
@@ -79,7 +131,9 @@ private extension Raster {
         halo(x+4*side,11,4,Patina.lamp,93)
     }
 
-    static func pedestrian(color: Ink, layer: Bool, phase: Int) -> Raster {
+    static func pedestrian(_ place: LastLight, role: Int, color: Ink, phase: Int) -> Raster {
+        let id = place.origin?.crew[role] ?? role
+        let stage = place.origin?.stages[role] ?? .adult
         var p = Raster(width:11,height:16)
         let d = Patina.night, bob = phase%4 > 1 ? 1 : 0
         let s = 1+phase%3
@@ -91,64 +145,75 @@ private extension Raster {
         p.box(2,3+bob,7,8,color,d)
         p.box(3,8+bob,7,7,color,d)
         p.rect(5,9+bob,5,4,d)
-        p.rect(6,9+bob,3,3,0xffcb83)
+        p.rect(6,9+bob,3,3,Self.complexion(id))
+        if stage == .elder { p.rect(5,9+bob,1,3,0xeee1cb) }
         p.dot(8,10+bob,d)
         p.rect(5,13+bob,3,1,color.mixed(Patina.white,111))
-        p.rect(3,8+bob,4,1,0xb64625)
-        if layer {
+        p.rect(3,8+bob,4,1,Self.familyScarf(id))
+        if role == 0 {
             p.box(0,4+bob,4,6,0x704329,d)
             p.rect(0,7+bob,3,1,0xe3974b)
             p.rect(6,5+bob,4,2,d)
             p.rect(9,6+bob,2,2,Patina.white)
         }
+        if stage == .child {
+            var child = Raster(width:11,height:13)
+            for x in 1...9 {
+                for y in 0..<child.height {
+                    let c = p.read(5+(x-5)*5/4,y*5/4)
+                    if c != 0 { child.dot(x,y,c) }
+                }
+            }
+            return child
+        }
         return p
     }
 
-    static func ruinedStrip(_ place: LastLight, _ w: Int, _ h: Int) -> Raster {
-        var r = Raster(width:w,height:h)
-        let safe = LastLight.shelter*w/LastLight.length
-        let wreck = Refuge.tram.position*w/LastLight.length
-        let garden = Refuge.garden.position*w/LastLight.length
-        let mast = Refuge.relay.position*w/LastLight.length
+    func ruinedStrip(_ place: LastLight) -> Raster {
+        let w = width
+        var r = Raster(width:w,height:height)
+        let safe = place.dockX(LastLight.shelter,width:w)
+        let wreck = place.dockX(Refuge.tram.position,width:w)
+        let garden = place.dockX(Refuge.garden.position,width:w)
+        let mast = place.dockX(Refuge.relay.position,width:w)
         let stops = [safe,wreck,garden,mast]
         let d = Patina.night
-        r.rect(0,0,w,4,0x263b39)
-        r.rect(0,4,w,1,0x69805c)
-        for i in stride(from:1,to:w,by:7) {
-            r.rect(i,1+fleck(i)%3,3,1,0x466461)
-            if fleck(i+1)%3 == 0 { r.thicket(i,5,4,2,Patina.moss) }
-        }
-        var x = 12
-        var building = 0
-        while x < w-7 {
-            let f = fleck(x*487)
-            let y = 12+(f%18)
-            if stops.allSatisfy({ abs(x-$0) > 36 }) {
-                if building%4 == 2 {
-                    r.waysideTree(x,5,15+f%10)
-                } else {
-                    r.rect(x-10,5,21,y,d)
-                    r.rect(x-9,6,19,y-1,0x405350)
-                    r.rect(x-9,6,6,y-1,0x2b3d3f)
-                    for i in stride(from:6,to:y,by:6) {
-                        for j in [-8,-2,4] {
-                            r.rect(x+j,i+1,4,4,d)
-                            if fleck(x+i+j)%3 == 0 { r.rect(x+j,i+3,2,2,0x87a096) }
-                        }
-                        r.rect(x-10,i,21,1,0x637260)
-                    }
-                    r.rect(x+5,y+5,1,4,d)
-                    r.ivy(x-10,y+4,8,min(y,13))
-                    r.ivy(x+4,y+3,6,7,Patina.moss)
-                    r.thicket(x+9,6,5,3)
-                    if building%3 == 0 { r.looseWire(x-26,17,x-9,y+3,sag:5,ink:d) }
-                }
-                building += 1
-            } else if stops.allSatisfy({ abs(x-$0)>17 }) {
-                r.thicket(x,7,9,6)
+        // Keep every roof, bridge pier and outcrop in its original column.
+        // A small ramp maps the former saturated signs onto damp stone.
+        let slate: [Ink] = [0x091a21,0x102b31,0x1a3436,0x25413e,0x3a5350,0x50665d,0x6a7f6e,0x819383]
+        var lastWire: (Int,Int)?
+        for x in 0..<w {
+            let tile = x*24/w
+            let water = place.origin?.ground[tile] == -1
+            var top = 0
+            for y in 0..<min(40,height) {
+                let pixel = read(x,y)
+                if pixel == 0 { continue }
+                let value = (Int(pixel>>16 & 255)*2 + Int(pixel>>8 & 255)*5 + Int(pixel & 255))/8
+                let warmth = place.ending == nil ? 0 : 45
+                let color = slate[value/32].mixed(0xffc471,warmth)
+                r.dot(x,y,water && y<6 ? color.mixed(0x42848a,92) : color)
+                top = y
             }
-            x += 22+(f>>4)%19
+            if top < 5 && !water { r.dot(x,4,0x646e55) }
+            let f = fleck(x*991)
+            if x%8 == 0 && !water {
+                if f%3 == 1 { r.thicket(x,5,5,2+f%4,Patina.moss) }
+                if f%4 == 0 && top > 14 {
+                    r.ivy(x,min(36,top-1),4+f%5,4+f%12,(f>>4)%4==0 ? Patina.moss : Patina.grove)
+                }
+            }
+            if x%35 == 7 && top > 20 && stops.allSatisfy({ abs(x-$0)>25 }) {
+                let y = min(37,top+1)
+                r.rect(x,y-4,1,6,d)
+                if let (u,v) = lastWire, x-u < 96 {
+                    r.looseWire(u,v,x,y,sag:4+f%6,ink:d)
+                }
+                lastWire = (x,y)
+            }
         }
+        // The submerged tram belongs to the ford. Signals and rescue
+        // crews travel between the same districts as their journal pins.
         r.strandedTram(wreck,5,compact:true)
         r.box(safe-19,5,39,16,0x734930,d)
         r.rect(safe-5,5,11,12,d)

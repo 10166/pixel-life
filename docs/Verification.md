@@ -21,11 +21,69 @@
 
 美术对照图采用实色衬底便于看清轮廓。常驻层的天空是透明像素。`make gallery` 另生成 18 张透明原图，位于 `build/Gallery/matrix`。`make preview` 在 `build/Preview` 保存原生界面和明信片。诊断只采集游戏自己的视图。
 
-## 1.2 · 余灯
+## 1.3 · 北门停电的那一夜
 
-![搜救队走过北门的钟楼和积水的末班车](media/LastLight.png)
+![同一处北门从停电、搜救到复明，底部同步显示 Dock 上的河湾](media/Blackout.png)
 
-[电台操作](media/SignalGuide.png) · [来电](media/DistressCall.png) · [避难所](media/Shelter.png) · [寻找信号](media/Tuning.png) · [返程](media/Escort.png) · [最后一度电](media/LastCharge.png) · [沿河点灯](media/LitWindows.png) · [向海发报](media/RescueBoat.png) · [清晨明信片](media/DawnCard.png) · [三地与桌面比例](media/LastLightBays.png)
+[手册](media/SignalGuide.png) · [普通河湾的预警](media/GridWarning.png) · [熄灯过程](media/DistressCall.png) · [避难所](media/Shelter.png) · [调频](media/Tuning.png) · [返程](media/Escort.png) · [最后一度电](media/LastCharge.png) · [沿河点灯](media/LitWindows.png) · [向海发报](media/RescueBoat.png) · [清晨明信片](media/DawnCard.png) · [复明](media/Morning.png) · [结局留档](media/NightJournal.png) · [三地北门和 Dock](media/LastLightBays.png)
+
+### 这一夜如何改变原来的城
+
+- 在电气和航天时代，电网瘫痪、太阳风暴或 AI 失控引发损失时，若至少八人幸存，北门会停电。自然触发每纪至多一次。第 15 格积水时主动落雷可以再次触发过载。测试覆盖了及时庇护、人口不足、尚未通电、其他灾因、灭绝以及同纪第二次事故。
+- 种子 79 在「风云变幻」下第 1,530 步遭遇 AI 失控。原来的 37 位居民还在，航天城退至电气都市。原窗口和原 Dock 同时熄灯。停电发生时存下八个人的身份、年龄和原街区的地形。搜救走同一座城的时钟，期间生产、科研和新风波暂停。人物回到北门后转去修复街区，粮仓、研究和时代都保留了损失。
+- [返程动画](media/LastLight.png)为 144 帧。上方过渡动画共 180 帧，按时间选取同一局的不同时刻，压缩为 15 秒。逐帧解码检查。无人操作的真实流程由停电到复明共 2,075 步，约 6 分 55 秒。主动发报或点灯还可提前重建。
+- 在独立原生窗口里验证了旧入口不可用、预警时写盘失败不会开始搜救、关窗后队伍继续走、查看编年史不打断进程、切换河湾保留原队伍与灾前存档。还在导出影片过程中提前重建，影片保留原选择。列车停在站台时，船旗和灯都能在窄、中、宽三种地面上辨认。
+
+### 快进与成对复验
+
+在同一组编译产物上连续运行六批校验，开始和结束均校验可执行文件及 WorldCore 源码的 SHA-256。从第一批启动到最后一批完成用时 12 分 02 秒，包含编译以外的准备和校验时间。
+
+| 种子 | 内容 | 结果 |
+| --- | --- | --- |
+| 0–9,999 | 无干预，平静岁月 | 10,000 局全部升空并重生，入轨日中位数 366，范围 358–378 |
+| 10,000–19,999 | 两纪，每局重载一次 | 20,000 次入轨，10,000 次重生和跨纪回信 |
+| 20,000–29,999 | 偶有风波，每局 600 日 | 100,711 起事件。7,500 局自行发展，6,707 局入轨，中位数第 455 日。另有 2,500 局接受救援 |
+| 30,000–39,999 | 每个种子在三地各运行 600 日 | 100,836 组事件、2,586 次重生。逐日比较居民和发展进度，三地一致 |
+| 40,000–49,999 | 10,000 局北门过载，另有 10,000 局不重载的对照 | 覆盖 1,728 种组合，1,656 局自动探路，收到 15,072 段留言，4,928 局点灯、5,072 局发报，复明再过一日仍与对照一致 |
+| 50,000–51,023 | 1,024 组各 1,200 日，切换结局并核对进度 | 4,096 次重载、6,356 次回看，341 局达到 512 条记录上限，948 组在后续纪元换过风土 |
+
+搜救组的 1,728 种组合来自两个时代、三种事件频率、三个地域、六种出发顺序、八种留言组合与两个结局。重载点分布在七个阶段。长线组在调频到一半时暂停、读档，检查离线不会推进，随后与连续运行的同一局逐日比较。除起始过载，后续 34,551 起风波中，自然进入余灯 590 次，分别有 131 次 AI 失控、230 次太阳风暴、229 次电网瘫痪。两项测试分别见[搜救脚本](../Tests/StormCheck/Signals.swift)与[跨纪对照](../Scripts/check-continuity.swift)。
+
+### 原生构建、旧档与安装
+
+- `make verify COUNT=256 JOBS=7`、影片、动图及绘制对照均通过。13 组 64 项 Swift 测试，180 组 Dock 几何、63 个手册入口、72 次原生视图取景、54 帧 Metal 与 CPU 逐像素对照、66 帧 SpriteKit 特效、100 次落雷及联网天气均通过。另测重复进程的写锁和 LaunchServices 后台启动。
+- 每轮 4,320 帧，比较 2,560 pt 宽、20 pt 高地面的直接绘制与背景复用。四轮 CPU 时间的中位数降低 19.84%–29.45%。航天时代每帧从 156.03 µs 降至 125.07 µs。这里仅测绘制函数。窗口、存档和模拟由实时时钟单独测量。
+- 从 1.2 版的 WorldCore 生成 14 份存档，包含未接听、在途、暂停、调频中、等待结局、结束和复绿。升级后保留原来的居民与编年史，14 份 `Archive-v2` 原件逐字节一致。7 份未结束的路线在本城下一次停电时继续。仅有邀请或已结束的存档不会产生新灾情。
+- [38 秒有声短片](https://github.com/10166/pixel-life/releases/download/v1.3/Pixel-Life-1.3-LastLight.mp4)共 912 帧和 912,000 个声音采样。另验证中断导出时保留原文件。只读挂载通用 DMG，核对 760 × 480 pt 的窗口、1× 和 2× 主题背景、两枚图标、应用程序链接、拷出启动、签名与包内文件。应用和安装盘均为临时签名，未经 Apple 公证。本机 Gatekeeper 分发检查拒绝了两者。实机锁屏期间仅在进程内检查鼠标事件。
+
+### 真实时钟下的搜救
+
+下面两次均从电气时代的北门过载开始。原生应用在独立目录运行，启用不可见的桌面窗口。内存记录为采样 RSS，CPU 百分之百对应一个核心。
+
+| 模式 | 时长 | 帧数 | 平均 CPU | 采样峰值 RSS | 最慢一帧 | 读档时 |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 仅桌面 | 345.01 秒 | 5,176 | 0.45% | 70.2 MiB | 4.81 ms | 第 1,846 步，八人会合 |
+| 桌面和近景 | 345.05 秒 | 8,281 | 2.87% | 121.0 MiB | 8.50 ms | 第 1,848 步，八人会合 |
+
+另用种子 79 跑了三次接续启动。第 1,530 步因 AI 失控断电。首次退出时走到第 1,634 步，北门有两人。第二次打开近景，走到第 3,257 步时八人到齐。选择向海发报并开始重建，第三次启动第 3,311 步确认复明，37 人的口粮已经进仓。用独立的 WorldCore 在相同节点逐项比较存档和编年史，结果一致。
+
+### 更新与分发
+
+在系统盘的临时目录和外置卷各测试 1.0、1.0.1、1.1、1.1.1、1.2 的真实应用副本。使用本地签名清单，验证替换、重启、同一份进度继续、损坏压缩包或图标时拒绝安装、替换后回退。每次升级的旧存档均按版本原样备份。1.0 自身没有检查更新入口，测试从外部执行替换。
+
+### 1.3 正式包
+
+| [下载与发行说明](https://github.com/10166/pixel-life/releases/tag/v1.3) | SHA-256 |
+| --- | --- |
+| 安装盘 | `8220f09db70de573ef9618c83a6a2421a3a63eb3872f2b406042d7aef7d602ae` |
+| 更新 ZIP | `20eacc16401bd1e1a285e266d967a58d76496bc81badf463f93d5f772773f2a0` |
+| 应用可执行文件 | `a72bc6e3d507766283dc6343646c35c7cd62f45a985026c812e5893384e14873` |
+| 应用内签名清单 | `a565f3ecd80222a723efdeccd243cf4422bdd48b6ae01128b5a12537b9898f36` |
+| 余灯短片 | `20481d4d93c08e218fc6abcc997e816bfafef0b8ef8748695ac7797677024c8b` |
+
+## 1.2 · 余灯（历史版本）
+
+以下数据只对应 [1.2 原始版本](https://github.com/10166/pixel-life/tree/v1.2)。1.3 已删除独立入口和挂断操作。最新玩法见[北门停电的那一夜](../README.md#北门停电的那一夜)。
 
 **从灾变到重启。** 用种子 79 让 AI 失控自然结算，航天时代倒退至电气都市，第 1,530 步收到呼救。用发行包的可执行文件接听，在搜救第 104 步正常退出。重启后打开近景，队伍继续找人，至第 1,727 步已接回六人，连同原有两人共八人在北门等待决定。期间河湾停在第 1,530 步。第三次启动返回河湾，5 秒后河湾走到第 1,555 步。逐步重演并比对两套时钟、存档和记录。
 
@@ -54,7 +112,7 @@
 
 ### 挂断之后，原世界过了一纪
 
-用 [跨纪对照脚本](../Scripts/check-continuity.swift) 运行种子 50,000–51,023。每个种子分两份，一份不接听，另一份调频到一半，暂停、挂断、存档。原河湾至少再过 120 天，进入下一纪后重新接听。每天比较人口、食物、经济、天气、地形、随机序列、危机、牧群与升空进度。来电会写入编年史，允许对应的记录编号不同。
+用 [1.2 的跨纪对照脚本](https://github.com/10166/pixel-life/blob/224dfd597d38db81525b147ba3a1724b51958622/Scripts/check-continuity.swift) 运行种子 50,000–51,023。每个种子分两份，一份不接听，另一份调频到一半，暂停、挂断、存档。原河湾至少再过 120 天，进入下一纪后重新接听。每天比较人口、食物、经济、天气、地形、随机序列、危机、牧群与升空进度。来电会写入编年史，允许对应的记录编号不同。
 
 - 1,024 组各跑 1,200 个游戏日，8 路并行耗时 61.59 秒。127 组因 AI 失控来电，227 组因太阳风暴，216 组因电网瘫痪。到第 635 天仍无来电的 454 组主动呼叫。
 - 挂断期间有 1,751 次时代倒退。179 组在测试投放陨星前自然重开。其余在挂断至少 90 天后、河湾安全时给两份世界同时施放陨星。998 组重连时原河湾已换了风土，电台仍在原地。调频剩余两步，走完后都听到了第一段留言。
@@ -312,8 +370,8 @@ CPU 取 `getrusage` 的用户态与内核态 CPU 时间，100% 代表一个核�
 ```sh
 make verify
 make sweep COUNT=10000
-make epochs COUNT=10000 START=10000 JOBS=6
-make storms COUNT=10000 START=20000 JOBS=5
+make epochs COUNT=10000 START=10000 JOBS=8
+make storms COUNT=10000 START=20000 JOBS=8
 make homelands COUNT=10000 START=30000 JOBS=8
 make signals COUNT=10000 START=40000 JOBS=8
 make continuity COUNT=1024 START=50000 JOBS=8
@@ -331,16 +389,17 @@ for test in smoke screening effects preview weather stress
 do
     bash Scripts/diagnose.sh "$test"
 done
-DURATION=300 bash Scripts/diagnose.sh profile
-BAND=36 DURATION=300 bash Scripts/diagnose.sh contrast
-DURATION=240 bash Scripts/diagnose.sh lens
-SEED=1 DURATION=630 bash Scripts/diagnose.sh journey
+DURATION=120 bash Scripts/diagnose.sh profile
+BAND=20 DURATION=120 bash Scripts/diagnose.sh contrast
+DURATION=180 bash Scripts/diagnose.sh lens
+SEED=1206 DURATION=630 bash Scripts/diagnose.sh journey
 SEED=1206 DURATION=630 bash Scripts/diagnose.sh guide
 
 SEED=1206 DURATION=345 bash Scripts/diagnose.sh radio
 SEED=1206 DURATION=345 bash Scripts/diagnose.sh radio-lens
 bash Scripts/check-radio.sh
-SEED=79 DURATION=3605 bash Scripts/diagnose.sh calamities
+python3 -B Scripts/check-natural.py
+SEED=79 DURATION=5405 bash Scripts/diagnose.sh calamities
 SEED=1206 DURATION=28805 bash Scripts/diagnose.sh soak
 SEED=1 DURATION=36005 bash Scripts/diagnose.sh standard
 python3 Scripts/report.py --complete --replay

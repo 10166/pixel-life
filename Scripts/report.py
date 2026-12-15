@@ -86,7 +86,9 @@ def inspect_run(kind, folder):
             first, last, phase, count, lens = re.findall(
                 r"\[radio\] begin=(\d+) end=(\d+) phase=(\w+) rescued=(\d+) lens=(\w+) rendered=true",log)[-1]
             rescue = saved["lastLight"]
-            if (int(first) != 0 or saved["tick"] != 0 or not rescue["connected"] or
+            if (int(first) != 0 or saved["tick"] != rescue["origin"]["tick"] + int(last) or
+                    rescue["origin"]["tick"] != 125 or len(set(rescue["origin"]["crew"])) != 8 or
+                    rescue["origin"]["epoch"] != saved["epoch"] or not rescue["connected"] or
                     not rescue["automatic"] or rescue["elapsed"] != int(last) or rescue["phase"] != phase or
                     (lens == "true") != (kind == "radio-lens")):
                 raise ValueError("invalid emergency campaign")
@@ -141,7 +143,7 @@ def inspect_run(kind, folder):
             result["shots_to_rebirth"] = int(re.findall(r"PASS guide (\d+) shots",log)[0])
     elif kind == "preview":
         result["native_views"] = log.count("PAGE ")
-        if not all("PAGE "+page in log for page in ["河湾近景","少一拍的歌","编年史","工坊","第二次仰望","手册-末日来电","余灯-来电","余灯-调频","余灯-沿河点灯","余灯-向海发报"]):
+        if not all("PAGE "+page in log for page in ["河湾近景","少一拍的歌","编年史","工坊","第二次仰望","手册-北门长夜","余灯-前夜","余灯-来电","余灯-调频","余灯-沿河点灯","余灯-向海发报","余灯-复明","余灯-年表"]):
             raise ValueError("missing views")
     elif kind == "effects":
         if "PASS SpriteKit" not in log:
@@ -151,7 +153,7 @@ def inspect_run(kind, folder):
         if "PASS desktop integration" not in log:
             raise ValueError("incomplete desktop checks")
         if "PASS station, write failures" not in log:
-            raise ValueError("missing radio integration checks")
+            raise ValueError("missing in-town blackout integration checks")
         if kind == "screening" and "PASS native rescue film" not in log:
             raise ValueError("missing rescue film")
         result["assertion_groups"] = log.count("PASS ")

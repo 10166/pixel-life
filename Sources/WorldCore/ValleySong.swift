@@ -63,7 +63,7 @@ extension World {
     /// Keep the bars the player answered, so a memory can sing them back.
     /// An encore of the same standard doesn't displace other history.
     @discardableResult public mutating func answer(_ song: ValleySong) -> Bool {
-        guard disaster == nil, song.count > (economy.chorus ?? 0).nonzeroBitCount else { return false }
+        guard listening == nil, disaster == nil, song.count > (economy.chorus ?? 0).nonzeroBitCount else { return false }
         economy.chorus = song.answers
         if localLegend == 9 { alternateLegend = true }
         let cause = journal.last { $0.epoch == epoch && $0.story == 9 }?.id

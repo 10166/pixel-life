@@ -118,7 +118,7 @@ extension Raster {
         }
     }
 
-    mutating func drownedSky(dawn: Bool, coast: Homeland) {
+    mutating func drownedSky(dawn: Bool, coast: Homeland, district: World? = nil, signal: LastLight? = nil) {
         let blue: Ink = dawn ? 0x497c8c : 0x2c525f
         let mist: Ink = dawn ? 0xffcb86 : 0xafd3c3
         let sun: Ink = dawn ? 0xffe199 : 0xffecb4
@@ -185,6 +185,7 @@ extension Raster {
                 for u in 0..<width { dot(u,v,read(u,v).mixed(mist,amount*2)) }
             }
         }
+        if let signal, let district { rememberedSkyline(district,signal) }
         // Leave the regional crossing visible behind the ruined station.
         for center in [110,443,928,1_171] {
             let c: Ink = dawn ? 0x955f43 : (coast == .pacific ? 0x89574c : 0x49686a)
@@ -413,10 +414,13 @@ extension Raster {
         rect(x-48,y+24,96,2,0x192c2a)
         for i in [-38,-15,13,37] { rect(x+i,y,3,25,dark); rect(x+i+1,y,1,22,0x996244) }
         rect(x-11,y+26,22,11,0x152e32)
-        // Hand-painted platform number 07.
-        box(x-7,y+28,6,7,0x162b2b,0xffd58a)
-        rect(x+1,y+34,6,1,0xffd58a)
-        line(x+6,y+34,x+2,y+28,0xffd58a)
+        // District 15 is North Gate on the live map.
+        rect(x-5,y+28,1,7,0xffd58a)
+        rect(x-7,y+28,5,1,0xffd58a)
+        rect(x-6,y+33,2,1,0xffd58a)
+        for n in [28,31,34] { rect(x+1,y+n,6,1,0xffd58a) }
+        rect(x+1,y+31,1,4,0xffd58a)
+        rect(x+6,y+28,1,4,0xffd58a)
         switch region {
         case .jiangnan:
             for side in [-1,1] {
@@ -693,9 +697,10 @@ extension Raster {
         }
     }
 
-    static func abandoned(_ place: LastLight) -> Raster {
+    static func abandoned(_ place: LastLight, street: World?) -> Raster {
         var r = Raster(width:LastLight.length,height:LastLightCinema.height)
-        r.drownedSky(dawn:place.ending != nil,coast:place.region)
+        r.drownedSky(dawn:place.ending != nil,coast:place.region,
+                     district:street ?? World.filmTown(place),signal:place)
         for (i,x) in [6,91,241,300,354,399,619,668,748,901,985,1_157,1_201].enumerated() {
             if i%3 == 0 || i%3 == 1 {
                 r.derelict(x-11,39+13*(i%3),89+fleck(x)%47,near:false,salt:i)
@@ -742,6 +747,7 @@ extension Raster {
         r.floodShelter(LastLight.shelter,19,region:place.region,lit:place.rescued.count)
         r.roofGarden(Refuge.garden.position,19)
         r.radioMast(Refuge.relay.position,19)
+        r.damagedStation(place)
         for x in [51,102,230,272,328,376,607,696,716,761,878,959,1_005,1_090,1_218] {
             r.thicket(x,21,19,6+fleck(x)%6)
         }

@@ -68,15 +68,16 @@ func writeStories(_ path: String) async throws {
 func writeLastLight(_ path: String) async throws {
     let destination = URL(fileURLWithPath:path)
     try FileManager.default.createDirectory(at:destination.deletingLastPathComponent(),withIntermediateDirectories:true)
-    var w = World(seed:1206,homeland:.jiangnan)
-    w.radio(.connect)
+    var w = World.showcase(.orbital,seed:79,homeland:.jiangnan)
+    for _ in 0..<1_530 { w.step(crises:.frequent) }
+    try check(w.listening?.cause == .runawayAI && w.era == .electric,"missing North Gate failure")
     for _ in 0..<1_800 {
         guard let live = w.listening else { throw CheckFailure(text:"Lost receiver") }
         if live.phase == .searching { w.radio(.tune(live.frequency)) }
         if live.phase == .decision { break }
         w.stepRadio()
     }
-    guard w.radio(.finish(.passage)), let story = w.listening, let film = LastLightFilm(story) else {
+    guard w.radio(.finish(.passage)), let story = w.listening, let film = LastLightFilm(story,district:w) else {
         throw CheckFailure(text:"Lost the last ferry")
     }
     let original = w

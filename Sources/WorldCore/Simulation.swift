@@ -64,7 +64,7 @@ extension World {
         }
         if disaster != nil { recover(); return }
         if let crises {
-            if crises == .peaceful { crisis = nil }
+            if crises == .peaceful && threat?.induced != true { crisis = nil }
             else if advanceCrisis(crises) { return }
         }
         movePeople()
@@ -109,7 +109,7 @@ public struct Driver: Sendable {
             guard !signal.paused else { return 0 }
             // The expedition has its own speed. Even a 96× world cannot
             // skip the arrival, tuning window, or the final decision.
-            let fast = signal.fast && signal.phase != .searching
+            let fast = signal.hurrying
             pending += min(0.5,elapsed) * (fast ? 20 : 5)
             let count = min(Int(pending),budget)
             pending -= Double(count)
@@ -123,7 +123,8 @@ public struct Driver: Sendable {
             return count
         }
         let normal = pace.multiplier(world)
-        let warned = world.threat?.sheltered == false && crises != nil && crises != .peaceful
+        let danger = crises != nil && (crises != .peaceful || world.threat?.induced == true)
+        let warned = world.threat?.sheltered == false && danger
         // The one-shot 96× drag must not skip the write barrier by creating
         // and resolving a warning in a single uncheckpointed display frame.
         let requested = momentary.map { Double($0.rawValue) } ?? normal
@@ -133,7 +134,7 @@ public struct Driver: Sendable {
         pending -= Double(n)
         for i in 0..<n {
             let boundary = (world.tick - world.dawn + 1).isMultiple(of: World.ticksPerDay)
-            let imminent = crises != nil && crises != .peaceful && world.expectsCrisis
+            let imminent = danger && world.expectsCrisis
             let prior = (boundary || imminent) && world.disaster == nil ? world : nil
             if imminent { beforeCrisis = prior }
             world.step(override:weather,allowLaunch:allowLaunch,crises:crises)

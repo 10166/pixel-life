@@ -46,7 +46,7 @@ extension World {
 
     /// Choosing a craft tradition never rewrites an existing memory.
     public mutating func chooseHomeland(_ selection: Homeland?) {
-        guard disaster == nil, fixedHomeland != selection else { return }
+        guard listening == nil, disaster == nil, fixedHomeland != selection else { return }
         let before = homeland
         fixedHomeland = selection
         guard before != homeland else { return }
@@ -91,7 +91,7 @@ extension World {
     /// All three traditions are available even in camp. The annual gathering
     /// and a player's repeated invitation share one memory per day and shore.
     @discardableResult public mutating func gatherAtHome() -> Entry? {
-        guard disaster == nil, threat == nil, !people.isEmpty else { return nil }
+        guard listening == nil, disaster == nil, threat == nil, !people.isEmpty else { return nil }
         if let previous = journal.last(where: {
             $0.ceremony == .homecoming && $0.homeland == homeland &&
             $0.epoch == epoch && $0.day == day && $0.era == era

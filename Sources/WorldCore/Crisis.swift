@@ -84,6 +84,7 @@ public struct Threat: Codable, Sendable, Equatable {
     public let tile: Int
     public let consequence: Consequence
     public internal(set) var sheltered = false
+    public internal(set) var induced: Bool?
     public var instruction: String { sheltered ? "已护住河岸" : "用「"+kind.remedy.rawValue+"」守护这里" }
 }
 
@@ -137,13 +138,31 @@ extension World {
     }
     public var warningMessage: String? {
         guard let threat else { return nil }
-        return threat.kind.rawValue+" · "+tiles[threat.tile].name+"　"+threat.instruction
+        let risk = nightWarning ? " · 全城将断电" : ""
+        return threat.kind.rawValue+risk+" · "+tiles[threat.tile].name+"　"+threat.instruction
+    }
+
+    /// A player can deliberately stress a wet traction substation. A normal
+    /// lightning strike, a grounded line or an earlier era will not do it.
+    public var stationVulnerable: Bool {
+        era >= .electric && disaster == nil && listening == nil && threat == nil && people.count >= 8 &&
+        tiles[Self.stationTile].shield == 0 && tiles[Self.stationTile].rain > 0
+    }
+
+    mutating func overloadStation(after spell: Int) {
+        guard stationVulnerable else { return }
+        var clock = crisis ?? CrisisClock(seed:seed,epoch:epoch,rate:.usual)
+        clock.remaining = CrisisClock.warning
+        clock.omen = Threat(kind:.blackout,tile:Self.stationTile,consequence:.damage,induced:true)
+        clock.cause = record(.crisis,"预警 · 北门电网过载","暴雨中的落雷击中了北门站。及时庇护可以阻止停电。",
+                             at:Self.stationTile,cause:spell,capture:true,calamity:.blackout)
+        crisis = clock
     }
 
     /// A separate saved generator governs all timing, causes and severity.
     /// There is no draw from the production/weather stream.
     public mutating func setCrisisRate(_ rate: CrisisRate) {
-        if rate == .peaceful { crisis = nil; return }
+        if rate == .peaceful { if threat?.induced != true { crisis = nil }; return }
         guard disaster == nil else { return }
         if var clock = crisis {
             if clock.rate != rate {
@@ -194,7 +213,7 @@ extension World {
 
     /// Return true when a destructive transition consumed this step.
     mutating func advanceCrisis(_ rate: CrisisRate) -> Bool {
-        if crisis?.rate != rate { setCrisisRate(rate) }
+        if crisis?.rate != rate && threat?.induced != true { setCrisisRate(rate) }
         guard var clock = crisis else { return false }
         clock.remaining -= 1
         if clock.remaining == CrisisClock.warning {
@@ -209,11 +228,12 @@ extension World {
         let cause = clock.cause
         clock.reset(rebuilding:result.lost>0,orbit:hasLaunched && result.lost==0)
         crisis = clock
-        resolveCrisis(event.kind,at:event.tile,result:result,cause:cause)
+        resolveCrisis(event.kind,at:event.tile,result:result,cause:cause,induced:event.induced == true)
+        if rate == .peaceful { crisis = nil }
         return result != .saved
     }
 
-    mutating func resolveCrisis(_ kind: Calamity, at tile: Int, result: Consequence, cause: Int?) {
+    mutating func resolveCrisis(_ kind: Calamity, at tile: Int, result: Consequence, cause: Int?, induced: Bool = false) {
         let prior = era
         let place = tiles[tile].name
         crisisTrace = CrisisTrace(tick:tick,tile:tile,kind:kind,consequence:result,prior:prior)
@@ -223,7 +243,9 @@ extension World {
             return
         }
         if result == .extinction { extinguish(at:tile,from:kind,cause:cause); return }
-        if kind.opensFrequency { intercept(kind) }
+        let dark = kind.opensFrequency && prior >= .electric && people.count >= 8 &&
+            (nightMemory == nil || induced) && listening == nil
+        let night = dark ? Nightfall(self,fault:tile,witness:cause ?? 0,prior:prior) : nil
         let loss = min(result.lost,era.rawValue)
         food = max(people.count*2,food*2/3)
         if kind == .fire { tiles[tile].fire = 42 }
@@ -238,8 +260,10 @@ extension World {
         }
         let title = loss == 0 ? place+"受损" : prior.title+" → "+era.title
         let story = loss == 0 ? "人们分出粮食，合力修补受损的街道。" : "幸存的居民正在靠旧手稿重建，已学过的工艺恢复得更快。"
-        record(.crisis,kind.rawValue+" · "+title,kind.scar+story,at:tile,cause:cause,
-               capture:true,calamity:kind,consequence:result)
+        let effect = night == nil ? story : "北门站切到了备用电源。末班车停了，六位邻居没能回家。"
+        let event = record(.crisis,kind.rawValue+" · "+title,kind.scar+effect,at:tile,cause:cause,
+                           capture:true,calamity:kind,consequence:result)
+        if let night { beginNight(night,cause:kind,event:event) }
     }
 
     private mutating func rebuild(from prior: Era, to target: Era) {

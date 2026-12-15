@@ -10,7 +10,7 @@ UNIVERSAL = --arch arm64 --arch x86_64 --scratch-path .build/Universal
 DIAGNOSTICS = smoke stress weather effects preview screening profile contrast lens guide journey soak standard calamities radio radio-lens
 
 .PHONY: app run lab compile test unit sweep epochs storms homelands signals continuity gallery bench compare icon project check-project verify \
-        ownership launch-check universal release film stories last-light media highlights report source dmg dmg-existing check-dmg sign-update check-update check-live-update check-saves check-radio $(DIAGNOSTICS)
+        ownership launch-check universal release film stories last-light media highlights report source dmg dmg-existing check-dmg sign-update check-update check-live-update check-saves check-radio check-natural $(DIAGNOSTICS)
 
 app: compile
 	bash Scripts/package.sh $(CONFIG)
@@ -71,6 +71,9 @@ compare: compile
 
 check-radio: app
 	bash Scripts/check-radio.sh
+
+check-natural: app
+	python3 -B Scripts/check-natural.py
 
 continuity:
 	mkdir -p .build

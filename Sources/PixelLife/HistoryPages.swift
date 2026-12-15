@@ -33,7 +33,7 @@ struct JournalPage: View {
             let match = switch host.journalFilter {
             case 1: item.kind.important
             case 2: item.calamity != nil || item.kind == .crisis || item.kind == .miracle || item.kind == .extinction || item.kind == .impact || item.kind == .tradition
-            case 3: item.ceremony == .homecoming || item.kind == .story || item.kind == .discovery || item.kind == .signal
+            case 3: item.radio != nil || item.ceremony == .homecoming || item.kind == .story || item.kind == .discovery || item.kind == .signal
             default: true
             }
             if !match || query.isEmpty { return match }
@@ -197,7 +197,7 @@ struct JournalPage: View {
                         Text(host.lastToast).footnoteStyle()
                     }
                     HStack(spacing:10) {
-                        if !host.reduced && (entry.kind == .launch || entry.kind == .extinction || entry.calamity != nil || entry.cast != nil || entry.ceremony != nil) {
+                        if !host.reduced && (entry.radio != nil || entry.kind == .launch || entry.kind == .extinction || entry.calamity != nil || entry.cast != nil || entry.ceremony != nil) {
                             Button { host.showEntry(entry) } label: {
                                 Label("重播",systemImage:"gobackward")
                             }.buttonStyle(FlatButton(ink:.script,border:.rule))
@@ -206,7 +206,7 @@ struct JournalPage: View {
                            (host.store.exists(.beforeImpact) || host.store.exists(.beforeCrisis)) {
                             Menu("灾前存档") {
                                 if host.store.exists(.beforeCrisis) {
-                                    Button("回到上次随机灾变前…") {
+                                    Button("回到上次灾变前…") {
                                         host.rollbackSlot = .beforeCrisis
                                         host.confirmRollback = true
                                     }
@@ -220,7 +220,9 @@ struct JournalPage: View {
                             }.fixedSize().controlSize(.small)
                         }
                         Spacer()
-                        if let pair = entry.meeting {
+                        if let rescue = entry.radio, rescue.ending != nil {
+                            FilmExportButton(export:host.filmExport,rescue:rescue,district:host.previewWorld,onPaper:true)
+                        } else if let pair = entry.meeting {
                             Button("翻开相逢篇") { host.openMeetings(pair,from:entry) }
                                 .buttonStyle(FlatButton(ink:.script,paper:.parchment))
                         } else if entry.story != nil {

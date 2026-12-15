@@ -4,8 +4,8 @@ import Foundation
 /// opening a player's saves. Use the same world for both strategies.
 private func checkpoint() throws -> GameFile {
     var world = World.showcase(.orbital,seed:79)
-    for _ in 0..<229_014 { world.step(crises:.frequent) }
-    guard world.tick == 229_014, world.expectsCrisis, world.threat?.kind == .war, world.epoch == 3,
+    for _ in 0..<214_639 { world.step(crises:.frequent) }
+    guard world.tick == 214_639, world.expectsCrisis, world.threat?.kind == .war, world.epoch == 2,
           world.memories.count == 32 else { throw SaveFailure.invalid }
     return GameFile(world:world)
 }

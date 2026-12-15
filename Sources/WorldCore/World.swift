@@ -193,6 +193,9 @@ public struct World: Codable, Sendable, Equatable {
     var crisis: CrisisClock?
     public internal(set) var crisisTrace: CrisisTrace?
     public internal(set) var lastLight: LastLight?
+    // A v1.2 itinerary has no corresponding town. Reuse it once, only
+    // after the new simulation has actually suffered a blackout.
+    public internal(set) var interruptedSearch: LastLight?
     public internal(set) var journal: [Entry] = []
     public internal(set) var memories: [Memory] = []
     public internal(set) var nextID = 0

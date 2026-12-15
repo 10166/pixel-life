@@ -74,7 +74,7 @@ extension Host {
         let budget = 240
         let risks: CrisisRate? = pendingImpact == nil && storeHealthy ? prefs.crises : nil
         let rebirth = world.disaster.map { $0.age+budget >= Disaster.recovery } ?? false
-        let warning = world.threat?.sheltered == false && risks != nil && risks != .peaceful
+        let warning = world.threat?.sheltered == false && risks != nil && (risks != .peaceful || world.threat?.induced == true)
         guard rebirth || warning else {
             return driver.advance(&world,elapsed:elapsed,pace:prefs.pace,weather:weatherOverride,
                                   budget:budget,momentary:momentary,crises:risks)
@@ -128,6 +128,9 @@ extension Host {
             subject = nil
             followTrain = false
             world = file.world
+            relayScreen.reset(at:world.listening?.elapsed ?? 0)
+            audio.stopEffects()
+            updateStatusIcon()
             timetable = file.timetable
             driver = Driver()
             retryRebirthAt = 0

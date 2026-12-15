@@ -45,11 +45,10 @@ enum Postcard {
         if let signal = world.listening, present == nil {
             var city = LastLightCinema()
             let photo = city.frame(signal,time:scene.time,fraction:scene.radioFraction,
-                                   center:receiver,reduced:scene.reduced)
+                                   center:receiver,reduced:scene.reduced,town:world,light:scene.light)
             fill(0,0,1600,940,0x102021)
-            let day = signal.ending == nil ? 1096 : 1097
             text("余 灯   /   "+signal.region.locality,54,815,840,83,48,0xffe9bc,bold:true)
-            text("北门 07    ·    断电第 \(day) 天",1056,821,520,65,30,0xffc87c)
+            text(signal.dayLabel,1056,821,520,65,30,0xffc87c)
             g.draw(photo.image(),in:CGRect(x:53,y:275,width:1494,height:518))
             fill(53,267,1494,4,0xf2b461)
             text(heading ?? signal.title,55,173,1460,73,43,0xfff0cf,bold:true)
@@ -278,7 +277,7 @@ extension Host {
             }
         }
         let art: Data?
-        if let signal = world.listening {
+        if let signal = world.listening, !memory {
             save.nameFieldStringValue = "余灯-" + signal.region.locality + "-" + signal.title + ".png"
             art = Postcard.png(world:world,scene:input,center:0.5,quote:signal.detail,receiver:relayScreen.focus)
         } else if comparing, let entry = currentEntry, section == .journal {

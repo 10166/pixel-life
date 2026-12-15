@@ -106,7 +106,13 @@ public struct Strip {
     }
 
     public mutating func paint(_ world: World, in view: Viewport, input s: SceneInput) -> Raster {
-        if let signal = world.listening { return radio.paint(signal,view:view,input:s) }
+        if let signal = world.listening { return radio.paint(signal,world:world,view:view,input:s) }
+        let image = paintTown(world,in:view,input:s)
+        radio.remember(image,town:world)
+        return image
+    }
+
+    mutating func paintTown(_ world: World, in view: Viewport, input s: SceneInput, vacant: Bool = false) -> Raster {
         let weather = s.weather ?? world.weather
         let season = weather == .snow ? 3 : (world.day - 1) / 24 % 4
         let renewal = s.renewal.flatMap { $0.valid(for:world) && !s.reduced ? $0 : nil }
@@ -293,6 +299,11 @@ public struct Strip {
             }
             if construction { r.scaffold(x:x,progress:p,phase:step,light:sunlight(x),span:w/24) }
         }
+        if vacant {
+            if let crossing { r.compose(crossing) }
+            r.keepLowestRows(view.band)
+            return r
+        }
         if world.disaster == nil {
             var street = s
             street.renewal = renewal
@@ -319,6 +330,11 @@ public struct Strip {
                         moving:departing || !journey.stopped, uniform:s.uniformNoon,stop:stop,reduced:s.reduced)
             }
             r.portals(rail,at:center,light:s.light,weather:weather,uniform:s.uniformNoon)
+        }
+        // Mount the memorial on the near edge of the platform. The last
+        // carriage used to cover the entire flag at the moment of recovery.
+        if let ending = world.nightMemory?.ending, world.disaster == nil {
+            r.northGateMemory(ending,station:route.center(World.stationTile),step:step)
         }
         if network.era >= .electric && (world.disaster == nil || !world.flock.isEmpty) {
             r.inhabitants(world,s,weather,phase:phase,costume:network.era)

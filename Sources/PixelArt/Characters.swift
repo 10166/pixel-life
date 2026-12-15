@@ -14,6 +14,9 @@ extension Raster {
         [0x2e8fba,0x338684,0xe78248,0x7153aa,0x3871b2,0xd65564],
         [Port.shell,Port.alloy,Port.orange,0x1c9487]
     ]
+    static func complexion(_ variant: Int) -> Ink { [0xffbf7c,0xffd592,0xc78254,0xefab67][variant%4] }
+    static func familyScarf(_ variant: Int) -> Ink { [P.gold,P.coral,P.honey,P.ice,P.pink,P.aqua][variant%6] }
+
     /// A shared articulated skeleton with separate headwear, silhouette and tool poses.
     public static func person(era: Era, pose: Pose, phase: Int, job: Job,
                               variant: Int, child: Bool = false, close: Bool = false, night: Bool = false,
@@ -33,8 +36,8 @@ extension Raster {
         // Cycle uniforms separately from complexion and family.
         let uniform = (variant + variant/4 + 3) % 4
         let shirt = cloth[era == .orbital ? uniform : (variant + variant/7) % cloth.count]
-        let scarf: Ink = [P.gold,P.coral,P.honey,P.ice,P.pink,P.aqua][variant%6]
-        let skin: Ink = [0xffbf7c, 0xffd592, 0xc78254, 0xefab67][variant%4]
+        let scarf = Self.familyScarf(variant)
+        let skin = Self.complexion(variant)
         let hair: Ink = stage == .elder ? 0xc6c7be : (variant%5 == 2 ? P.bark : P.edge)
         let footL = x-2-stride, footR = x+1+stride
         r.line(x-1, base, footL, hop, P.dark)

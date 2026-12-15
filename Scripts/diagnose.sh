@@ -19,7 +19,7 @@ case "$kind" in
   guide) args=(--profile --soak --probe --fresh --journey --guide --public-ui --pace tour --interval 60 --duration "${DURATION:-630}");;
   contrast) args=(--profile --soak --probe --fresh --crisp --band "${BAND:-20}" --pace 1 --fixture 5 --population 48 --interval 10 --duration "${DURATION:-120}");;
   journey) args=(--profile --soak --probe --fresh --journey --pace tour --interval 60 --duration "${DURATION:-630}");;
-  calamities) args=(--profile --soak --probe --fresh --pace 16 --fixture 6 --storms --interval 60 --duration "${DURATION:-3605}")
+  calamities) args=(--profile --soak --probe --fresh --pace 16 --fixture 6 --storms --interval 60 --duration "${DURATION:-5405}")
               SEED=${SEED:-79};;
   soak) args=(--profile --soak --probe --fresh --journey --pace tour --interval 300 --duration "${DURATION:-28805}");;
   standard) args=(--profile --soak --probe --fresh --journey --pace 1 --interval 300 --duration "${DURATION:-36005}");;
@@ -47,19 +47,24 @@ if [[ "$kind" == preview ]]; then
   runner="$run/一寸文明.app/Contents/MacOS/PixelLife"
   cmp "$run/Runner" "$runner"
 fi
-"$runner" --seed "${SEED:-1206}" --data "$run/files" "${args[@]}" 2>&1 | tee "$run/runtime.log"
-case "$kind" in
-  effects) grep -q 'PASS SpriteKit' "$run/runtime.log";;
-  smoke|stress|weather|screening) grep -q 'PASS desktop integration' "$run/runtime.log";;
-  preview)
-    grep -q 'PAGE 河湾近景' "$run/runtime.log"
-    mkdir -p build/Preview
-    cp -X "$run/files/UI/"[!._]*.png build/Preview/
-    ;;
-  guide) grep -q 'PASS first star and observer framed' "$run/runtime.log" && grep -q 'PASS guide' "$run/runtime.log" && grep -q 'PASS longevity' "$run/runtime.log";;
-  radio|radio-lens) grep -q "rendered=true" "$run/runtime.log" && grep -q 'PASS longevity' "$run/runtime.log";;
-  profile|contrast|lens) grep -q 'PASS longevity' "$run/runtime.log";;
-  calamities) grep -q 'checkpoint=true' "$run/runtime.log" && grep -q 'PASS longevity' "$run/runtime.log";;
-  *) grep -q 'PASS 6 eras' "$run/runtime.log" && grep -q 'PASS longevity' "$run/runtime.log";;
-esac
-date -u '+%Y-%m-%dT%H:%M:%SZ' > "$run/finished.utc"
+# A build may update the checkout during a ten-hour run. Have bash
+# parse the checks now, before blocking on the isolated process.
+run_diagnostic() {
+  "$runner" --seed "${SEED:-1206}" --data "$run/files" "${args[@]}" 2>&1 | tee "$run/runtime.log"
+  case "$kind" in
+    effects) grep -q 'PASS SpriteKit' "$run/runtime.log";;
+    smoke|stress|weather|screening) grep -q 'PASS desktop integration' "$run/runtime.log";;
+    preview)
+      grep -q 'PAGE 河湾近景' "$run/runtime.log"
+      mkdir -p build/Preview
+      cp -X "$run/files/UI/"[!._]*.png build/Preview/
+      ;;
+    guide) grep -q 'PASS first star and observer framed' "$run/runtime.log" && grep -q 'PASS guide' "$run/runtime.log" && grep -q 'PASS longevity' "$run/runtime.log";;
+    radio|radio-lens) grep -q "rendered=true" "$run/runtime.log" && grep -q 'PASS longevity' "$run/runtime.log";;
+    profile|contrast|lens) grep -q 'PASS longevity' "$run/runtime.log";;
+    calamities) grep -q 'checkpoint=true' "$run/runtime.log" && grep -q 'PASS longevity' "$run/runtime.log";;
+    *) grep -q 'PASS 6 eras' "$run/runtime.log" && grep -q 'PASS longevity' "$run/runtime.log";;
+  esac
+  date -u '+%Y-%m-%dT%H:%M:%SZ' > "$run/finished.utc"
+}
+run_diagnostic

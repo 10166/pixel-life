@@ -47,8 +47,8 @@ extension Host {
             button.toolTip = world.warningMessage
             button.setAccessibilityLabel(world.warningMessage ?? "河岸预警")
             button.image = NSImage(systemSymbolName:"exclamationmark.triangle.fill",accessibilityDescription:"河岸预警")
-        } else if world.incomingCall || world.listening != nil {
-            let title = world.radioTitle
+        } else if let signal = world.listening {
+            let title = "北门 · 余灯　"+signal.title
             button.toolTip = title
             button.setAccessibilityLabel(title)
             button.image = NSImage(systemSymbolName:"antenna.radiowaves.left.and.right",accessibilityDescription:title)
@@ -99,6 +99,7 @@ extension Host {
     func menuNeedsUpdate(_ menu: NSMenu) {
         guard menu === self.menu else { return }
         menu.removeAllItems()
+        showTownSummary()
         if let signal = world.listening {
             radioMenu(signal)
         } else {
@@ -107,16 +108,22 @@ extension Host {
         sharedMenu()
     }
 
-    private func valleyMenu() {
+    private func showTownSummary() {
+        let night = world.listening
         let heading = NSMenuItem()
         let summary = MenuHeadline(era:world.era, title:world.title, region:world.homeland, epoch:world.epoch, day:world.day,
-                                   population:world.people.count, forecast:weatherOverride ?? world.weather,
-                                   project:world.economy.studying?.label(in:world), progress:world.economy.progress,
+                                   population:world.people.count,
+                                   forecast:night.map { $0.ending == nil ? .rain : .clear } ?? weatherOverride ?? world.weather,
+                                   project:night?.title ?? world.economy.studying?.label(in:world),
+                                   progress:night.map { Double($0.atHome)/8 } ?? world.economy.progress,
                                    disaster:world.disaster?.stage)
         let view = NSHostingView(rootView:summary)
         view.frame = NSRect(x:0,y:0,width:262,height:78)
         heading.view = view
         menu.addItem(heading)
+    }
+
+    private func valleyMenu() {
         if let danger = world.threat, !danger.sheltered {
             menu.addItem(ActionItem(danger.kind.rawValue+"预警 · "+danger.kind.remedy.rawValue+"救援",danger.kind.symbol) {
                 [weak self] in self?.protectValley()
@@ -127,13 +134,11 @@ extension Host {
         }
         menu.addItem(.separator())
         menu.addItem(ActionItem("观察苇湾…","binoculars",key:"o") { [weak self] in self?.open(.watch) })
-        if canOpenRadio {
-            menu.addItem(ActionItem(world.radioTitle+"…","antenna.radiowaves.left.and.right",key:"r") {
-                [weak self] in self?.listenToRadio()
-            })
-            if world.incomingCall {
-                menu.addItem(ActionItem("暂不接听","bell.slash") { [weak self] in self?.sendRadio(.dismiss) })
-            }
+        if world.nightWarning {
+            let line = NSMenuItem()
+            line.title = "北门即将停电 · 及时庇护可避免"
+            line.isEnabled = false
+            menu.addItem(line)
         }
         if pendingImpact == nil && world.disaster == nil && world.threat == nil && storeHealthy {
             menu.addItem(ActionItem(world.homeland.locality+" · "+world.homeland.gathering+"…",world.homeland.symbol) {

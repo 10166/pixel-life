@@ -1,8 +1,8 @@
 import Foundation
 
-// Pair a river that answers its radio with an untouched copy. The call is
-// interrupted halfway through tuning. Before reconnecting, let the original
-// town reach another epoch and wait at least 120 game days in all.
+// Two copies of one settlement suffer the same power failure. One is
+// suspended and reloaded mid-tuning, the other runs without interruption.
+// Then let both play on through later crises, extinctions and new eras.
 private struct Difference: Error, CustomStringConvertible {
     let seed: Int
     let tick: Int
@@ -21,21 +21,10 @@ private func compare(_ a: World, _ b: World) -> String? {
     if a.disaster?.age != b.disaster?.age || a.disaster?.ruins != b.disaster?.ruins ||
        a.disaster?.epicenter != b.disaster?.epicenter || a.disaster?.calamity != b.disaster?.calamity { return "ruins" }
     if a.hasLaunched != b.hasLaunched || a.satellites != b.satellites || a.relic != b.relic { return "inheritance" }
-    // IDs of later journal entries can shift after adding rescue scenes.
-    if a.dog != b.dog {
-        guard var dog = a.dog, let original = b.dog, let key = dog.firstReturn,
-              let oldKey = original.firstReturn, key >= oldKey, key-oldKey <= 5 else { return "dog history" }
-        dog.firstReturn = oldKey
-        if dog != original { return "dog position" }
-    }
+    if a.dog != b.dog { return "dog" }
+    if a.lastLight != b.lastLight { return "rescue" }
+    if a.nextID != b.nextID { return "history" }
     return nil
-}
-
-private struct Checkpoint: Sendable {
-    let day: Int
-    let epoch: Int
-    let rescue: LastLight
-    var meteor = false
 }
 
 private struct Visits: Sendable {
@@ -53,109 +42,100 @@ private struct Visits: Sendable {
         reloads += 1
     }
 
-    mutating func interrupt(_ w: inout World, day: Int, seed: Int) throws -> Checkpoint {
-        let first = Refuge.allCases[seed % 3]
-        let mark = w.tick
-        calls[w.lastLight?.cause?.rawValue ?? "主动",default:0] += 1
-        guard w.radio(.connect), w.radio(.answer), w.radio(.depart(first)) else {
-            throw Difference(seed:seed,tick:mark,detail:"answer")
-        }
-        for _ in 0..<500 where w.listening?.phase != .searching { w.step() }
-        guard let s = w.listening, s.phase == .searching, w.radio(.tune(s.frequency)) else {
-            throw Difference(seed:seed,tick:mark,detail:"tune")
-        }
-        w.step()
-        w.step()
-        guard w.listening?.tuned == 2, w.radio(.pause), w.radio(.disconnect), mark == w.tick,
-              let rescue = w.lastLight else { throw Difference(seed:seed,tick:mark,detail:"partial signal") }
-        try reload(&w,seed)
-        return Checkpoint(day:day,epoch:w.epoch,rescue:rescue)
-    }
-
-    mutating func resume(_ w: inout World, from call: Checkpoint, ending: SafeHaven, seed: Int) throws {
-        if !call.meteor { natural += 1 }
-        if w.homeland != call.rescue.region { crossed += 1 }
-        try reload(&w,seed)
-        guard w.radio(.connect), w.radio(.pause), let station = call.rescue.target else {
-            throw Difference(seed:seed,tick:w.tick,detail:"reconnect")
-        }
-        w.step()
-        w.step()
-        guard w.listening?.phase == .escort, w.listening?.heard == [station] else {
-            throw Difference(seed:seed,tick:w.tick,detail:"lost signal")
-        }
-        for _ in 0..<2_500 where w.listening?.phase != .decision { w.step() }
-        guard w.listening?.atHome == 8, w.radio(.finish(ending)), w.radio(.disconnect),
-              w.lastLight?.region == call.rescue.region, w.lastLight?.ending == ending else {
-            throw Difference(seed:seed,tick:w.tick,detail:"arrival")
-        }
-    }
-
     mutating func check(_ seed: Int) throws {
         let rate: CrisisRate = seed.isMultiple(of:3) ? .frequent : .usual
-        var a = World(seed:UInt64(seed)), b = a
-        let ending: SafeHaven = seed.isMultiple(of:2) ? .lights : .passage
-        var checkpoint: Checkpoint?
+        var a = World.showcase(seed%2 == 0 ? .electric : .orbital,seed:UInt64(seed),population:8+seed%41)
+        let original = a.homeland
+        var b = a
+        let ending: SafeHaven = seed.isMultiple(of:5) || seed%5 == 1 ? .lights : .passage
+        let first = Refuge.allCases[seed % 3]
+        func problem(_ detail: String) -> Difference { Difference(seed:seed,tick:a.tick,detail:detail) }
+        func both(_ action: RadioOrder) -> Bool { a.radio(action) && b.radio(action) }
+        func cast(_ action: Cast) { a.perform(action); b.perform(action) }
+        func pair() { a.step(crises:rate); b.step(crises:rate) }
+        func checkPair() throws {
+            guard a.isConsistent, a == b else { throw problem(compare(a,b) ?? "save or journal") }
+        }
+        // Every pair gets one induced failure. Subsequent disruptions are
+        // entirely driven by the independent, seeded disaster clock.
+        cast(Cast(.rain,tile:World.stationTile))
+        cast(Cast(.bolt,tile:World.stationTile))
+        guard a.nightWarning, !a.radio(.answer) else { throw problem("warning") }
+        for _ in 0..<124 { pair() }
+        guard a.expectsCrisis else { throw problem("missed boundary") }
+        try reload(&a,seed)
+        var saved = a
+        saved.perform(Cast(.shield,tile:World.stationTile))
+        saved.step(crises:rate)
+        guard saved.listening == nil, saved.crisisTrace?.consequence == .saved else { throw problem("protection") }
+        pair()
+        let born = a.tick
+        let neighbors = a.people
+        guard let origin = a.listening?.origin, origin.crew.map({a.people[$0].name}) == origin.names,
+              origin.tick == born, a.tick == 125, both(.answer), both(.depart(first)) else { throw problem("answer") }
+        for _ in 0..<300 where a.listening?.phase != .searching { pair() }
+        guard let s = a.listening, s.phase == .searching, both(.tune(s.frequency)) else { throw problem("tune") }
+        pair()
+        pair()
+        guard a.listening?.tuned == 2, a.radio(.pause) else { throw problem("partial signal") }
+        try reload(&a,seed)
+        for _ in 0..<120 { a.step(crises:rate) }
+        guard a.offline(seconds:14400) == 0, a.radio(.pause) else { throw problem("pause") }
+        try checkPair()
+        pair()
+        pair()
+        guard a.listening?.phase == .escort, a.listening?.heard == [first] else { throw problem("lost signal") }
+        for _ in 0..<2_500 where a.listening?.phase != .decision { pair() }
+        guard let done = a.listening, done.atHome == 8, done.elapsed == a.tick-born, a.people == neighbors,
+              done.heard == [first] else { throw problem("arrival") }
+        try checkPair()
+        var fork = a
+        let other: SafeHaven = ending == .lights ? .passage : .lights
+        guard both(.finish(ending)), fork.radio(.finish(other)),
+              both(.rebuild), fork.radio(.rebuild) else { throw problem("choice") }
+        try reload(&a,seed)
+        for _ in 0..<LastLight.restoreTicks {
+            pair()
+            fork.step(crises:rate)
+        }
+        guard a.nightMemory?.ending == ending, fork.nightMemory?.ending == other, fork.isConsistent,
+              fork.people == a.people, fork.era == a.era, fork.tick == a.tick,
+              abs(a.food-fork.food) == neighbors.count+2,
+              abs(a.tiles[World.stationTile].shield-fork.tiles[World.stationTile].shield) == World.ticksPerDay
+        else { throw problem("rebuild") }
+        try checkPair()
+        var regionChanged = false
         for day in 1...1_200 {
             for _ in 0..<World.ticksPerDay {
-                a.step(crises:rate)
-                b.step(crises:rate)
+                pair()
                 if let event = a.crisisTrace, event.tick == a.tick {
                     events += 1
-                    if b.crisisTrace != event { throw Difference(seed:seed,tick:a.tick,detail:"event") }
+                    if b.crisisTrace != event { throw problem("event") }
                     if event.consequence == .extinction { extinctions += 1 }
-                    if checkpoint != nil && (event.consequence == .collapse || event.consequence == .retreat) {
-                        retreats += 1
+                    if event.consequence == .collapse || event.consequence == .retreat { retreats += 1 }
+                    if let scene = a.listening {
+                        guard scene.origin?.tick == a.tick, scene.origin?.epoch == a.epoch,
+                              scene.cause == event.kind, scene.origin?.prior == event.prior else { throw problem("disconnected") }
+                        calls[event.kind.rawValue,default:0] += 1
+                        natural += 1
                     }
                 }
             }
-            if let detail = compare(a,b) { throw Difference(seed:seed,tick:a.tick,detail:detail) }
-            if day.isMultiple(of:125) && (!a.isConsistent || !b.isConsistent) {
-                throw Difference(seed:seed,tick:a.tick,detail:"invalid world")
-            }
-            // If no one called by day 635, use the manual receiver. Waiting
-            // for safety still takes priority over the fallback date.
-            if a.lastLight?.ending == nil && checkpoint == nil && (a.incomingCall || day >= 635) && a.canListen {
-                checkpoint = try interrupt(&a,day:day,seed:seed)
-            }
-            guard let saved = checkpoint else { continue }
-            guard a.lastLight == saved.rescue else { throw Difference(seed:seed,tick:a.tick,detail:"background progress") }
-            if day >= saved.day+90 && a.epoch == saved.epoch && !saved.meteor && a.canListen {
-                let stone = Cast(.meteor,tile:13,held:2)
-                a.perform(stone)
-                b.perform(stone)
-                guard a.disaster != nil && !a.radio(.connect) else {
-                    throw Difference(seed:seed,tick:a.tick,detail:"answered during regrowth")
-                }
-                checkpoint?.meteor = true
-            }
-            if a.epoch > saved.epoch && a.canListen && day >= saved.day+120 {
-                try resume(&a,from:saved,ending:ending,seed:seed)
-                checkpoint = nil
+            if a.homeland != original { regionChanged = true }
+            if let detail = compare(a,b) { throw problem(detail) }
+            if day == 120 && seed%4 == 0 && a.threat == nil && a.disaster == nil && a.listening == nil {
+                cast(Cast(.meteor,tile:13,held:2))
+                guard a.disaster != nil && !a.radio(.answer) else { throw problem("regrowth") }
             }
         }
-        guard a.lastLight?.ending == ending else { throw Difference(seed:seed,tick:a.tick,detail:"missing chapter") }
+        if regionChanged { crossed += 1 }
         if a.journal.count == 512 { saturated += 1 }
         try reload(&a,seed)
         for item in a.journal where item.radio != nil {
-            if a.recalling(item).listening != item.radio {
-                throw Difference(seed:seed,tick:a.tick,detail:"flashback")
-            }
+            if a.recalling(item).listening != item.radio { throw problem("flashback") }
             flashbacks += 1
         }
-        // Even with the oldest memories retired, the other ending must work.
-        for _ in 0..<1_600 where !a.canListen {
-            a.step(crises:rate)
-            b.step(crises:rate)
-        }
-        guard a.radio(.connect), a.radio(.restart) else { throw Difference(seed:seed,tick:a.tick,detail:"retry") }
-        for _ in 0..<2_500 where a.listening?.phase != .decision { a.step() }
-        let other: SafeHaven = ending == .lights ? .passage : .lights
-        guard a.listening?.atHome == 8, a.radio(.finish(other)), a.radio(.disconnect),
-              a.lastLight?.ending == other, compare(a,b) == nil, a.isConsistent else {
-            throw Difference(seed:seed,tick:a.tick,detail:"second ending")
-        }
-        try reload(&a,seed)
+        try checkPair()
         journeys += 1
     }
 
@@ -203,7 +183,7 @@ private struct Visits: Sendable {
             }
             print("PASS \(start)...\(start+count-1) · \(full.journeys) pairs × 1200 days · \(workers) workers · \(began.duration(to:.now))")
             print(full.calls.keys.sorted().map { "\($0)=\(full.calls[$0] ?? 0)" }.joined(separator:" "))
-            print("events=\(full.events) extinctions=\(full.extinctions) retreatsWhileAway=\(full.retreats) natural=\(full.natural)")
+            print("events=\(full.events) extinctions=\(full.extinctions) retreats=\(full.retreats) natural=\(full.natural)")
             print("changedRegion=\(full.crossed) fullJournals=\(full.saturated) flashbacks=\(full.flashbacks) reloads=\(full.reloads)")
         } catch { print("FAIL",error); exit(1) }
     }

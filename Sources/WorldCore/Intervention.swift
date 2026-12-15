@@ -89,6 +89,7 @@ extension World {
         let id = cast.end
         let name = tiles[id].name
         if disaster != nil && ![.grow, .rain, .wind].contains(cast.spell) { return }
+        let overload = cast.spell == .bolt && id == Self.stationTile && stationVulnerable
         shelter(from:cast)
         let kind = cast.spell.custom.rawValue
         var story: String
@@ -132,7 +133,9 @@ extension World {
             if tiles[id].moisture >= 95 && !tiles[id].ground.water { story += "低处积起了一小片水。" }
         case .bolt:
             economy.strikeCount += 1
-            if tiles[id].shield > 0 || economy.protected {
+            if overload {
+                story = "北门站的线路过载了！在倒计时结束前庇护车站，可以保住全城的灯。"
+            } else if tiles[id].shield > 0 || economy.protected {
                 if economy.protected { ceremony = .grid }
                 story = economy.protected ? "闪电沿导体流进储能站，街灯顺次亮起。" : "雷光被庇护的穹顶拦了下来。"
             } else if tiles[id].ground.water || tiles[id].rain > 0 {
@@ -205,6 +208,7 @@ extension World {
             people[i].lastEvent = story
         }
         meetingAfter(cast,event:key)
+        if overload { overloadStation(after:key) }
     }
 
     mutating func extinguish(at tile: Int, from calamity: Calamity? = nil, cause: Int? = nil) {

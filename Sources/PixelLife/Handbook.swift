@@ -4,7 +4,7 @@ import WorldCore
 
 enum HandbookChapter: Int, CaseIterable {
     case arrival, spells, memory, desktop, cinema, homeland, receiver
-    var label: String { ["第一次来","施法与互市","前世今生","桌面陪伴","留影与放映","河湾风土","末日来电"][rawValue] }
+    var label: String { ["第一次来","施法与互市","前世今生","桌面陪伴","留影与放映","河湾风土","北门长夜"][rawValue] }
 
     var title: String {
         switch self {
@@ -113,12 +113,12 @@ struct Handbook: View {
     /// Cache native scenes so a handbook page has no running simulation.
     private static let illustrations: [CGImage] = HandbookChapter.allCases.map { page in
         if page == .receiver {
-            var bay = World(seed:1206,homeland:.jiangnan)
-            bay.radio(.connect)
+            var bay = World.nightPreview(seed:1206,homeland:.jiangnan)
+            bay.radio(.answer)
             var camera = LastLightCinema()
             var inset = Raster(width:148,height:45)
             if let place = bay.listening {
-                inset.stamp(camera.frame(place,time:2.4),x:-139,y:-7)
+                inset.stamp(camera.frame(place,time:2.4,town:bay),x:-139,y:-7)
             }
             return inset.image()
         }
@@ -169,9 +169,9 @@ struct Handbook: View {
                 row("认识一只羊","点居民、羊、牧羊犬或飞鸟，镜头就跟着它走。点小地图换个地方，也可以等铁路通车后直接随车。","找领头羊",.flock)
                 row(world.era < .steam ? "他们什么时候能造出火车？" : "蒸汽机是怎么造出来的？","工坊里能看研究条件、还差多少工时，以及哪天学会了哪门手艺。口粮告急或需要救火时，工匠得先去帮忙。","去工坊",.workshop)
             case .receiver:
-                row("先听听是谁","电网瘫痪、太阳风暴或 AI 失控后，菜单栏可能收到求救信号。平时也可以点窗口上方的电台，或按 ⌘R 接听。河湾会停在这一刻。","风土与变迁",.region)
+                row("从街灯熄灭开始","电气或航天时代，电网、太阳风暴或 AI 预警若未解除，可能进入「余灯」。在第 15 格北门站先聚雨再落雷，能触发过载。及时庇护可阻止。","风土与变迁",.region)
                 row("跟着牧羊犬走","到北门选一站。到站后，把指针拖进亮区，稍等就能读到留言，带走一件信物。即使错过，牧羊犬也能找到人。","声音设置",.sound)
-                row("把人带回北门","关窗后队伍仍在 Dock 上行走。点「返回河湾」保存进度，重接来电继续。八个人到齐后，用最后一度电点灯或发报，还能存为短片。","翻编年史",.radioHistory)
+                row("把人带回北门","关窗后队伍继续走在 Dock 上。八人到齐后选点灯保护住宅或发报接收口粮。无人操作时会自动点灯。天亮后回到原街区，在编年史中找结局可存为短片。","翻编年史",.radioHistory)
             case .homeland:
                 row("从「"+world.homeland.locality+"」出发","每一纪都会换一种风土。喜欢眼前的房子，就到「风土与变迁」里固定。点近景里的地名，和居民一起"+world.homeland.gathering+"。","去河岸",.gathering)
                 row("哪一天会有风波？","随时可能收到预警，快进也会减速。1× 下有 25 秒可从菜单栏或近景救援，0.5× 下有 50 秒。想安心看风景，可选「平静岁月」。","风土与变迁",.region)

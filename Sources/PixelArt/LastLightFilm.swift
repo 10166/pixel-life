@@ -13,15 +13,17 @@ public struct LastLightFilm: PixelMovie, Sendable {
         let poses: [LastLight]
     }
     private let shots: [Take]
+    private let district: World?
     private var camera = LastLightCinema()
     private var dusk: Raster?
     public var sceneLengths: [Int] { shots.map(\.frames) }
     public var captions: [String] { shots.map(\.words) }
 
-    public init?(_ record: LastLight) {
+    public init?(_ record: LastLight, district: World? = nil) {
         guard let end = record.ending, record.rescued.count == 3,
               Set(record.rescued).count == 3, (0...100).contains(record.tuning) else { return nil }
-        var town = World(seed:UInt64(record.tuning),homeland:record.region)
+        self.district = district
+        var town = World.filmTown(record)
         var parts = [Take]()
         func take(_ seconds: Int, _ steps: Int, _ title: String, _ line: String) {
             var poses = [LastLight]()
@@ -38,9 +40,9 @@ public struct LastLightFilm: PixelMovie, Sendable {
             }
             return false
         }
-        guard town.radio(.connect), town.radio(.automatic) else { return nil }
+        guard town.radio(.automatic) else { return nil }
         let origin = record.cause.map { $0.rawValue+"之后" } ?? "第七频段"
-        take(4,20,origin,"「有人听得见吗？北门断电第 1,096 天。三处地方还有人在等。」")
+        take(4,LastLight.ringTicks-1,origin,"「"+record.caller+"，听得见吗？北门断电，六位邻居还没有回家。」")
         guard town.radio(.answer) else { return nil }
         for (i,site) in record.rescued.enumerated() {
             guard town.radio(.depart(site)) else { return nil }
@@ -60,7 +62,7 @@ public struct LastLightFilm: PixelMovie, Sendable {
         }
         take(4,20,"最后一度电","八个人都到了。窗外，雨就快停了。")
         guard town.radio(.finish(end)) else { return nil }
-        take(6,190,end.rawValue,end.story)
+        take(6,LastLight.sunriseTicks+LastLight.restoreTicks-1,end.rawValue,end.story)
         guard parts.count == 10, parts.allSatisfy({ !$0.poses.isEmpty }),
               town.listening?.heard == record.heard else { return nil }
         shots = parts
@@ -113,7 +115,12 @@ public struct LastLightFilm: PixelMovie, Sendable {
         let part = shots[shot]
         let prior = shots.prefix(shot).reduce(0) { $0+$1.frames }
         let t = Double(frame)/Double(part.frames)
-        let sample = t*Double(part.poses.count-1)
+        // Leave a short hold on the station that survived the crisis.
+        let sample: Double
+        if shot == shots.count-1 {
+            let dawn = Double(LastLight.sunriseTicks)
+            sample = t < 0.6 ? t/0.6*dawn : dawn + min(1,(t-0.6)/0.3)*Double(LastLight.restoreTicks-1)
+        } else { sample = t*Double(part.poses.count-1) }
         let signal = part.poses[Int(sample)]
         let time = Double(prior+frame)/Double(FilmEncoder.rate)
         let paper: Ink = 0xffefce, warm: Ink = 0xffbb63, green: Ink = 0xa4c8b0
@@ -121,14 +128,14 @@ public struct LastLightFilm: PixelMovie, Sendable {
         let home = LastLight.shelter
         let center = shot == 0 ? home-Int(25*(1-t)*(1-t)) : nil
         let rect = CGRect(x:-84,y:164,width:LastLightCinema.width*4,height:LastLightCinema.height*4)
-        let image = camera.frame(signal,time:time,fraction:sample-Double(Int(sample)),center:center)
+        let image = camera.frame(signal,time:time,fraction:sample-Double(Int(sample)),center:center,town:district)
         g.interpolationQuality = .none
         g.paintRect(night,x:0,y:0,w:1536,h:864)
         g.draw(image.image(),in:rect)
         if signal.ending != nil && frame < 26 {
             if dusk == nil, let previous = shots[8].poses.last {
                 var sunset = LastLightCinema()
-                dusk = sunset.frame(previous,time:time)
+                dusk = sunset.frame(previous,time:time,town:district)
             }
             if let dusk {
                 g.saveGState()
@@ -145,15 +152,16 @@ public struct LastLightFilm: PixelMovie, Sendable {
         }
         g.letter("余 灯",x:56,y:792,size:53,color:paper,face:"SongtiSC-Bold")
         g.paintRect(0x405951,x:207,y:789,w:2,h:38)
-        g.letter(signal.region.locality+"　·　"+(signal.ending == nil ? "断电第 1,096 天" : "断电第 1,097 天"),
+        g.letter(signal.region.locality+"　·　"+signal.dayLabel,
                  x:241,y:798,size:28,color:green,face:"PingFangSC-Regular")
         for i in 0..<32 {
             let p = (prior+frame)/3
             let height = 4+fleck(i+p)%32
             g.paintRect(i%7 == 0 || i == p%32 ? warm : 0x638378,x:1087+i*6,y:812-height/2,w:3,h:height)
         }
-        g.letter("NORTH  07",x:1477,y:800,size:30,color:warm,face:"Menlo-Bold",right:true)
-        g.letter(part.title,x:55,y:98,size:34,color:warm)
+        g.letter("NORTH  15",x:1477,y:800,size:30,color:warm,face:"Menlo-Bold",right:true)
+        let caption = signal.restoring ? "北门复明 · "+(district?.era.title ?? "重建河湾") : part.title
+        g.letter(caption,x:55,y:98,size:34,color:warm)
         g.letter(part.words,x:52,y:37,size:35,color:paper,face:"SongtiSC-Bold")
         g.letter("一寸文明   /   PIXEL LIFE",x:1477,y:103,size:23,color:green,face:"PingFangSC-Regular",right:true)
         let total = sceneLengths.reduce(0,+)

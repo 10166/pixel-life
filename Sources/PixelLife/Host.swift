@@ -277,7 +277,7 @@ final class Host: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableObj
         lastSave = now
         if options.has("smoke") || options.has("render-ui") { test = DesktopChecks(self) }
         if options.longRun && options.has("probe") && options.has("radio") {
-            if options.has("fresh") { world.radio(.connect) }
+            if options.has("fresh") { world = World.nightPreview(seed:world.seed) }
             guard let expedition = world.listening else { print("FAIL missing expedition"); exit(1) }
             radioBaseline = (expedition.elapsed,world.tick)
         }

@@ -22,7 +22,6 @@ extension Host {
 
         let world = section("苇湾")
         world.addItem(ActionItem("河湾近景",key:"o") { [weak self] in self?.open(.watch) })
-        world.addItem(ActionItem("末日来电…",key:"r") { [weak self] in self?.listenToRadio() })
         world.addItem(ActionItem("自动取景",key:"g") { [weak self] in
             guard let self, self.world.listening == nil else { return }
             if self.guiding { self.endTour() }

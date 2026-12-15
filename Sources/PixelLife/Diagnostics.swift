@@ -115,15 +115,30 @@ extension DesktopChecks {
     }
 
     private func signalScenes(_ folder: URL) async throws {
-        let original = host.world
+        let original = host.world, scene = host.input, selected = host.selection
         defer {
             host.world = original
+            host.input = scene
             host.relayScreen.reset()
+            host.clearHistorySelection()
             host.choosePage(.watch)
+            host.frameTile(selected)
         }
-        host.world = World(seed:1206,homeland:.jiangnan)
-        host.listenToRadio()
+        // One normal, playable settlement for the whole sequence. Use the
+        // public forecast, a natural AI crisis and both endings of this night.
+        var town = World.showcase(.orbital,seed:79)
+        for _ in 0..<1_485 { town.step(crises:.frequent) }
+        guard town.nightWarning, town.listening == nil else { throw SaveFailure.invalid }
+        host.world = town
+        host.input = SceneInput(time:0,light:host.sky)
+        host.clearHistorySelection()
+        host.open(.watch)
+        host.frameTile(World.stationTile)
         guard let view = host.inspector?.contentView else { throw SaveFailure.invalid }
+        try await capture(view,named:"余灯-前夜",in:folder)
+        for _ in 0..<45 { host.world.step(crises:.frequent) }
+        guard host.world.listening?.cause == .runawayAI, host.world.era == .electric else { throw SaveFailure.invalid }
+        host.nightBegan()
         func photo(_ name: String) async throws {
             guard host.world.isConsistent, host.world.listening != nil else { throw SaveFailure.invalid }
             host.relayScreen.time = Double(host.world.listening?.elapsed ?? 0)/5
@@ -131,6 +146,7 @@ extension DesktopChecks {
             host.objectWillChange.send()
             try await capture(view,named:name,in:folder)
         }
+        for _ in 0..<21 { host.world.stepRadio() }
         try await photo("余灯-来电")
         guard host.sendRadio(.answer) else { throw SaveFailure.invalid }
         try await photo("余灯-北门")
@@ -154,7 +170,17 @@ extension DesktopChecks {
         }
         guard let data = Postcard.png(world:host.world,scene:host.input,center:0.5,quote:"") else { throw SaveFailure.invalid }
         try data.write(to:folder.appendingPathComponent("余灯明信片.png"))
-        guard host.sendRadio(.disconnect), host.world.listening == nil else { throw SaveFailure.invalid }
+        guard host.sendRadio(.rebuild) else { throw SaveFailure.invalid }
+        for _ in 0..<LastLight.restoreTicks { host.world.stepRadio() }
+        guard host.world.listening == nil, let dawn = host.world.journal.last(where:{ $0.radio?.ending == .passage }),
+              host.world.journal.last?.cause == dawn.id else { throw SaveFailure.invalid }
+        host.relayScreen.reset()
+        host.frameTile(World.stationTile)
+        host.objectWillChange.send()
+        try await capture(view,named:"余灯-复明",in:folder)
+        host.choosePage(.journal)
+        host.showEntry(dawn)
+        try await capture(view,named:"余灯-年表",in:folder)
     }
 
     func renderUI() async throws {
@@ -443,7 +469,8 @@ extension Host {
         var advanced = world.tick > Int(limit*4)
         if let baseline = radioBaseline, let scene = world.listening {
             let rendered = !guideProbe || (relayScreen.picture != nil && relayScreen.canvas?.hasFrame == true)
-            advanced = world.tick == baseline.tick && scene.elapsed-baseline.elapsed > Int(limit*4) && rendered
+            let steps = scene.elapsed-baseline.elapsed
+            advanced = world.tick == baseline.tick + steps && steps > Int(limit*4) && rendered
             let line = "[radio] begin=\(baseline.elapsed) end=\(scene.elapsed) phase=\(scene.phase.rawValue) rescued=\(scene.atHome) lens=\(guideProbe) rendered=\(rendered)\n"
             FileHandle.standardOutput.write(Data(line.utf8))
         }

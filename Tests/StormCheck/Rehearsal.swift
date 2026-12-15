@@ -1,7 +1,7 @@
 import Foundation
 import WorldCore
 
-/// Predict coverage before spending an hour on a display-clock run.
+/// Predict coverage before spending ninety minutes on a display-clock run.
 /// Warnings always cost 25 seconds. Rendering variance can shift the finish by
 /// a couple of frames, so only choose a case that covers the events early.
 private struct Rehearsal: Sendable {
@@ -17,8 +17,9 @@ private func rehearse(_ seed: UInt64) -> Rehearsal {
     var result = Rehearsal(seed:seed)
     var world = World.showcase(.orbital,seed:seed)
     var cost = 0
-    while cost < 80*3300 {
-        cost += world.threat?.sheltered == false ? 16 : 1
+    while cost < 80*5100 {
+        // Both the live warning and the search use the normal 5 Hz clock.
+        cost += (world.threat?.sheltered == false || world.listening != nil) ? 16 : 1
         world.step(crises:.frequent)
         if let trace = world.crisisTrace, trace.tick == world.tick {
             result.events += 1

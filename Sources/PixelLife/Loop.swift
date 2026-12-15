@@ -200,6 +200,12 @@ extension Host {
                     }
                     objectWillChange.send()
                 }
+                if world.listening != nil {
+                    if world.era != era { timetable.trainSeconds = 0 }
+                    nightBegan()
+                    radioTick(0,at:time)
+                    return
+                }
                 if world.era != era || epoch != world.epoch {
                     renewal = reduced ? nil : driver.outgoing.map { Renewal(from:$0,departure:late) }
                     timetable.trainSeconds = 0

@@ -297,7 +297,7 @@ extension World {
     }
 
     public mutating func launch() {
-        guard disaster == nil, launchReady, !hasLaunched, era == .orbital else { return }
+        guard listening == nil, disaster == nil, launchReady, !hasLaunched, era == .orbital else { return }
         launchReady = false
         hasLaunched = true
         if satellites.isEmpty { firstSignalWind = alternateBell }

@@ -24,10 +24,10 @@ final class FilmExport: ObservableObject {
         }
     }
 
-    func choose(_ signal: LastLight) {
+    func choose(_ signal: LastLight, in district: World?) {
         guard !running, let ending = signal.ending else { return }
         if let url = destination(for:"余灯-" + signal.region.locality + "-" + ending.rawValue) {
-            start(signal,to:url)
+            start(signal,to:url,district:district)
         }
     }
 
@@ -50,8 +50,8 @@ final class FilmExport: ObservableObject {
         }
     }
 
-    func start(_ signal: LastLight,to destination: URL) {
-        guard !running, let film = LastLightFilm(signal) else { return }
+    func start(_ signal: LastLight,to destination: URL,district: World? = nil) {
+        guard !running, let film = LastLightFilm(signal,district:district) else { return }
         start("余灯",to:destination) { update in
             try await FilmEncoder.write(to:destination,make:{ film },progress:update)
         }
@@ -110,7 +110,9 @@ struct FilmExportButton: View {
     @ObservedObject var export: FilmExport
     var edition: Screening?
     var rescue: LastLight?
-    private var textInk: Color { rescue == nil ? .script : Color(hex:0xffefce) }
+    var district: World?
+    var onPaper = false
+    private var textInk: Color { rescue == nil || onPaper ? .script : Color(hex:0xffefce) }
     var body: some View {
         if let progress = export.percent {
             HStack(spacing:4) {
@@ -141,9 +143,9 @@ struct FilmExportButton: View {
                     .accessibilityLabel("关闭提示")
             }
         } else if let signal = rescue, signal.ending != nil {
-            Button { export.choose(signal) } label: {
+            Button { export.choose(signal,in:district) } label: {
                 Label("存为短片",systemImage:"film")
-            }.buttonStyle(FlatButton(ink:textInk,paper:Color(hex:0x223a37),x:9))
+            }.buttonStyle(FlatButton(ink:textInk,paper:onPaper ? .parchment : Color(hex:0x223a37),x:9))
                 .help("把这次搜救的路线、留言和结局存为 38 秒的本地 MP4，含游戏配乐")
         } else if let edition, edition.page != nil {
             Button { export.choose(edition) } label: {

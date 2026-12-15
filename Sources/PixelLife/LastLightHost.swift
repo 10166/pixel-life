@@ -12,8 +12,7 @@ import WorldCore
     }
     @Published var focus: Int?
     var cinema = LastLightCinema()
-    var clock = Driver()
-    var fraction: Double { clock.pending }
+    var fraction: Double = 0
     var time = 0.0
     struct Shot: Equatable {
         let frame, column: Int
@@ -30,7 +29,7 @@ import WorldCore
 
     func reset(at step: Int = 0) {
         focus = nil
-        clock = Driver()
+        fraction = 0
         time = Double(step)/5
         lastShot = nil
         cinema = LastLightCinema()
@@ -40,35 +39,35 @@ import WorldCore
 
 @MainActor
 extension Host {
-    var canOpenRadio: Bool {
-        world.canListen && pendingImpact == nil && storeHealthy && !updates.committing
+    /// The crisis is already committed by advanceCivilization. Never open or
+    /// focus a window here. An existing watch and the strip change together.
+    func nightBegan() {
+        guard let story = world.listening else { return }
+        disarm()
+        clearFlight(settle:false)
+        endTour()
+        endDuet()
+        resetCues()
+        renewal = nil
+        crisisBegan = nil
+        subject = nil
+        momentary = nil
+        followTrain = false
+        selectedResident = nil
+        audio.stopEffects()
+        relayScreen.reset(at:story.elapsed)
+        driver = Driver()
+        if panelVisible && section == .watch { refreshRadio() }
+        if prefs.sound && !prefs.quiet && story.phase == .incoming { audio.play(Score.radio(reply:false)) }
+        updateStatusIcon()
+        objectWillChange.send()
     }
 
-    func listenToRadio() {
-        if world.listening == nil {
-            guard canOpenRadio else { return }
-            guard sendRadio(.connect) else {
-                open(.watch)
-                return
-            }
-            disarm()
-            clearFlight(settle:false)
-            endTour()
-            resetCues()
-            renewal = nil
-            audio.stopEffects()
-            followTrain = false
-            if prefs.sound && !prefs.quiet && world.listening?.phase == .incoming { audio.play(Score.radio(reply:false)) }
-        }
-        open(.watch)
-        refreshRadio()
-    }
-
-    /// Save the transition before switching away from the current scene.
-    /// A tuning gesture can send many samples and does not touch the disk.
+    /// Write choices before publishing them. A moving tuning needle only
+    /// needs the next normal save or phase transition.
     @discardableResult
     func sendRadio(_ order: RadioOrder) -> Bool {
-        if case .connect = order, !canOpenRadio { return false }
+        guard world.listening != nil && storeHealthy && !updates.committing else { return false }
         var next = world
         guard next.radio(order) else { return false }
         let tuning: Bool
@@ -80,19 +79,11 @@ extension Host {
         }
         world = next
         switch order {
-        case .connect, .restart, .disconnect, .dismiss:
-            lastFrame = now
-            relayScreen.reset(at:world.listening?.elapsed ?? 0)
-            updateStatusIcon()
-        case .depart, .finish: relayScreen.focus = nil
+        case .depart, .finish, .rebuild, .answer: relayScreen.focus = nil
         default: break
         }
         if case .finish = order, prefs.sound && !prefs.quiet { audio.chime(.orbital,alternative:false) }
-        if case .disconnect = order {
-            audio.stopEffects()
-            lastToast = "已返回河湾。可以从小屋菜单继续「余灯」。"
-            lastDisplayCheck = 0
-        } else if !tuning { refreshRadio() }
+        if !tuning && panelVisible && section == .watch { refreshRadio() }
         objectWillChange.send()
         return true
     }
@@ -102,25 +93,52 @@ extension Host {
         let display = relayScreen
         let quiet = reduced
         display.picture = display.cinema.frame(story,time:display.time,fraction:display.fraction,
-                                                center:display.focus,reduced:quiet)
+                                                center:display.focus,reduced:quiet,town:world,light:sky)
         display.lastShot = display.shot(story,reduced:quiet)
     }
 
     func radioTick(_ delta: Double, at time: Double) {
         guard let before = world.listening else { return }
         let display = relayScreen
-        if !before.paused && !options.has("render-ui") {
+        if !before.paused && !options.has("render-ui") && time >= retryRebirthAt {
+            var next = world
+            var clock = driver
+            clock.advance(&next,elapsed:delta,pace:prefs.pace)
+            let changed = next.listening?.phase != before.phase
+            if changed && (next.listening == nil || next.listening?.phase == .dawn) {
+                var file = archive()
+                file.world = next
+                guard save(file,sync:true) else {
+                    retryRebirthAt = time+8
+                    return
+                }
+            }
+            driver = clock
+            display.fraction = clock.pending
             display.time += delta
-            display.clock.advance(&world,elapsed:delta,pace:.normal)
-            if world.listening?.phase != before.phase {
+            if next.tick != world.tick { world = next }
+            if changed {
                 display.focus = nil
                 if world.listening?.phase == .escort && prefs.sound && !prefs.quiet {
                     audio.play(Score.radio(reply:true))
                 }
-                persist()
+                if world.listening != nil && world.listening?.phase != .dawn { persist() }
+                updateStatusIcon()
             }
         }
-        guard let current = world.listening else { return }
+        guard let current = world.listening else {
+            audio.stopEffects()
+            relayScreen.reset()
+            lastFrame = now
+            lastDisplayCheck = 0
+            presentation = PresentationPositions()
+            driver = Driver()
+            frameTile(World.stationTile)
+            lastToast = world.journal.last?.text ?? "北门亮起来了。"
+            scheduleBell(delay:0.6)
+            objectWillChange.send()
+            return
+        }
         var scene = SceneInput(time:display.time,light:sky)
         scene.showSun = false
         scene.showMoon = false
@@ -130,13 +148,13 @@ extension Host {
         input = scene
         if presenting {
             let bitmap = strip.paint(world,in:layout.viewport,input:scene)
-            ground.draw(bitmap,view:layout.viewport,input:scene,weather:.rain,emphasizeEdges:emphasizeEdges)
+            ground.draw(bitmap,view:layout.viewport,input:scene,weather:current.ending == nil ? .rain : .clear,emphasizeEdges:emphasizeEdges)
         }
-        if panelVisible {
+        if panelVisible && section == .watch {
             if display.picture == nil || display.lastShot != display.shot(current,reduced:scene.reduced) {
                 refreshRadio()
             }
-            let stepping = current.walking || current.phase == .incoming || current.phase == .searching
+            let stepping = current.walking || current.phase == .incoming || current.phase == .searching || current.restoring
             if (stepping && current.elapsed != before.elapsed) || current.phase != before.phase ||
                current.waitTicks.map({ ($0+4)/5 }) != before.waitTicks.map({ ($0+4)/5 }) || time-lastPanelRefresh >= 1 {
                 objectWillChange.send()
@@ -146,21 +164,39 @@ extension Host {
             display.picture = nil
             display.cinema = LastLightCinema()
         }
+        // The live crisis owns the desktop, not the history player's clock.
+        // Keep a remembered scene, a comparison or a screening moving while
+        // the same crew continues to walk out on the Dock.
+        if panelVisible && section != .watch {
+            if section == .journal || (section == .legends && cabinetItem == nil) {
+                if screening != nil { tickScreening() }
+                scene.groundOnly = false
+                detailFrame(world,scene)
+            }
+            if time-lastPanelRefresh > 0.9 || current.phase != before.phase {
+                objectWillChange.send()
+                lastPanelRefresh = time
+            }
+        }
         if options.has("probe") || options.has("smoke") { stat.update(time:time,frameTime:now-time,host:self) }
     }
 
-    /// The menu keeps all the usual escape routes while the compact strip
-    /// follows the search party. Opening another page hangs up gracefully.
     func radioMenu(_ story: LastLight) {
-        let title = NSMenuItem()
-        title.title = "余灯  ·  "+story.title
-        title.isEnabled = false
-        menu.addItem(title)
-        menu.addItem(ActionItem("观察末日…","antenna.radiowaves.left.and.right",key:"o") { [weak self] in self?.listenToRadio() })
+        menu.addItem(ActionItem("观察苇湾…","binoculars",key:"o") { [weak self] in self?.open(.watch) })
         menu.addItem(ActionItem(story.paused ? "继续搜救" : "暂停搜救",story.paused ? "play" : "pause",key:"p") {
             [weak self] in self?.sendRadio(.pause)
         })
-        menu.addItem(ActionItem("返回河湾","arrow.uturn.left") { [weak self] in self?.sendRadio(.disconnect) })
+        if story.phase == .decision {
+            for way in SafeHaven.allCases {
+                menu.addItem(ActionItem(way.rawValue,way == .lights ? "lightbulb" : "ferry") {
+                    [weak self] in self?.sendRadio(.finish(way))
+                })
+            }
+        }
+        if story.phase == .dawn && !story.restoring {
+            menu.addItem(ActionItem("开始重建","sunrise") { [weak self] in self?.sendRadio(.rebuild) })
+        }
+        menu.addItem(ActionItem("编年史…","book",key:"j") { [weak self] in self?.open(.journal) })
         menu.addItem(.separator())
     }
 }

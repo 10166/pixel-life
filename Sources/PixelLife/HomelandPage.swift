@@ -5,7 +5,7 @@ import WorldCore
 
 extension Host {
     func selectHomeland(_ choice: Homeland?) {
-        guard pendingImpact == nil, world.disaster == nil, storeHealthy else { return }
+        guard world.listening == nil, pendingImpact == nil, world.disaster == nil, storeHealthy else { return }
         var next = archive()
         next.world.chooseHomeland(choice)
         guard save(next,sync:true) else { return }
@@ -16,7 +16,7 @@ extension Host {
     }
 
     func inviteNeighbours() {
-        guard pendingImpact == nil, world.threat == nil, world.disaster == nil, storeHealthy else { return }
+        guard world.listening == nil, pendingImpact == nil, world.threat == nil, world.disaster == nil, storeHealthy else { return }
         var next = archive()
         guard let record = next.world.gatherAtHome() else { return }
         if next.world.nextID != world.nextID {
@@ -84,12 +84,12 @@ struct HomelandPage: View {
     var body: some View {
         HStack(alignment:.top,spacing:10) {
             ForEach(Homeland.allCases) { item in vignette(item) }
-        }.disabled(world.disaster != nil || host.pendingImpact != nil || !host.storeHealthy)
+        }.disabled(world.listening != nil || world.disaster != nil || host.pendingImpact != nil || !host.storeHealthy)
             .padding(.bottom,6)
         PreferenceRow("每一纪换一种风土","第 \(world.epoch) 纪 · "+world.homeland.landmark(in:world.era)+"。点上方卡片可以固定风格。") {
             Toggle("每一纪换一种风土",isOn:Binding(get:{ world.fixedHomeland == nil },set:{ value in
                 host.selectHomeland(value ? nil : world.homeland)
-            })).disabled(world.disaster != nil || host.pendingImpact != nil || !host.storeHealthy)
+            })).disabled(world.listening != nil || world.disaster != nil || host.pendingImpact != nil || !host.storeHealthy)
         }
         PreferenceRow("随机事件",host.prefs.crises.description) {
             Picker("随机事件",selection:Binding(get:{ host.prefs.crises },set:{ host.prefs.crisisRate = $0 })) {
@@ -98,6 +98,9 @@ struct HomelandPage: View {
         }
         if let threat = world.threat {
             CrisisRow(host:host,threat:threat).padding(.top,12)
+        } else if world.listening != nil {
+            Text("北门正在搜救。待居民回到各自的住处后，就可以换风土、办庆典。")
+                .footnoteStyle().padding(.top,12)
         } else {
             Text("到河湾近景点「"+world.homeland.gathering+"」，和居民一起过节。\n收到预警时，可从小屋菜单或近景守护河岸。风波会损坏设施、让文明倒退一两代，偶尔也会开启新纪。旧手稿能加快重建，入轨的卫星仍会经过。")
                 .footnoteStyle().lineSpacing(4).fixedSize(horizontal:false,vertical:true).padding(.top,12)
@@ -123,7 +126,8 @@ struct CrisisRow: View {
                             .monospacedDigit()
                     }
                 }.font(.system(size:13,weight:.semibold)).foregroundStyle(threat.sheltered ? Color.script : .tangerine)
-                Text(threat.sheltered ? "河岸已经受到保护。" : threat.kind.sign)
+                Text(threat.sheltered ? "河岸已经受到保护。" :
+                     (host.world.nightWarning ? "若未及时庇护，全城将停电，北门会发出求救信号。" : threat.kind.sign))
                     .lineLimit(2).footnoteStyle().lineSpacing(2)
             }
             Spacer(minLength:0)

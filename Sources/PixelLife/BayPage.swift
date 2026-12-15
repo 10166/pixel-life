@@ -18,6 +18,8 @@ extension Host {
             disarm()
             resetCues()
             world = file.world
+            relayScreen.reset(at:world.listening?.elapsed ?? 0)
+            audio.stopEffects()
             timetable = file.timetable
             writeSequence += 1
             saveProblem = ""
@@ -45,6 +47,7 @@ extension Host {
             if world.era == .camp && world.tick < 15 { scheduleBell(delay:3.5) }
             inspector?.title = "一寸文明 · " + updated.activeName
             choosePage(.watch)
+            updateStatusIcon()
             lastToast = ""
             return true
         } catch {

@@ -97,6 +97,7 @@ enum InstallerArt {
             try FileManager.default.createDirectory(at:gallery,withIntermediateDirectories:true)
             try festivities(at:gallery)
             try longWalk(at:gallery)
+            try outage(at:gallery)
             try rescueBays(at:gallery)
             return
         }

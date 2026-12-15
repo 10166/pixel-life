@@ -17,13 +17,19 @@ public struct LastLightCinema: Sendable {
     private var region: Homeland?
     private var windows = -1
     private var ending: SafeHaven?
+    private var city: Raster?
+    private var origin: Nightfall?
 
     public init() {}
 
     public mutating func frame(_ place: LastLight, time: Double, fraction: Double = 0,
-                               center: Int? = nil, reduced: Bool = false) -> Raster {
-        if plate == nil || region != place.region || windows != place.rescued.count || ending != place.ending {
-            plate = .abandoned(place)
+                               center: Int? = nil, reduced: Bool = false, town: World? = nil,
+                               light: Light = Light(hour:17.5)) -> Raster {
+        if plate == nil || region != place.region || windows != place.rescued.count ||
+                ending != place.ending || origin != place.origin {
+            origin = place.origin
+            city = nil
+            plate = .abandoned(place,street:town?.beforeNight(place))
             region = place.region
             windows = place.rescued.count
             ending = place.ending
@@ -61,7 +67,7 @@ public struct LastLightCinema: Sendable {
             let waiting = [7]+place.rescued.flatMap(\.travelers)
             for i in waiting {
                 let dx = seats[i]
-                let pic = Raster.wanderer(kind:i,phase:phase/2+5*i,walking:false)
+                let pic = Raster.wanderer(place,kind:i,phase:phase/2+5*i,walking:false)
                 r.rect(station+dx-6,18,14,1,Patina.night)
                 r.stamp(pic,x:station+dx-10,y:19,flip:dx>0)
             }
@@ -92,7 +98,7 @@ public struct LastLightCinema: Sendable {
                 let west = site.position < LastLight.shelter
                 for (i,kind) in site.travelers.enumerated() {
                     let dx = (west ? -1 : 1)*(19+14*i)
-                    let stranded = Raster.wanderer(kind:kind,phase:phase+3*i,walking:false)
+                    let stranded = Raster.wanderer(place,kind:kind,phase:phase+3*i,walking:false)
                     r.stamp(stranded,x:u+dx-10,y:18,flip:!west)
                 }
                 if place.inRange && place.target == site { r.halo(u+(west ? -19 : 19),32,19,0xffc45d,121) }
@@ -112,6 +118,20 @@ public struct LastLightCinema: Sendable {
             }
         }
         r.underbrush(start:start,phase:phase)
+        if let progress = place.wave(fraction,reduced:reduced), abs(station-r.width/2) <= 30 {
+            if city == nil {
+                let source = town ?? World.filmTown(place)
+                let former = source.beforeNight(place)
+                let street = place.restoring ? source :
+                    (place.origin?.prior == former.era ? former : World.filmTown(place))
+                city = Raster.litStation(street,place:place,light:light)
+            }
+            if let city {
+                let fault = place.restoring ? World.stationTile : (place.origin?.fault ?? World.stationTile)
+                let x = min(r.width-1,max(0,r.width/2 + (fault-World.stationTile)*99))
+                return r.outage(city,progress:progress,origin:x,restoring:place.restoring)
+            }
+        }
         return r
     }
 }
@@ -119,8 +139,12 @@ public struct LastLightCinema: Sendable {
 extension Raster {
     /// Bright oilskin, bedroll, pale reflector, patched boots. The two
     /// halves of the stride trade weight and each foot pauses on contact.
-    static func wanderer(kind: Int, phase: Int, walking: Bool) -> Raster {
-        let child = kind == 2
+    static func wanderer(_ story: LastLight, kind: Int, phase: Int, walking: Bool) -> Raster {
+        let stage = story.origin?.stages[kind] ?? (kind == 2 ? .child : .adult)
+        let child = stage == .child
+        let person = story.origin?.crew[kind] ?? kind
+        let skin = Self.complexion(person)
+        let scarf = Self.familyScarf(person)
         var p = Raster(width:20,height:25)
         let coat: [Ink] = [0xe99b36,0x447e85,0xb2513c,0x89905d,0xc2834e,0x589775,0x626984,0x883e2b]
         let shade: [Ink] = [0x804023,0x234448,0x69332a,0x404932,0x74442d,0x244643,0x343747,0x502c27]
@@ -164,11 +188,17 @@ extension Raster {
         p.rect(10,head+7,5,1,rim[a])
         p.rect(8,head+5,2,1,rim[a])
         p.rect(11,head+1,5,5,0x483429)
-        p.rect(12,head+1,4,4,0xd9915b)
-        p.rect(13,head+2,3,3,0xffca88)
+        p.rect(12,head+1,4,4,skin.mixed(0x71322a,95))
+        p.rect(13,head+2,3,3,skin)
         p.dot(14,head+3,d)
         p.rect(12,head+5,5,1,shade[a])
-        p.rect(8,head,6,1,0xb44327)
+        p.rect(8,head,6,1,scarf)
+        if stage == .elder {
+            p.rect(11,head+2,1,3,0xd8d3b7)
+            p.rect(13,head+1,3,1,0xeee2cf)
+        } else if stage == .apprentice {
+            p.rect(6,head-1,3,2,scarf)
+        }
         p.rect(9,top+3,2,4,shade[a])
         p.rect(10,top+4,1,3,rim[a])
         p.rect(9,top+2,4,3,coat[a])
@@ -246,14 +276,14 @@ extension Raster {
         if story.phase == .escort, let site = story.target {
             for i in (0..<site.group).reversed() {
                 let u = x-direction*(18+i*14)
-                let person = Raster.wanderer(kind:site.travelers[i],phase:phase+3*i,walking:stride)
+                let person = Raster.wanderer(story,kind:site.travelers[i],phase:phase+3*i,walking:stride)
                 rect(u-8,y-1,16,1,Patina.night)
                 stamp(person,x:u-10,y:y+1,flip:left)
             }
         }
         let ahead = story.phase == .searching ? 19+abs(phase%24-12) : 20
         let dog = x+direction*ahead
-        let youth = Raster.wanderer(kind:0,phase:phase,walking:stride)
+        let youth = Raster.wanderer(story,kind:0,phase:phase,walking:stride)
         do {
             // Warm spill is clipped by walls, road and existing props.
             let beam = y+11

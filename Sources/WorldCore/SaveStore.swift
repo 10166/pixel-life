@@ -2,9 +2,9 @@ import Foundation
 import os
 
 public struct GameFile: Codable, Sendable, Equatable {
-    // v2 introduces new journal kinds and regional ceremonies. A v1 binary
-    // must refuse the file, rather than silently substituting an older backup.
-    public static let version = 2
+    // v3 binds the rescue to the main clock. Older apps must not advance an
+    // interrupted rescue using the old branch mechanics.
+    public static let version = 3
     public let version: Int
     public var world: World
     public var preferences: Preferences
@@ -57,7 +57,7 @@ public struct SaveStore: Sendable {
     }
     public let folder: URL
 
-    // Copies of a store share just the bytes of its last successful v2 write.
+    // Copies of a store share just the bytes of its last successful write.
     // Always re-read the actual file. A mismatch, of any size, requires full
     // decoding and the normal migration and corruption checks.
     private let latest = OSAllocatedUnfairLock<Data?>(initialState:nil)
@@ -86,7 +86,8 @@ public struct SaveStore: Sendable {
     public static func decode(_ data: Data) throws -> GameFile {
         try checkVersion(data)
         var game = try PropertyListDecoder().decode(GameFile.self, from:data)
-        if game.version == 1 {
+        if game.version < GameFile.version {
+            try game.world.migrateReceiver()
             game = GameFile(world:game.world,preferences:game.preferences,timetable:game.timetable,
                             date:game.savedAt,pendingImpact:game.pendingImpact,savedLaunch:game.savedLaunch)
         }
@@ -120,8 +121,9 @@ public struct SaveStore: Sendable {
     /// Preserve the last readable pre-upgrade bytes in their own bay.
     /// This folder is never part of the automatic rotation or used for play.
     private func preserveOldFormat(_ data: Data, slot: Slot) throws {
-        guard try Self.checkVersion(data) == 1 else { return }
-        let source = folder.appendingPathComponent("Archive-v1",isDirectory:true)
+        let version = try Self.checkVersion(data)
+        guard version < GameFile.version else { return }
+        let source = folder.appendingPathComponent("Archive-v"+String(version),isDirectory:true)
         let path = source.appendingPathComponent(slot.rawValue)
         guard !FileManager.default.fileExists(atPath:path.path) else { return }
         try FileManager.default.createDirectory(at:source,withIntermediateDirectories:true)

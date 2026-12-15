@@ -26,9 +26,10 @@ private func replay(_ folder: URL) throws -> String {
     let population = value("--population").flatMap(Int.init)
     var expected = fixture.map { World.showcase($0,seed:seed,population:population) } ?? World(seed:seed)
     if flags.contains("--radio") {
+        expected = World.nightPreview(seed:seed)
         guard let scene = live.listening, scene.elapsed <= 1_000_000,
-              expected.radio(.connect) else { throw Difference(name,"no signal") }
-        for _ in 0..<scene.elapsed { expected.stepRadio() }
+              expected.listening?.origin == scene.origin else { throw Difference(name,"no matching outage") }
+        for _ in 0..<scene.elapsed { expected.step(crises:rate) }
         guard live == expected else { throw Difference(name,"rescue or primary world diverged") }
         return "PASS \(name) · seed \(seed) · \(scene.elapsed) search ticks · \(scene.atHome) people · \(scene.phase.rawValue)"
     }

@@ -56,6 +56,7 @@ private struct RelayImage: NSViewRepresentable {
 private struct EveningImage: View {
     @ObservedObject var display: RelayScreen
     let story: LastLight
+    let day, epoch: Int
     var body: some View {
         ZStack(alignment:.topLeading) {
             Lamp.base
@@ -64,11 +65,19 @@ private struct EveningImage: View {
                 Circle().fill(story.ending == nil ? Lamp.flame : Lamp.bud).frame(width:6,height:6)
                 Text(story.region.locality)
                 Text("／").foregroundStyle(Lamp.mist.opacity(0.6))
-                Text(story.ending == nil ? "断电第 1,096 天" : "断电第 1,097 天 · 晨")
+                Text("第 \(epoch) 纪 · 第 \(day) 日").monospacedDigit()
+                Text("末日 · 余灯").foregroundStyle(Lamp.flame)
             }.font(.system(size:12,weight:.medium))
                 .padding(.horizontal,12).frame(height:27)
                 .background(Lamp.base.opacity(0.86),in:RoundedRectangle(cornerRadius:4))
                 .padding(16)
+            HStack(spacing:13) {
+                Label("\(story.atHome) / 8 已会合",systemImage:"house").foregroundStyle(Lamp.bud)
+                Label("\(story.heard.count) / 3 留言",systemImage:"waveform").foregroundStyle(Lamp.flame)
+            }.font(.system(size:12,weight:.medium)).monospacedDigit()
+                .padding(.horizontal,12).frame(height:27)
+                .background(Lamp.base.opacity(0.86),in:RoundedRectangle(cornerRadius:4))
+                .padding(16).frame(maxWidth:.infinity,alignment:.trailing)
             if display.focus != nil {
                 Button { display.focus = nil } label: {
                     Label("回到队伍",systemImage:"location.fill")
@@ -180,43 +189,24 @@ struct LastLightPage: View {
     @ObservedObject var host: Host
     let display: RelayScreen
     let story: LastLight
-    var quick: Bool { story.fast && story.phase != .searching }
+    var quick: Bool { story.hurrying }
     var waiting: String? {
         guard let count = story.waitTicks else { return nil }
         let scale = quick ? 20 : 5
         let seconds = (count+scale-1)/scale
         switch story.phase {
-        case .incoming: return "\(seconds) 秒后接通"
+        case .incoming: return "\(seconds) 秒后集合"
         case .home: return "\(seconds) 秒后出发"
         case .searching: return "\(seconds) 秒后归队"
         case .outbound,.escort: return "还有 \(seconds) 秒"
-        default: return nil
+        case .decision: return "\(seconds) 秒后自动点灯"
+        case .dawn: return story.restoring ? "正在复明" : "\(seconds) 秒后开始重建"
         }
     }
 
     var body: some View {
         VStack(spacing:0) {
-            HStack(spacing:12) {
-                Spacer().frame(width:66)
-                Text("余 灯").font(.system(size:21,weight:.bold,design:.serif)).foregroundStyle(Lamp.paper)
-                Text("／  末日来电").font(.system(size:13,weight:.medium)).foregroundStyle(Lamp.mist)
-                Spacer()
-                Label("\(story.atHome) 人已会合",systemImage:"house").foregroundStyle(Lamp.bud)
-                Rectangle().fill(Lamp.rule).frame(width:1,height:15)
-                Label("\(story.heard.count) / 3",systemImage:"waveform").foregroundStyle(Lamp.flame)
-                    .help("收到的留言")
-                Rectangle().fill(Lamp.rule).frame(width:1,height:15)
-                if story.ending != nil {
-                    FilmExportButton(export:host.filmExport,rescue:story)
-                }
-                Button { host.exportPostcard() } label: { Image(systemName:"square.and.arrow.up") }
-                    .buttonStyle(FlatButton(ink:Lamp.paper,x:6)).help("导出余灯明信片").accessibilityLabel("导出余灯明信片")
-                Button { host.sendRadio(.disconnect) } label: {
-                    Label("返回河湾",systemImage:"arrow.uturn.backward")
-                }.buttonStyle(FlatButton(ink:Lamp.paper,paper:Lamp.panel))
-                    .help("保存搜救进度，稍后可继续")
-            }.font(.system(size:12,weight:.medium)).padding(.horizontal,20).frame(height:54)
-            EveningImage(display:display,story:story)
+            EveningImage(display:display,story:story,day:host.world.day,epoch:host.world.epoch)
             RadioLine(display:display,story:story)
             VStack(alignment:.leading,spacing:0) {
                 HStack(alignment:.center,spacing:10) {
@@ -231,7 +221,7 @@ struct LastLightPage: View {
                         }.buttonStyle(FlatButton(ink:story.automatic ? Lamp.bud : Lamp.mist,x:6))
                             .help("抵达避难所后自动去下一个地点")
                         Button { host.sendRadio(.speed) } label: {
-                            Text(story.fast ? "4×" : "1×").monospacedDigit().frame(width:23)
+                            Text(story.phase == .searching ? "1×" : (story.fast ? "4×" : "1×")).monospacedDigit().frame(width:23)
                         }.buttonStyle(FlatButton(ink:Lamp.paper,paper:Lamp.panel))
                             .help("切换行进速度，调频时自动恢复到 1×")
                     }
@@ -249,18 +239,21 @@ struct LastLightPage: View {
                     .font(.system(size:11)).foregroundStyle(host.saveProblem.isEmpty ? Lamp.mist : Lamp.flame)
                     .lineLimit(1).minimumScaleFactor(0.86)
             }.padding(.horizontal,26).padding(.vertical,12)
-                .frame(width:854,height:183,alignment:.topLeading)
-        }.frame(width:854,height:590)
+                .frame(width:854,height:181,alignment:.topLeading)
+        }.frame(width:854,height:534)
             .font(.system(size:13)).background(Lamp.base).foregroundStyle(Lamp.paper)
-            .environment(\.colorScheme,.dark).ignoresSafeArea()
+            .environment(\.colorScheme,.dark)
             .onAppear { host.refreshRadio() }
     }
 
     private var note: String {
-        if story.heard.isEmpty {
-            return "原河湾停在第 \(host.world.epoch) 纪第 \(host.world.day) 日。关窗后队伍仍在 Dock 上行动，返回河湾可保留进度。"
-        }
-        return "带回的信物　"+story.heard.map(\.gift).joined(separator:"　/　")+"　　　　返回河湾后可在编年史里重访。"
+        if host.world.interruptedSearch != nil { return "听到北门呼叫，守夜人将带上原来的名单，继续上次未完成的搜救。" }
+        if story.restoring { return "搜救已写入编年史。街灯亮起后，居民会回到自己的家。" }
+        if story.phase == .dawn { return "带回的信物　"+(story.heard.isEmpty ? "未收听留言" : story.heard.map(\.gift).joined(separator:"　/　")) }
+        if story.phase == .decision { return "天就要亮了。这次选择会留在第 \(host.world.epoch) 纪的河湾。" }
+        let coast = story.origin?.prior.title ?? host.world.title
+        let loss = coast == host.world.era.title ? coast : coast+" → "+host.world.era.title
+        return "\(loss)　·　\(host.world.people.count) 位居民　·　\(story.caller) 领队　　关窗后，搜救继续在 Dock 上进行。"
     }
 
     @ViewBuilder private var actions: some View {
@@ -288,18 +281,17 @@ struct LastLightPage: View {
                         host.sendRadio(.finish(route))
                     } label: {
                         option(route.rawValue,symbol:route == .lights ? "lightbulb" : "ferry",
-                               detail:route == .lights ? "引亮岸边的窗" : "呼叫最后一班渡船",lit:true)
+                               detail:route == .lights ? "住宅和车站获一日庇护" : "渡船送回全城口粮",lit:true)
                     }.buttonStyle(.plain)
                 }
             }
         case .dawn:
-            HStack(spacing:10) {
-                Button { host.sendRadio(.disconnect) } label: {
-                    option("回到河湾",symbol:"sunrise",detail:"保留这座城",lit:true)
-                }.buttonStyle(.plain)
-                Button { host.sendRadio(.restart) } label: {
-                    option("另走一条路",symbol:"arrow.triangle.2.circlepath",detail:"重走三站，留下旧记录",lit:false)
-                }.buttonStyle(.plain)
+            HStack(spacing:18) {
+                Button { host.sendRadio(.rebuild) } label: {
+                    option(story.restoring ? "重建中" : "开始重建",symbol:"sunrise",
+                           detail:story.ending == .lights ? "为北门与住宅点灯" : "接收渡船的口粮",lit:!story.restoring)
+                }.buttonStyle(.plain).disabled(story.restoring)
+                FilmExportButton(export:host.filmExport,rescue:story,district:host.world)
             }
         default:
             HStack(spacing:10) {

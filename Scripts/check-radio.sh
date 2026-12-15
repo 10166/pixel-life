@@ -1,6 +1,6 @@
 #!/bin/bash
 # A real crisis, a closed process and a second session with the lens open.
-# The last run checks that hanging up resumes the game that sent the signal.
+# A third process witnesses the same district lighting up and going back to work.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p .build/RadioAudit
@@ -22,5 +22,5 @@ run_session() {
 run_session first --radio --duration 21
 run_session dawn --radio --guide --interval 30 --duration "${DURATION:-325}"
 grep -q 'phase=decision rescued=8 lens=true rendered=true' "$run/dawn.log"
-run_session return --duration 5
+run_session return --duration 11
 shasum -a 256 -c "$run/baseline.sha256"

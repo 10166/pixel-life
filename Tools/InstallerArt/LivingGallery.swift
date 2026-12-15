@@ -128,14 +128,27 @@ extension InstallerArt {
 }
 
 extension InstallerArt {
+    private static func pixels(_ image: CGImage) throws -> Data {
+        let width = image.width, height = image.height
+        var value = Data(count:width*height*4)
+        try value.withUnsafeMutableBytes { (bytes: UnsafeMutableRawBufferPointer) in
+            guard let c = CGContext(data:bytes.baseAddress,width:width,height:height,bitsPerComponent:8,bytesPerRow:width*4,
+                                    space:CGColorSpace(name:CGColorSpace.sRGB)!,
+                                    bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue)
+                else { throw CocoaError(.fileReadCorruptFile) }
+            c.draw(image,in:CGRect(x:0,y:0,width:width,height:height))
+        }
+        return value
+    }
+
     /// A fixed camera lets the party cross the frame while the rain, deer
     /// and foliage keep their own rhythms. Encode only the changed pixels.
     static func longWalk(at output: URL) throws {
         let width = LastLightCinema.width*2, height = LastLightCinema.height*2
         let frames = 144, url = output.appendingPathComponent("LastLight.png")
         var film = InstallAnimation(width:width,height:height,frames:frames)
-        var w = World(seed:1206,homeland:.jiangnan)
-        guard w.radio(.connect), w.radio(.answer), w.radio(.depart(.tram)) else { throw SaveFailure.invalid }
+        var w = World.nightPreview(seed:1206,homeland:.jiangnan)
+        guard w.radio(.answer), w.radio(.depart(.tram)) else { throw SaveFailure.invalid }
         for _ in 0..<150 where w.listening?.phase == .outbound { w.stepRadio() }
         guard let s = w.listening, w.radio(.tune(s.frequency)) else { throw SaveFailure.invalid }
         for _ in 0..<4 { w.stepRadio() }
@@ -153,17 +166,6 @@ extension InstallerArt {
             c.draw(picture.image(),in:CGRect(x:0,y:0,width:width,height:height))
             guard let shot = c.makeImage() else { throw CocoaError(.fileWriteUnknown) }
             return shot
-        }
-        func pixels(_ image: CGImage) throws -> Data {
-            var value = Data(count:width*height*4)
-            try value.withUnsafeMutableBytes { (bytes: UnsafeMutableRawBufferPointer) in
-                guard let c = CGContext(data:bytes.baseAddress,width:width,height:height,bitsPerComponent:8,bytesPerRow:width*4,
-                                        space:CGColorSpace(name:CGColorSpace.sRGB)!,
-                                        bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue)
-                    else { throw CocoaError(.fileReadCorruptFile) }
-                c.draw(image,in:CGRect(x:0,y:0,width:width,height:height))
-            }
-            return value
         }
         var checks = [Int]()
         for n in 0..<frames {
@@ -211,8 +213,8 @@ extension InstallerArt {
             NSAttributedString(string:text,attributes:attrs).draw(at:NSPoint(x:x,y:y))
         }
         for (i,region) in [Homeland.jiangnan,.setouchi,.pacific].enumerated() {
-            var w = World(seed:1206,homeland:region)
-            guard w.radio(.connect), w.radio(.answer), let signal = w.listening else { throw SaveFailure.invalid }
+            var w = World.nightPreview(seed:1206,homeland:region)
+            guard w.radio(.answer), let signal = w.listening else { throw SaveFailure.invalid }
             let x = 672*i
             var camera = LastLightCinema()
             let city = camera.frame(signal,time:4.75)
@@ -244,5 +246,96 @@ extension InstallerArt {
         guard let sheet = g.makeImage() else { throw CocoaError(.fileWriteUnknown) }
         try savePNG(sheet,at:output.appendingPathComponent("LastLightBays.png"),scale:2)
         print("PASS three regional shelters and 1,008 × 20 pt Dock")
+    }
+}
+
+extension InstallerArt {
+    /// The opening, journey and return all come from a single seed. Fast
+    /// cuts omit the long walks without rebuilding the world at an era.
+    static func outage(at output: URL) throws {
+        let width = 854, height = 404, count = 180
+        let url = output.appendingPathComponent("Blackout.png")
+        var movie = InstallAnimation(width:width,height:height,frames:count)
+        var w = World.showcase(.orbital,seed:79,homeland:.jiangnan)
+        for _ in 0..<1_529 { w.step(crises:.frequent) }
+        guard w.expectsCrisis, w.nightWarning else { throw SaveFailure.invalid }
+        let before = w
+        var dock = Strip(), lens = LastLightCinema()
+        let view = Viewport(artWidth:width,sky:0)
+        var input = SceneInput(light:Light(hour:17.8))
+        input.groundOnly = true
+        let prior = dock.paint(w,in:view,input:input)
+        w.step(crises:.frequent)
+        guard w.listening?.cause == .runawayAI, w.era == .electric else { throw SaveFailure.invalid }
+        let start = w.tick
+        var last: Raster?
+        var checks = [Int]()
+        for n in 0..<count {
+            let offset: Double
+            switch n {
+            case ..<18: offset = 0
+            case ..<69: offset = Double(n-18)*44/50
+            case ..<102: offset = 410+Double(n-69)*2.3
+            case ..<122: offset = 1_845+Double(n-102)*8
+            case ..<159: offset = 2_045+Double(n-122)*29/36
+            default: offset = 2_075+Double(n-159)
+            }
+            while w.tick < start+Int(offset) { w.step(crises:.frequent) }
+            guard w.isConsistent else { throw SaveFailure.invalid }
+            input.time = Double(n)/12
+            input.radioFraction = offset-Double(Int(offset))
+            let under = n < 18 ? prior : dock.paint(w,in:view,input:input)
+            if let signal = w.listening {
+                last = lens.frame(signal,time:input.time,fraction:input.radioFraction,town:w,light:input.light)
+            }
+            guard let art = last else { throw SaveFailure.invalid }
+            let title = n < 18 ? "北门站收到预警" : w.listening?.title ?? "灾后重建"
+            let town = n < 18 ? before : w
+            let time = "第 \(town.epoch) 纪　/　第 \(town.day) 日"
+            let status = n < 18 ? "航天时代" : "航天时代  →  "+w.era.title
+            let image = try autoreleasepool { () throws -> CGImage in
+                guard let g = CGContext(data:nil,width:width,height:height,bitsPerComponent:8,bytesPerRow:0,
+                                       space:CGColorSpace(name:CGColorSpace.sRGB)!,
+                                       bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue)
+                else { throw CocoaError(.fileWriteUnknown) }
+                g.interpolationQuality = .none
+                g.setFillColor(CGColor(srgbRed:0.08,green:0.16,blue:0.18,alpha:1))
+                g.fill(CGRect(x:0,y:0,width:width,height:height))
+                g.draw(art.image(),in:CGRect(x:0,y:108,width:width,height:296))
+                g.draw(under.image(),in:CGRect(x:0,y:0,width:width,height:40))
+                NSGraphicsContext.saveGraphicsState()
+                NSGraphicsContext.current = NSGraphicsContext(cgContext:g,flipped:false)
+                defer { NSGraphicsContext.restoreGraphicsState() }
+                func label(_ value: String, at x: Int, accent: Bool = false) {
+                    let attr: [NSAttributedString.Key:Any] = [
+                        .font:NSFont.systemFont(ofSize:accent ? 21 : 17,weight:accent ? .semibold : .medium),
+                        .foregroundColor:accent ? NSColor(srgbRed:1,green:0.79,blue:0.45,alpha:1) :
+                                                  NSColor(srgbRed:0.83,green:0.91,blue:0.84,alpha:1)
+                    ]
+                    let line = NSAttributedString(string:value,attributes:attr)
+                    line.draw(at:NSPoint(x:CGFloat(x)-(x == width-24 ? line.size().width : 0),y:77-line.size().height/2))
+                }
+                label(time,at:24)
+                label(title,at:227,accent:true)
+                label(status,at:width-24)
+                guard let result = g.makeImage() else { throw CocoaError(.fileWriteUnknown) }
+                return result
+            }
+            if [0,41,68,86,119,141,179].contains(n) {
+                try savePNG(image,at:output.appendingPathComponent("Blackout-\(n).png"),scale:1)
+            }
+            checks.append(try pixels(image).hashValue)
+            try movie.add(image,delay:n%3 == 0 ? 0.084 : 0.083,sparse:true)
+        }
+        try movie.finish(url)
+        guard w.nightMemory?.ending == .lights, w.era == .electric, w.epoch == before.epoch,
+              let reader = CGImageSourceCreateWithURL(url as CFURL,nil),
+              CGImageSourceGetCount(reader) == count else { throw SaveFailure.invalid }
+        for n in 0..<count {
+            guard let decoded = CGImageSourceCreateImageAtIndex(reader,n,nil),
+                  decoded.width == width, decoded.height == height, try pixels(decoded).hashValue == checks[n]
+            else { throw SaveFailure.invalid }
+        }
+        print("PASS blackout, escort and restoration · \(count) frames · same epoch, 6 → 5")
     }
 }

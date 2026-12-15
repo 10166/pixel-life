@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 mkdir -p docs/media
 for image in SixEras DawnDusk Districts BaysideStories ThreeTrains NightShift Silhouettes Riverbanks TwoRoutes InOrbit Rebirth \
              Contrast Fairs Markets Platforms Portals LocalHomes Wings Sheepdogs StreetMusic Keepsakes Meetings \
-             Homelands Waterfronts LocalTravel Spaceport Homecoming Coasts Crises RushHour LastLight LastLightBays; do
+             Homelands Waterfronts LocalTravel Spaceport Homecoming Coasts Crises RushHour LastLight LastLightBays Blackout; do
   cp -X "build/Gallery/$image.png" "docs/media/$image.png"
 done
 
@@ -37,7 +37,8 @@ done <<'PAGES'
 放河灯 Lanterns
 升风鲤 Koinobori
 赛小帆 Regatta
-手册-末日来电 SignalGuide
+手册-北门长夜 SignalGuide
+余灯-前夜 GridWarning
 余灯-来电 DistressCall
 余灯-北门 Shelter
 余灯-调频 Tuning
@@ -46,4 +47,6 @@ done <<'PAGES'
 余灯-沿河点灯 LitWindows
 余灯-向海发报 RescueBoat
 余灯明信片 DawnCard
+余灯-复明 Morning
+余灯-年表 NightJournal
 PAGES

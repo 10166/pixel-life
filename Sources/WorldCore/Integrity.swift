@@ -84,9 +84,28 @@ extension World {
               (-1...1).contains(windDirection), (0...65).contains(windTicks), counter.contains(food),
               counter.contains(weatherUntilDay), counter.contains(nextID), counter.contains(prediction?.day ?? 0),
               journal.count <= 512, memories.count <= 32 else { return false }
+        if let pending = interruptedSearch {
+            guard !pending.connected, pending.origin == nil, pending.phase != .incoming, pending.ending == nil,
+                  pending.valid(nextID:nextID), lastLight == nil || lastLight?.phase == .incoming else { return false }
+        }
         if let signal = lastLight {
             guard signal.valid(nextID:nextID),
                   !signal.connected || (disaster == nil && threat == nil) else { return false }
+            if let origin = signal.origin {
+                guard origin.seed == seed, origin.tick <= tick, origin.epoch <= epoch, signal.elapsed >= origin.recovered,
+                      signal.connected || signal.ending != nil else { return false }
+                if signal.connected {
+                    guard origin.epoch == epoch, origin.tick+signal.elapsed-origin.recovered == tick,
+                          origin.crew.allSatisfy(people.indices.contains),
+                          zip(origin.crew,origin.names).allSatisfy({ people[$0.0].name == $0.1 }),
+                          origin.crew.map({ people[$0].stage }) == origin.stages,
+                          signal.caller == origin.names.first, signal.region == homeland,
+                          signal.cause != nil, origin.prior >= .electric,
+                          crisisTrace?.tick == origin.tick, crisisTrace?.kind == signal.cause,
+                          crisisTrace?.tile == origin.fault, crisisTrace?.prior == origin.prior,
+                          crisisTrace?.consequence != .saved && crisisTrace?.consequence != .extinction else { return false }
+                }
+            }
         }
         if let risk = crisis {
             guard risk.rate != .peaceful, (risk.cause ?? 0) <= nextID else { return false }
@@ -147,6 +166,7 @@ extension GameFile {
     var valid: Bool {
         if let cast = pendingImpact, !cast.valid || cast.spell != .meteor || world.disaster != nil || world.listening != nil { return false }
         let duration = 0.0...1_000_000_000_000.0
+        guard world.lastLight == nil || world.lastLight?.origin != nil else { return false }
         return version == Self.version && savedAt.timeIntervalSince1970.isFinite &&
             duration.contains(timetable.seconds) && duration.contains(timetable.trainSeconds) &&
             (0...24).contains(timetable.animatedHour) && world.isConsistent

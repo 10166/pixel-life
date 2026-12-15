@@ -106,7 +106,6 @@ extension Host {
     }
 
     func choosePage(_ target: SectionID) {
-        if target != .watch && world.listening != nil && !sendRadio(.disconnect) { return }
         endDuet()
         reel.reset()
         if comparing { comparing = false }
@@ -177,14 +176,6 @@ struct Observatory: View {
     }
 
     var body: some View {
-        if let signal = host.world.listening {
-            LastLightPage(host:host,display:host.relayScreen,story:signal)
-        } else {
-            mainPage
-        }
-    }
-
-    var mainPage: some View {
         VStack(spacing:0) {
             HStack(spacing:0) {
                 Spacer().frame(width:82)
@@ -217,14 +208,6 @@ struct Observatory: View {
                 }
                 Spacer().frame(width:host.showTestMenu ? 5 : 14)
                 Rectangle().fill(Color.rule).frame(width:1,height:19)
-                if host.canOpenRadio {
-                    Button { host.listenToRadio() } label: {
-                        Image(systemName:"antenna.radiowaves.left.and.right")
-                            .font(.system(size:14,weight:.medium)).frame(width:17,height:16)
-                    }.buttonStyle(FlatButton(ink:host.world.incomingCall ? .tangerine : .script,x:7))
-                        .help(host.world.radioTitle+" · 接听来自断电后的求救信号")
-                        .accessibilityLabel(host.world.radioTitle)
-                }
                 Button { host.readHandbook() } label: {
                     Image(systemName:"questionmark.circle").font(.system(size:15)).frame(width:16,height:16)
                 }.buttonStyle(FlatButton(ink:.script,x:9))
@@ -239,7 +222,12 @@ struct Observatory: View {
             .frame(height:56).background(Color.paper)
             ZStack {
                 switch host.section {
-                case .watch: WatchPage(host:host)
+                case .watch:
+                    if let night = host.world.listening {
+                        LastLightPage(host:host,display:host.relayScreen,story:night)
+                    } else {
+                        WatchPage(host:host)
+                    }
                 case .workshop: WorkshopPage(host:host)
                 case .journal:
                     if let show = host.screening {
@@ -525,6 +513,16 @@ struct WatchPage: View {
                         Button("取消") { host.disarm() }.buttonStyle(.plain)
                     }.font(.system(size:12,weight:.semibold))
                      .foregroundStyle(aim.spell == .meteor ? Color.tangerine : .script)
+                } else if tile.id == World.stationTile && world.era >= .electric && world.disaster == nil && world.threat == nil {
+                    if world.stationVulnerable {
+                        Text("北门站已积水。此时落雷会让电网过载。")
+                            .font(.system(size:12,weight:.semibold)).foregroundStyle(Color.tangerine)
+                    } else if tile.shield > 0 {
+                        Text("庇护仍在，北门站的电网很安全。").footnoteStyle()
+                    } else {
+                        Text(world.interruptedSearch != nil ? "上次搜救的名单还在。北门再停电时，队伍会接着走。" :
+                             "站长提醒，聚雨后若有落雷，北门可能断电。").footnoteStyle().lineLimit(2)
+                    }
                 } else {
                     Text("拖动近景，点选居民和小动物，或在这里施法。").footnoteStyle()
                 }
