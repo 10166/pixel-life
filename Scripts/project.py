@@ -76,10 +76,11 @@ plist = file("Resources/Info.plist", "text.plist.xml")
 resources = add("Resources", "PBXGroup", children=[icon, plist], name="Resources", sourceTree="<group>")
 targets = {
     "WorldCore": [],
+    "ReleaseKit": [],
     "PixelArt": ["WorldCore"],
-    "PixelLife": ["PixelArt", "WorldCore"],
+    "PixelLife": ["PixelArt", "WorldCore", "ReleaseKit"],
     "PixelCheck": ["PixelArt", "WorldCore"],
-    "PixelLifeTests": ["PixelArt", "WorldCore"],
+    "PixelLifeTests": ["PixelArt", "WorldCore", "ReleaseKit"],
 }
 products = {}
 groups = []
@@ -132,7 +133,7 @@ project = add("project", "PBXProject", attributes={"BuildIndependentTargetsInPar
               buildConfigurationList=project_config, compatibilityVersion="Xcode 14.0",
               developmentRegion="zh-Hans", hasScannedForEncodings=0, knownRegions=["zh-Hans", "en", "Base"],
               mainGroup=main, productRefGroup=product_group, projectDirPath="", projectRoot="",
-              targets=[uid(n) for n in ["PixelLife", "WorldCore", "PixelArt", "PixelCheck", "PixelLifeTests"]])
+              targets=[uid(n) for n in ["PixelLife", "WorldCore", "PixelArt", "ReleaseKit", "PixelCheck", "PixelLifeTests"]])
 
 
 def serialize(v, depth=0):

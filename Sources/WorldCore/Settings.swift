@@ -15,12 +15,15 @@ public enum SpectaclePolicy: String, Codable, Sendable, CaseIterable {
 public struct Preferences: Codable, Sendable, Equatable {
     public var band = 20
     public var width = 1.0
+    /// Nil keeps existing saves following the Dock without a schema migration.
+    public var screenWidth: Bool?
     public var opacity = 1.0
     public var emphasizeEdges: Bool?
     public var baseline = 0.0
     public var displayID: UInt32?
     public var pause = false
-    public var pace = Pace.tour
+    public var pace = Pace.normal
+    private var paceRevision: Int? = 1
     public var clock = SkyClock.accelerated
     public var fixedHour = 12.0
     public private(set) var previousCycle: SkyClock?
@@ -57,9 +60,15 @@ public struct Preferences: Codable, Sendable, Equatable {
     }
 
     public mutating func sanitize() {
+        // Version 1.0 started every world in accelerated showcase mode.
+        // Change that default once, then respect a deliberate tour selection.
+        if paceRevision == nil {
+            if pace == .tour { pace = .normal }
+            paceRevision = 1
+        }
         if ![20,28,36].contains(band) { band = 20 }
         width = min(1,max(0.25,width))
-        baseline = min(240,max(0,baseline))
+        baseline = min(240,max(-10,baseline))
         opacity = min(1,max(0.2,opacity))
         fixedHour = min(24,max(0,fixedHour))
         hotKey = min(3,max(0,hotKey))

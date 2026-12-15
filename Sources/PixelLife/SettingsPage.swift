@@ -45,7 +45,7 @@ extension Host {
 
 struct SettingsPage: View {
     @ObservedObject var host: Host
-    let pages = ["桌面与显示","时间与天气","施法与声音","系统感应","河湾存档","明信片与关于","漫游手册"]
+    let pages = ["桌面与显示","时间与天气","施法与声音","系统感应","河湾存档","关于与更新","漫游手册"]
     let icons = ["display","sun.horizon","wand.and.stars","waveform.path.ecg","books.vertical","info.circle","questionmark.circle"]
     var body: some View {
         HStack(spacing:0) {
@@ -63,7 +63,7 @@ struct SettingsPage: View {
                     }.buttonStyle(.plain)
                 }
                 Spacer()
-                Text("一寸文明　·　Pixel Life\nmacOS　/　1.0").footnoteStyle().lineSpacing(5)
+                Text("一寸文明　·　Pixel Life\nmacOS　/　\(host.updates.version)").footnoteStyle().lineSpacing(5)
                     .frame(maxWidth:.infinity,alignment:.leading).padding(.leading,13)
             }.padding(15).frame(width:190).background(Color.parchment)
             ScrollView {
@@ -109,21 +109,28 @@ struct SettingsPage: View {
                 Text("36 pt").tag(36)
             }.pickerStyle(.segmented).frame(width:204)
         }
-        PreferenceRow("居中宽度") {
-            Slider(value:$host.prefs.width,in:0.25...1,step:0.05).frame(width:170)
+        PreferenceRow("地面位置","随底部 Dock 收放，两端避开圆角。") {
+            Picker("地面位置",selection:Binding(get:{ host.prefs.screenWidth ?? false },set:{ host.prefs.screenWidth = $0 })) {
+                Text("跟随 Dock").tag(false)
+                Text("沿屏幕").tag(true)
+            }.pickerStyle(.segmented).frame(width:204)
+        }
+        PreferenceRow("居中宽度",host.layout.restingOnDock ? "按 Dock 宽度调整。" : "按屏幕可用宽度调整。") {
+            Slider(value:Binding(get:{ host.prefs.width },set:{ host.prefs.width = ($0*100).rounded()/100 }),in:0.25...1).tint(.script).frame(width:170)
             Text("\(Int((host.prefs.width*100).rounded()))%").monospacedDigit().frame(width:44)
         }
         PreferenceRow("不透明度") {
-            Slider(value:$host.prefs.opacity,in:0.2...1,step:0.05).frame(width:170)
+            Slider(value:Binding(get:{ host.prefs.opacity },set:{ host.prefs.opacity = ($0*100).rounded()/100 }),in:0.2...1).tint(.script).frame(width:170)
             Text("\(Int((host.prefs.opacity*100).rounded()))%").monospacedDigit().frame(width:44)
         }
         PreferenceRow("增强轮廓","适合花纹较多的壁纸。只调整物体内侧一像素，不读取桌面。") {
             Toggle("增强轮廓",isOn:Binding(get:{ host.emphasizeEdges },set:{ host.prefs.emphasizeEdges = $0 }))
         }
-        PreferenceRow("上移基线","自动保留 Dock 热区。") {
-            Stepper(value:$host.prefs.baseline,in:0...240,step:1) { EmptyView() }
+        PreferenceRow("上下微调","0 pt 自动贴合。负值让地面再低一点。") {
+            Stepper(value:$host.prefs.baseline,in:-10...240,step:1) { EmptyView() }
             Text("\(Int(host.prefs.baseline)) pt").monospacedDigit().frame(width:48)
-            Button("拖动试放") { host.inspector?.orderOut(nil); host.showTrial() }
+            Button("试放") { host.inspector?.orderOut(nil); host.showTrial() }
+            Button("贴合 Dock") { host.fitDock() }
         }
         PreferenceRow("只在桌面空处显示","普通窗口能遮住它下方的河岸，空处仍然可见。") {
             Toggle("只在桌面空处显示",isOn:$host.prefs.desktopOnly)
@@ -139,7 +146,7 @@ struct SettingsPage: View {
     }
 
     @ViewBuilder var times: some View {
-        PreferenceRow("文明速度","漫游升空后按 1× 生活，灾后加速复绿，新纪继续漫游。") {
+        PreferenceRow("文明速度","1× 每 90 秒过一天，0.5× 每 3 分钟过一天。十分钟漫游会加速到首次升空。") {
             Picker("文明速度",selection:$host.prefs.pace) {
                 ForEach(Pace.allCases) { pace in Text(pace.rawValue).tag(pace) }
             }.frame(width:154)
@@ -248,6 +255,7 @@ struct SettingsPage: View {
     }
 
     @ViewBuilder var about: some View {
+        UpdatePane(host:host,updates:host.updates)
         Text("每分钟及重大事件后自动保存。每份河湾存档都有独立的上一版与灾前快照。")
             .footnoteStyle().padding(.bottom,16)
         PreferenceRow("导出纪元明信片","保存此刻的地貌、人物和记忆为一张 PNG。") {

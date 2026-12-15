@@ -10,7 +10,7 @@ UNIVERSAL = --arch arm64 --arch x86_64 --scratch-path .build/Universal
 DIAGNOSTICS = smoke stress weather effects preview screening profile contrast lens guide journey soak standard
 
 .PHONY: app run lab compile test unit sweep epochs gallery bench compare icon project check-project verify \
-        ownership launch-check universal release film stories media report source dmg dmg-existing check-dmg $(DIAGNOSTICS)
+        ownership launch-check universal release film stories media report source dmg dmg-existing check-dmg sign-update check-update check-live-update $(DIAGNOSTICS)
 
 app: compile
 	bash Scripts/package.sh $(CONFIG)
@@ -100,3 +100,12 @@ dmg-existing:
 
 check-dmg:
 	bash Scripts/installer.sh --check
+
+sign-update:
+	python3 Scripts/sign-update.py --summary "$$SUMMARY"
+
+check-update:
+	bash Scripts/check-update.sh
+
+check-live-update:
+	bash Scripts/check-update.sh --online

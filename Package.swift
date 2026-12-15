@@ -14,11 +14,12 @@ let package = Package(
     ],
     targets: [
         .target(name: "WorldCore"),
+        .target(name: "ReleaseKit"),
         .target(name: "PixelArt", dependencies: ["WorldCore"]),
-        .executableTarget(name: "PixelLife", dependencies: ["WorldCore", "PixelArt"]),
+        .executableTarget(name: "PixelLife", dependencies: ["WorldCore", "PixelArt", "ReleaseKit"]),
         .executableTarget(name: "PixelCheck", dependencies: ["PixelArt", "WorldCore"]),
         .executableTarget(name: "EpochCheck", dependencies: ["WorldCore"], path: "Tests/EpochCheck"),
         .executableTarget(name: "InstallerArt", dependencies: ["PixelArt", "WorldCore"], path: "Tools/InstallerArt"),
-        .testTarget(name: "PixelLifeTests", dependencies: ["PixelArt", "WorldCore"])
+        .testTarget(name: "PixelLifeTests", dependencies: ["PixelArt", "WorldCore", "ReleaseKit"])
     ]
 )

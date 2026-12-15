@@ -76,7 +76,7 @@ final class Flight {
         // the lightning node inside it, without raising the bottom of the window.
         let lift = anchor.y-layout.world.minY
         let bounds = NSRect(x:anchor.x + min(0,drift)-margin,y:layout.world.minY,
-                            width:abs(drift)+margin*2,height:rise+45+lift).integral.intersection(layout.usable)
+                            width:abs(drift)+margin*2,height:rise+45+lift).integral.intersection(layout.effectBounds)
         origin = CGPoint(x:anchor.x-bounds.minX, y:anchor.y-bounds.minY)
         unit = layout.baseline.height/40
         panel = GlassPanel(frame:bounds)

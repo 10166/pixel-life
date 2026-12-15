@@ -14,16 +14,22 @@ struct DisplayLayout: Equatable {
     var scale: Double
     var id: UInt32
 
-    @MainActor init(_ screen: NSScreen, _ settings: Preferences) {
-        self.init(screen:screen.frame, visible:screen.visibleFrame, scale:screen.backingScaleFactor,
-                  id:screen.displayID, settings:settings)
-    }
-    init(screen: NSRect, visible: NSRect, scale: Double, id: UInt32, settings: Preferences) {
+    var restingOnDock: Bool
+    var effectBounds: NSRect { usable.union(world) }
+
+    init(screen: NSRect, visible: NSRect, scale: Double, id: UInt32, settings: Preferences, dock: DockShelf? = nil) {
         func align(_ v: CGFloat) -> CGFloat { (v*scale).rounded()/scale }
-        let width = align(min(visible.width, max(400, visible.width * settings.width)))
-        let gap: Double = visible.minY - screen.minY < 3 ? 2 : 1
-        let y = align(min(visible.maxY - 64, visible.minY + gap + settings.baseline))
-        baseline = NSRect(x:align(visible.midX - width/2), y:y, width:width, height:Double(settings.band))
+        let bottom = visible.minY-screen.minY >= 16
+        let shelf = settings.screenWidth == true ? nil : dock
+        let left = (max(visible.minX,shelf?.left ?? visible.minX)*scale).rounded(.up)/scale
+        let right = (min(visible.maxX,shelf?.right ?? visible.maxX)*scale).rounded(.down)/scale
+        let span = max(1,right-left)
+        let width = min(span,max(1,align(span*settings.width)))
+        let base = bottom ? dock?.top ?? visible.minY : visible.minY+2
+        let lowerLimit = bottom ? max(screen.minY+2,base-10) : base
+        let y = align(min(visible.maxY-64,max(lowerLimit,base+settings.baseline)))
+        restingOnDock = shelf != nil
+        baseline = NSRect(x:align(left+(span-width)/2), y:y, width:width, height:Double(settings.band))
         world = NSRect(x:baseline.minX,y:y,width:width,height:baseline.height+14)
         usable = visible
         self.screen = screen

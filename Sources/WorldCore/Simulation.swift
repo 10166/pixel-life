@@ -1,10 +1,11 @@
 import Foundation
 
 public enum Pace: String, CaseIterable, Codable, Sendable, Identifiable {
-    case normal = "1×", four = "4×", sixteen = "16×", tour = "十分钟漫游"
+    case half = "0.5×", normal = "1×", four = "4×", sixteen = "16×", tour = "十分钟漫游"
     public var id: Self { self }
     public func multiplier(_ world: World) -> Double {
         switch self {
+        case .half: 0.5
         case .normal: 1
         case .four: 4
         case .sixteen: 16

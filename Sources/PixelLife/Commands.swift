@@ -15,6 +15,7 @@ extension Host {
 
         let application = section("一寸文明")
         application.addItem(ActionItem("设置…",key:",") { [weak self] in self?.open(.settings) })
+        application.addItem(ActionItem("检查更新…") { [weak self] in self?.openUpdates() })
         application.addItem(.separator())
         application.addItem(withTitle:"隐藏一寸文明",action:#selector(NSApplication.hide(_:)),keyEquivalent:"h")
         application.addItem(withTitle:"退出一寸文明",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")

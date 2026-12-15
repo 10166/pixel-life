@@ -144,6 +144,67 @@ extension DesktopChecks {
         report("PASS Metal and CPU match pixel for pixel across \(count) frames, \(samples) pixels; no stale frame after toggling")
     }
 
+    private func dockTests() throws {
+        var checks = 0
+        for scale in [1.0,2.0] {
+            for origin in [CGPoint.zero, CGPoint(x:-2560,y:-441)] {
+                let screen = CGRect(origin:origin,size:CGSize(width:2560,height:1440))
+                let visible = CGRect(x:origin.x,y:origin.y+90,width:2560,height:1320)
+                let falseDock = DockShelf.measure(screen:screen,visible:visible,scale:scale) { _ in true }
+                try assertOK(falseDock == nil, "a full-screen Dock window must not become a shelf")
+                for (x,w) in [(595.0,1370.0),(1030,500),(1190,180),(18,782),(1820,722)] {
+                    let glass = CGRect(x:origin.x+x,y:origin.y+5,width:w,height:82)
+                    let shape = CGPath(roundedRect:glass,cornerWidth:26,cornerHeight:26,transform:nil)
+                    var queries = 0
+                    let shelf = DockShelf.measure(screen:screen,visible:visible,scale:scale) { point in
+                        queries += 1
+                        return shape.contains(point)
+                    }
+                    guard let shelf else { throw DesktopFailure(detail:"missed Dock \(glass)") }
+                    try assertOK(queries<80 && abs(shelf.center-glass.midX)<=1,"off-centre or unbounded Dock sampling")
+                    for band in [20,28,36] {
+                        for ratio in [1.0,0.75,0.25] {
+                            var prefs = Preferences()
+                            prefs.band = band
+                            prefs.width = ratio
+                            let layout = DisplayLayout(screen:screen,visible:visible,scale:scale,id:901,settings:prefs,dock:shelf)
+                            let ground = layout.baseline
+                            try assertOK(ground.width<=w && abs(ground.midX-glass.midX)<=1 &&
+                                         abs(ground.width-shelf.width*ratio) <= 1/scale,"ground extends beyond Dock")
+                            try assertOK(glass.maxY-ground.minY >= 0 && glass.maxY-ground.minY <= 1/scale &&
+                                         shape.contains(CGPoint(x:ground.minX,y:ground.minY)) &&
+                                         shape.contains(CGPoint(x:ground.maxX,y:ground.minY)),"gap at glass or rounded corner")
+                            try assertOK(ground.minY*scale == (ground.minY*scale).rounded() &&
+                                         layout.world.minY == ground.minY && layout.world.width == ground.width,
+                                         "fractional pixel at the foundation")
+                            try assertOK(layout.pad(width:512,height:86).minY>layout.world.maxY,"trial obscures a short Dock")
+                            checks += 1
+                        }
+                    }
+                }
+            }
+        }
+        // Real panels must accept a position below NSScreen.visibleFrame.
+        let old = host.prefs
+        host.prefs.screenWidth = true
+        host.prefs.width = 0.75
+        let display = host.layout.usable
+        try assertOK(abs(host.panel.frame.width-display.width*0.75) <= 1,"manual width")
+        host.prefs.baseline = 4
+        host.fitDock()
+        let baseline = host.layout.baseline
+        try assertOK(host.prefs.width == 1 && host.prefs.baseline == 0 && host.panel.frame == host.layout.world,
+                     "Dock fit did not reset the panel")
+        if display.minY-host.layout.screen.minY >= 16 {
+            try assertOK(host.layout.restingOnDock && baseline.width < display.width && baseline.minY < display.minY,
+                         "gap or spill on bottom Dock")
+            host.prefs.baseline = -2
+            try assertOK(host.panel.frame.minY == baseline.minY-2,"negative baseline is ignored")
+        }
+        host.prefs = old
+        report("PASS Dock bending edges, narrow/pinned/negative displays, \(checks) fits, live panel \(baseline), screen \(display)")
+    }
+
     private func hitTests() throws {
         let disabled = (CGSessionCopyCurrentDictionary() as? [String:Any])?["CGSSessionScreenIsLocked"] as? Bool ?? false
         guard !disabled else {
@@ -632,6 +693,7 @@ extension DesktopChecks {
         try assertOK(host.panel.ignoresMouseEvents && !host.panel.isOpaque && !host.panel.hasShadow,"transparent noninteractive ground")
         try await sensorTests()
         try frameTests()
+        try dockTests()
         try await metalTests()
         try lensTests()
         try handbookTests()
@@ -719,7 +781,7 @@ extension DesktopChecks {
                 _ = host.play(.lightning(12),manual:true)
                 guard let first = host.currentFlight else { throw DesktopFailure(detail:"no lightning") }
                 try assertOK(first.panel.ignoresMouseEvents && !first.panel.canBecomeKey &&
-                             first.panel.frame.minY == position && host.layout.usable.contains(first.panel.frame),
+                             first.panel.frame.minY == position && host.layout.effectBounds.contains(first.panel.frame),
                              "FX bounds and baseline")
                 _ = host.play(.lightning(17),manual:true)
                 try assertOK(first.panel.isVisible == false && host.currentFlight?.action == .lightning(17),"replace lightning")

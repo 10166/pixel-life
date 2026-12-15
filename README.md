@@ -1,6 +1,6 @@
 # 一寸文明 · Pixel Life
 
-[下载 macOS 通用安装盘（5.5 MB）](https://github.com/10166/pixel-life/releases/download/v1.0/Pixel-Life-1.0-universal.dmg) · [1.0 发行说明](https://github.com/10166/pixel-life/releases/tag/v1.0) · [54 秒看完《一枚铜铃》](https://github.com/10166/pixel-life/releases/download/v1.0/Pixel-Life-1.0-Bell.mp4)
+[下载 macOS 通用安装盘](https://github.com/10166/pixel-life/releases/download/v1.0.1/Pixel-Life-1.0.1-universal.dmg) · [1.0.1 发行说明](https://github.com/10166/pixel-life/releases/tag/v1.0.1) · [54 秒看完《一枚铜铃》](https://github.com/10166/pixel-life/releases/download/v1.0/Pixel-Life-1.0-Bell.mp4)
 
 六个人带着两只羊在河边生起火。你可以给牧场下一场雨，也可以让他们自己决定去处。几百个游戏日以后，北门站的末班高铁滑进暮色，报站前响起的两声，还是开局那枚羊铃。
 
@@ -20,9 +20,11 @@
 make run
 ```
 
-1. 在菜单栏找**小屋与太阳**。应用没有 Dock 图标。首次有 15 秒试放，拖动箭头调整位置，选「牧场」或「河湾」落下第一场雨。错过试放也能从「显示器与高度」重新定位。
+从 1.0 升级时，请先退出旧版，拖入新应用并选择替换。存档在应用包外。此后可在小屋菜单点「检查更新…」，有新版时点「更新并重启」。更新会先验证签名、保存河湾，再在原位置替换应用。[更新原理与发布步骤](docs/Updating.md)
+
+1. 在菜单栏找**小屋与太阳**。应用没有 Dock 图标。首次有 15 秒试放，拖动箭头调整位置，选「牧场」或「河湾」落下第一场雨。底部 Dock 改变宽度时，地面会跟随调整。「显示器与高度 → 贴合 Dock 上沿」可一键复位。若使用侧边 Dock，地面仍在屏幕底部。
 2. 选「观察苇湾…」，点**自动取景**，跟着镜头从羊群走到发射场。想自己看时，横拖画面平移，点小地图定位。既可以跟随居民、羊、牧羊犬和飞鸟，也能在铁路通车后随车旅行。右上角的问号打开漫游手册。
-3. 默认是**十分钟漫游**。不干预也能建城、研究和发射卫星。升空后自动降到 1×。也可从开局就用 1×，一个模拟日为 90 秒。按住日期旁的时间环会临时暂停，向右拖动可快进到 96×，松手复原。拖动城心时刻只预览光照和作息。
+3. 默认是 **1×**，90 秒过一天。0.5× 每 3 分钟过一天。想快速看完六代文明，可在菜单栏「进度」选「十分钟漫游」，首次发射后回到 1×。按住日期旁的时间环会临时暂停，向右拖动可快进到 96×，松手复原。拖动城心时刻只预览光照和作息。
 4. 点左上角的「苇湾」可以另存分支，或输入种子另开一局。切换前会保存，其他世界留在离开那一刻。试把同一局分成两份，分别让雨落在西边草坡和河边蓝麦田。
 5. 关闭近景会回到桌面陪伴。「工作中」收起大动作并静音，「隐藏文明」暂时收起地面，「暂停文明」停止生产进度。退出请用菜单栏的「退出一寸文明」。
 
@@ -102,7 +104,7 @@ make source                 # 源码 ZIP，解压到空目录重新构建并运�
 make report                 # 汇总与当前应用和源码一致的原生诊断，不重建应用
 ```
 
-`make app` 和依赖它的目标默认生成本机架构。要带走通用包，最后执行 `make release` 或 `make dmg`。制作 DMG 另需 Python 3.11 及以上，首次会在 `.build/` 中安装两个按 SHA-256 固定的 Finder 元数据工具。游戏和常规编译没有这些依赖。发布页面也提供[通用 ZIP](https://github.com/10166/pixel-life/releases/download/v1.0/Pixel-Life-1.0-macOS.zip)和[校验清单](https://github.com/10166/pixel-life/releases/download/v1.0/SHA256SUMS.txt)。
+`make app` 和依赖它的目标默认生成本机架构。要带走通用包，最后执行 `make release` 或 `make dmg`。制作 DMG 另需 Python 3.11 及以上，首次会在 `.build/` 中安装两个按 SHA-256 固定的 Finder 元数据工具。游戏和常规编译没有这些依赖。发布页面也提供[通用 ZIP](https://github.com/10166/pixel-life/releases/download/v1.0.1/Pixel-Life-1.0.1-macOS.zip)和[校验清单](https://github.com/10166/pixel-life/releases/download/v1.0.1/SHA256SUMS.txt)。
 
 `make source` 会生成 `build/一寸文明-源码.zip`，含设计原稿、美术、测试、安装盘工具和 Xcode 工程。应用包、样片、独立测试世界和日志均不提交进源码仓库。
 
@@ -112,13 +114,14 @@ make report                 # 汇总与当前应用和源码一致的原生诊�
 - 锁屏、睡眠和退出期间默认暂停。可开启离线发展，最多结算 2 小时标准进度，第一次升空会等你回来。主档损坏时尝试上一份有效存档，遇到更高版本或无法恢复的存档会停止写入。同一目录同时只允许一个进程写入。
 - 基础玩法完全离线，不要求精确定位、麦克风、录屏或辅助功能权限。全屏检测和可选窗口挡雨只使用普通窗口的几何信息，不保存标题和画面。可选 CPU 联动只取全机负载。
 - 「系统感应」可播放主动选取的本地曲目。macOS 14.2 以上另有单独的「系统节拍」开关，使用 [Core Audio Tap](https://developer.apple.com/documentation/coreaudio/capturing-system-audio-with-core-audio-taps)。默认关闭，主动确认并获得系统许可后才启用。系统声音可能包括通话和通知，只计算短时能量，不保存或上传音频。锁屏、切换音频设备、开启「工作中」或退出后需手动重开。导出影片只使用游戏自己的合成音。
-- 选择「城市天气」或「城市日出日落」才会联网。可选 20 个城市，约 20 分钟刷新，超过 2 小时没有新数据即回到模拟天气，缺少日照数据时使用本机时间。游戏内天气仅为艺术化表现。数据来自 [Open-Meteo](https://open-meteo.com/en/docs)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 署名。本构建使用非商业接口，商用前需按[服务条款](https://open-meteo.com/en/terms)落实授权。
+- 默认每天向 GitHub Releases 检查一次正式版。可以在「设置 → 关于与更新」关闭，之后仅在手动检查时访问 GitHub。联网失败不影响本地游戏。检查不上传游戏数据。安装在只读镜像中的应用需要先移到可写目录。
+- 选择「城市天气」或「城市日出日落」时，应用会联网获取天气。可选 20 个城市，约 20 分钟刷新，超过 2 小时没有新数据即回到模拟天气，缺少日照数据时使用本机时间。游戏内天气仅为艺术化表现。数据来自 [Open-Meteo](https://open-meteo.com/en/docs)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 署名。本构建使用非商业接口，商用前需按[服务条款](https://open-meteo.com/en/terms)落实授权。
 
 ## 已验证与边界
 
 本机为 Apple M6、macOS 27.2.1、Swift 6.4.2、macOS SDK 27.2。已通过命令行实机构建、运行、存档恢复、原生窗口、影片和 SpriteKit 取帧测试。种子 0–9999 的世界全部升空并重生，首次升空中位数为第 366 日。另用种子 10000–19999 跑完两纪，每局在途中重载一次存档，全部收到了第一纪的信号并再次发射卫星。实时时钟、资源占用、真机限制和复现办法见[验收记录](docs/Verification.md)。
 
-编年史保留 512 条记录与 32 帧关键场景，旧画面散失时会按对应时代复原并标注。首版不跟踪每枚 Dock 图标，不含商店发行和公证。本机只安装了 Command Line Tools，没有完整 Xcode、Intel 真机或第二台物理显示器。Xcode 图形界面编译、Intel 原生运行、真实多屏热插拔、系统休眠、各类全屏工作流和用户批准后的真实系统混音仍待对应环境补验。长测使用不可见的独立窗口，不能代替全天真实桌面使用。
+编年史保留 512 条记录与 32 帧关键场景，旧画面散失时会按对应时代复原并标注。定位使用 Dock 窗口的点击区域，不读取画面或单枚图标。系统不提供准确边界时，会根据可用的整体尺寸或图标数量估算，支持手动微调。未上架商店或公证。本机只安装了 Command Line Tools，没有完整 Xcode、Intel 真机或第二台物理显示器。Xcode 图形界面编译、Intel 原生运行、真实多屏热插拔、系统休眠、各类全屏工作流和用户批准后的真实系统混音仍待对应环境补验。长测使用不可见的独立窗口，不能代替全天真实桌面使用。
 
 ## 源码导航
 
@@ -127,6 +130,7 @@ make report                 # 汇总与当前应用和源码一致的原生诊�
 | [WorldCore](Sources/WorldCore) | 纯 Swift 的 5 Hz 固定步长模拟、种子、家庭、研究、故事与版本化持久化 |
 | [PixelArt](Sources/PixelArt) | 原创像素素材、局部光照、分时代交通、换代施工、回忆、复绿和影片编码 |
 | [PixelLife](Sources/PixelLife) | AppKit 菜单与透明面板、IOSurface、Core Animation、Metal 轮廓、SpriteKit、SwiftUI 近景和系统感应 |
+| [ReleaseKit](Sources/ReleaseKit) | 验证 GitHub 的更新签名，准备、替换、重启和回退应用 |
 | [PixelCheck](Sources/PixelCheck) | 无界面回归、批量统计、性能基准、图标、透明画册与样片导出 |
 | [Tests](Tests) | Swift Testing 单元测试与两纪并行推演工具 |
 | [InstallerArt](Tools/InstallerArt) | 与游戏共用的像素素材、安装盘背景、磁盘图标和拖动示意 |

@@ -51,6 +51,7 @@ enum WatchSubject {
 @MainActor
 final class Host: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableObject {
     let options = LaunchOptions()
+    let updates = UpdateCenter()
     let library: BayLibrary
     @Published var bays = BayIndex()
     @Published var createFresh = false
@@ -110,6 +111,7 @@ final class Host: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableObj
     var panel: GlassPanel!
     var ground: GroundView!
     var layout: DisplayLayout!
+    let dockTracker = DockTracker()
     var strip = Strip()
     var input = SceneInput()
     var streetMusic = StreetMusic()
@@ -278,7 +280,10 @@ final class Host: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableObj
         if options.has("probe") || test != nil {
             print("READY pid=\(ProcessInfo.processInfo.processIdentifier) window=\(panel.windowNumber) frame=\(panel.frame) key=\(panel.isKeyWindow) active=\(NSApp.isActive) passthrough=\(panel.ignoresMouseEvents) era=\(world.title)")
         }
-        if !inactive { refreshEnvironment() }
+        if !inactive {
+            refreshEnvironment()
+            updates.schedule(for:self)
+        }
         clockTick()
         test?.run()
         if options.launchCheck {
@@ -298,6 +303,7 @@ final class Host: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableObj
         return true
     }
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        if updates.committing { return .terminateCancel }
         guard let job = filmExport.task else { return .terminateNow }
         if !waitingForEncoder {
             waitingForEncoder = true
@@ -313,6 +319,8 @@ final class Host: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableObj
     func applicationWillTerminate(_ notification: Notification) {
         guard started else { return }
         quitting = true
+        updates.suspend()
+        updates.cancel()
         filmExport.cancel()
         timer?.invalidate()
         disarm()
@@ -367,7 +375,7 @@ final class Host: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableObj
         if let text = options.value("band"), let h = Int(text) { prefs.band = h }
         if let text = options.value("hour"), let t = Double(text) { prefs.clock = .still; prefs.fixedHour = t }
         if let pace = options.value("pace") {
-            prefs.pace = ["1":.normal, "4":.four, "16":.sixteen, "tour":.tour][pace] ?? .normal
+            prefs.pace = ["0.5":.half,"1":.normal, "4":.four, "16":.sixteen, "tour":.tour][pace] ?? .normal
         }
         if options.has("probe") || options.has("smoke") { prefs.firstRun = false }
         prefs.sanitize()
@@ -378,7 +386,7 @@ final class Host: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableObj
                  pendingImpact:pendingImpact,savedLaunch:savedLaunch)
     }
     func preferencesChanged(_ old: Preferences) {
-        if old.width != prefs.width || old.band != prefs.band || old.baseline != prefs.baseline || old.displayID != prefs.displayID {
+        if old.width != prefs.width || old.screenWidth != prefs.screenWidth || old.band != prefs.band || old.baseline != prefs.baseline || old.displayID != prefs.displayID {
             configureDesktop()
         }
         if old.clock != prefs.clock {
@@ -443,9 +451,21 @@ final class Host: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableObj
         } else if panel.isVisible { panel.orderOut(nil) }
     }
 
+    func fitDock() {
+        dockTracker.reset()
+        var settings = prefs
+        settings.screenWidth = false
+        settings.width = 1
+        settings.baseline = 0
+        prefs = settings
+        configureDesktop()
+    }
+
     func configureDesktop() {
         guard let chosen = NSScreen.screens.first(where:{ $0.displayID == prefs.displayID }) ?? NSScreen.screens.first else { return }
-        let next = DisplayLayout(chosen,prefs)
+        let dock = dockTracker.shelf(for:chosen,live:!inactive && !diagnosticsOnly && targeting == nil,now:now)
+        let next = DisplayLayout(screen:chosen.frame,visible:chosen.visibleFrame,scale:chosen.backingScaleFactor,
+                                 id:chosen.displayID,settings:prefs,dock:dock)
         guard next != layout else { return }
         disarm(keepTrial:true)
         clearFlight(settle:true)
@@ -457,6 +477,9 @@ final class Host: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableObj
             panel.contentView = ground
         }
         panel.setFrame(next.world,display:true)
+        if let helpPanel, trialEnds > 0 {
+            helpPanel.setFrame(next.pad(width:helpPanel.frame.width,height:helpPanel.frame.height),display:true)
+        }
         panel.alphaValue = alpha
         panel.ignoresMouseEvents = true
         sample = diagnosticsOnly ? WindowSample() : WindowSample.read(next,roofs:prefs.senseWindows)

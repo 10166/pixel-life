@@ -53,6 +53,7 @@ extension Host {
         }
         guard wasInactive != inactive else { return }
         if inactive {
+            updates.suspend()
             disarm()
             clearFlight(settle:true)
             panel.orderOut(nil)
@@ -94,6 +95,7 @@ extension Host {
             lastFrame = now
             lastDisplayCheck = 0
             refreshEnvironment()
+            updates.schedule(for:self)
             configureDesktop()
             if prefs.firstRun { showTrial() }
             clockTick()

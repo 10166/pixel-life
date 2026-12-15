@@ -37,7 +37,8 @@ extension Host {
         guard let button = status?.button else { return }
         let listening = audio.rhythm.engaged
         button.toolTip = listening ? "一寸文明 · 系统节拍已开启，点此关闭" : "一寸文明 · Pixel Life"
-        button.setAccessibilityLabel(listening ? "一寸文明 · 系统节拍" : "一寸文明")
+        if !listening, let release = updates.release { button.toolTip = "一寸文明 · 可更新至 " + release.version }
+        button.setAccessibilityLabel(listening ? "一寸文明 · 系统节拍" : (updates.release == nil ? "一寸文明" : "一寸文明 · 有新版本"))
         if targeting != nil {
             button.image = NSImage(systemSymbolName:"wand.and.stars",accessibilityDescription:"取消施法")
         } else if listening {
@@ -46,7 +47,7 @@ extension Host {
             button.image = NSImage(systemSymbolName:prefs.pause ? "pause.circle" : "eye.slash",accessibilityDescription:"一寸文明")
         } else {
             var r = Raster(width:36,height:34)
-            let shape = [
+            var shape = [
                 "      ##          ",
                 "  #        #      ",
                 "    ####          ",
@@ -63,6 +64,11 @@ extension Host {
                 "##################",
                 "##################"
             ]
+            if updates.release != nil {
+                // The sun becomes a small pixel download arrow. No badge window or alert.
+                let arrow = ["    ##    ","    ##    ","    ##    ","##  ##  ##"," ######## ","  ######  ","   ####   ","    ##    ","          "]
+                for i in arrow.indices { shape[i] = arrow[i]+String(shape[i].dropFirst(10)) }
+            }
             for (y,row) in shape.enumerated() {
                 for (x,c) in row.enumerated() where c == "#" { r.rect(x*2,30-y*2,2,2,0x000000) }
             }
@@ -152,6 +158,8 @@ extension Host {
         screens += [20,28,36].map { height in
             ActionItem("\(height) pt",checked:height == prefs.band) { [weak self] in self?.prefs.band = height }
         }
+        screens.append(.separator())
+        screens.append(ActionItem("贴合 Dock 上沿","dock.rectangle") { [weak self] in self?.fitDock() })
         screens.append(ActionItem("试放与定位…","arrow.up.and.down") { [weak self] in self?.showTrial() })
         submenu("显示器与高度",symbol:"display",items:screens)
         menu.addItem(.separator())
@@ -161,6 +169,9 @@ extension Host {
         menu.addItem(ActionItem("漫游手册…","questionmark.circle",key:"?") { [weak self] in
             self?.open(.settings)
             self?.readHandbook()
+        })
+        menu.addItem(ActionItem(updates.menuTitle,updates.release == nil ? "arrow.triangle.2.circlepath" : "arrow.down.circle.fill") {
+            [weak self] in self?.openUpdates()
         })
         menu.addItem(ActionItem("设置…","gearshape",key:",") { [weak self] in self?.open(.settings) })
         menu.addItem(ActionItem("退出一寸文明",nil,key:"q") { NSApp.terminate(nil) })
@@ -266,7 +277,7 @@ struct TrialView: View {
                     .onChanged { _ in
                         let y = NSEvent.mouseLocation.y
                         if let previous = host.previousDrag {
-                            host.prefs.baseline = max(0,min(host.prefs.baseline + y-previous,240))
+                            host.prefs.baseline = max(-10,min((host.prefs.baseline + y-previous).rounded(),240))
                             if let panel = host.helpPanel {
                                 panel.setFrame(host.layout.pad(width:panel.frame.width,height:panel.frame.height),display:true)
                             }
@@ -276,7 +287,7 @@ struct TrialView: View {
                     }.onEnded { _ in host.previousDrag = nil })
                 .accessibilityLabel("拖动调整地面高度")
             VStack(alignment:.leading,spacing:4) {
-                Text(introduction ? "一寸文明　·　十分钟漫游" : "一寸文明　·　苇湾")
+                Text(introduction ? "一寸文明　·　河岸初晴" : "一寸文明　·　苇湾")
                     .font(.system(size:14,weight:.semibold))
                 if introduction {
                     Text("第一场雨落在哪里，会改变他们的去向。")
