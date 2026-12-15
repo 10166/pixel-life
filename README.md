@@ -1,6 +1,6 @@
 # 一寸文明 · Pixel Life
 
-[下载 macOS 通用安装盘](https://github.com/10166/pixel-life/releases/download/v1.1/Pixel-Life-1.1-universal.dmg) · [1.1 发行说明](https://github.com/10166/pixel-life/releases/tag/v1.1) · [54 秒看完《一枚铜铃》](https://github.com/10166/pixel-life/releases/download/v1.1/Pixel-Life-1.1-Bell.mp4)
+[下载 macOS 通用安装盘](https://github.com/10166/pixel-life/releases/download/v1.1.1/Pixel-Life-1.1.1-universal.dmg) · [1.1.1 发行说明](https://github.com/10166/pixel-life/releases/tag/v1.1.1) · [54 秒看完《一枚铜铃》](https://github.com/10166/pixel-life/releases/download/v1.1/Pixel-Life-1.1-Bell.mp4)
 
 六个人带着两只羊在河边生起火。你可以给牧场下一场雨，也可以让他们自己决定去处。几百个游戏日以后，北门站的末班高铁滑进暮色，报站前响起的两声，还是开局那枚羊铃。
 
@@ -24,7 +24,7 @@
 make run
 ```
 
-**已安装 1.0.1** 的玩家可在小屋菜单点「检查更新…」，再点「更新并重启」。更新会先验证签名、保存河湾，再在原位置替换应用。从 1.0 升级时，请退出旧版，手动拖入新应用一次并选择替换。1.1 覆盖旧档前，会把原件留在各河湾的 `Archive-v1` 子目录。新版写入的进度无法在 1.0 或 1.0.1 读取。[更新原理与发布步骤](docs/Updating.md)
+**已安装 1.0.1 或 1.1** 的玩家可在小屋菜单点「检查更新…」，再点「更新并重启」。更新会先验证签名、保存河湾，再在原位置替换应用。从 1.0 升级时，请退出旧版，手动拖入新应用一次并选择替换。1.1.1 沿用 1.1 存档，缩短了自动存档和灾变时的等待。从 1.0 或 1.0.1 升级时，覆盖旧档前会把原件留在各河湾的 `Archive-v1` 子目录。这两个旧版本不能读取新格式的进度。[更新原理与发布步骤](docs/Updating.md)
 
 1. 在菜单栏找**小屋与太阳**。应用没有 Dock 图标。首次有 15 秒试放，拖动箭头调整位置，选「牧场」或「河湾」落下第一场雨。底部 Dock 改变宽度时，地面会跟随调整。「显示器与高度 → 贴合 Dock 上沿」可一键复位。若使用侧边 Dock，地面仍在屏幕底部。
 2. 选「观察苇湾…」，点**自动取景**，跟着镜头从羊群走到发射场。想自己看时，横拖画面平移，点小地图定位。既可以跟随居民、羊、牧羊犬和飞鸟，也能在铁路通车后随车旅行。右上角的问号打开漫游手册。
@@ -127,6 +127,7 @@ make storms COUNT=10000 START=20000  # 并行跑 600 日，检查灾变、救援
 make homelands COUNT=10000 START=30000  # 每个种子跑三地，逐日对照进度和灾变
 make calamities             # 约一小时的原生应用灾变长测，逐次检查磁盘快照
 make compare                # 六时代逐一比较直接绘制和场景复用的 CPU 时间
+make check-saves            # 在临时目录比较两种存档方法，逐份读回核对
 make gallery                # build/Gallery 下的六代三档透明原图和美术检查图
 make preview                # build/Preview 下的原生 SwiftUI 页面和明信片
 make film                   # 输出《一枚铜铃》，逐帧解码验证
@@ -142,7 +143,7 @@ make report                 # 汇总与当前应用和源码一致的原生诊�
 python3 Scripts/report.py --replay  # 从种子重演已完成的实时时钟测试，核对完整世界及灾变顺序
 ```
 
-`make app` 和依赖它的目标默认生成本机架构。要带走通用包，最后执行 `make release` 或 `make dmg`。制作 DMG 另需 Python 3.11 及以上，首次会在 `.build/` 中安装两个按 SHA-256 固定的 Finder 元数据工具。游戏和常规编译没有这些依赖。发布页面也提供[通用 ZIP](https://github.com/10166/pixel-life/releases/download/v1.1/Pixel-Life-1.1-macOS.zip)和[校验清单](https://github.com/10166/pixel-life/releases/download/v1.1/SHA256SUMS.txt)。
+`make app` 和依赖它的目标默认生成本机架构。要带走通用包，最后执行 `make release` 或 `make dmg`。制作 DMG 另需 Python 3.11 及以上，首次会在 `.build/` 中安装两个按 SHA-256 固定的 Finder 元数据工具。游戏和常规编译没有这些依赖。发布页面也提供[通用 ZIP](https://github.com/10166/pixel-life/releases/download/v1.1.1/Pixel-Life-1.1.1-macOS.zip)和[校验清单](https://github.com/10166/pixel-life/releases/download/v1.1.1/SHA256SUMS.txt)。
 
 `make source` 会生成 `build/一寸文明-源码.zip`，含设计原稿、美术、测试、安装盘工具和 Xcode 工程。应用包、样片、独立测试世界和日志均不提交进源码仓库。
 

@@ -3,7 +3,7 @@ import Testing
 import WorldCore
 import PixelArt
 
-private func testFolder() -> URL {
+func testFolder() -> URL {
     URL(fileURLWithPath:#filePath)
         .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         .appendingPathComponent(".build/Checks/"+UUID().uuidString)
@@ -73,6 +73,33 @@ struct LineageTests {
         #expect(world.isConsistent && world.epoch == 2)
         #expect(world.satellites == [1])
         #expect(world.people.contains { $0.child && $0.job == .observe })
+    }
+
+    @Test("同尺寸和同修改时间的文件也会逐字节核对，损坏的文件不会顶掉备份")
+    func revalidateReplacement() throws {
+        let folder = testFolder()
+        defer { try? FileManager.default.removeItem(at:folder) }
+        let store = SaveStore(folder:folder)
+        let first = GameFile(world:World(seed:26))
+        let second = GameFile(world:World(seed:27))
+        let third = GameFile(world:World(seed:28))
+        try store.write(first)
+        try store.write(second)
+        let path = store.url(.current)
+        let date = try #require(FileManager.default.attributesOfItem(atPath:path.path)[.modificationDate] as? Date)
+        var broken = try Data(contentsOf:path)
+        broken[0] ^= 0xff
+        try broken.write(to:path,options:.atomic)
+        try FileManager.default.setAttributes([.modificationDate:date],ofItemAtPath:path.path)
+        try store.write(third)
+        #expect(try store.read(.backup) == first)
+        #expect(try store.read(.current) == third)
+        // An independent valid replacement must be archived, even with
+        // the first writer retaining a different valid generation.
+        try SaveStore(folder:folder).write(second)
+        try store.write(first)
+        #expect(try store.read(.backup) == second)
+        #expect(try store.restore() == first)
     }
 
     @Test("损坏的主存档使用上一份有效快照")

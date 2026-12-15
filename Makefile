@@ -10,7 +10,7 @@ UNIVERSAL = --arch arm64 --arch x86_64 --scratch-path .build/Universal
 DIAGNOSTICS = smoke stress weather effects preview screening profile contrast lens guide journey soak standard calamities
 
 .PHONY: app run lab compile test unit sweep epochs storms homelands gallery bench compare icon project check-project verify \
-        ownership launch-check universal release film stories media highlights report source dmg dmg-existing check-dmg sign-update check-update check-live-update $(DIAGNOSTICS)
+        ownership launch-check universal release film stories media highlights report source dmg dmg-existing check-dmg sign-update check-update check-live-update check-saves $(DIAGNOSTICS)
 
 app: compile
 	bash Scripts/package.sh $(CONFIG)
@@ -62,6 +62,11 @@ bench: compile
 
 compare: compile
 	$(CHECK) --compare 4320
+
+check-saves:
+	mkdir -p .build
+	xcrun swiftc -O -whole-module-optimization -swift-version 6 -parse-as-library Sources/WorldCore/[!._]*.swift Scripts/check-saves.swift -o .build/check-saves
+	.build/check-saves
 
 icon: compile
 	$(CHECK) --icon

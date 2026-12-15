@@ -59,7 +59,10 @@ struct UpdateCheck {
         try fm.createDirectory(at:directory,withIntermediateDirectories:false)
         defer { try? fm.removeItem(at:directory); try? fm.removeItem(at:saves) }
         let destination = directory.appendingPathComponent("苇湾 样本.app",isDirectory:true)
-        let oldVersion = release.version == "1.0.1" || CommandLine.arguments.contains("--legacy") ? "1.0" : "1.0.1"
+        let oldVersion: String
+        if release.version == "1.0.1" || CommandLine.arguments.contains("--legacy") { oldVersion = "1.0" }
+        else if release.version == "1.1" || CommandLine.arguments.contains("--v101") { oldVersion = "1.0.1" }
+        else { oldVersion = "1.1" }
         let baseline = root.appendingPathComponent(".build/Release-"+oldVersion+"/build/一寸文明.app")
         if fm.fileExists(atPath:baseline.path) {
             try run("/usr/bin/ditto",[baseline.path,destination.path])
@@ -67,7 +70,8 @@ struct UpdateCheck {
             try run("/usr/bin/ditto",[latest.path,destination.path])
             let info = destination.appendingPathComponent("Contents/Info.plist").path
             try run("/usr/bin/plutil",["-replace","CFBundleShortVersionString","-string",oldVersion,info])
-            try run("/usr/bin/plutil",["-replace","CFBundleVersion","-string",oldVersion == "1.0" ? "1" : "2",info])
+            let oldBuild = oldVersion == "1.0" ? "1" : (oldVersion == "1.0.1" ? "2" : "3")
+            try run("/usr/bin/plutil",["-replace","CFBundleVersion","-string",oldBuild,info])
             try run("/usr/bin/codesign",["--force","--sign","-","--timestamp=none","--options","runtime",destination.path])
         }
         let before = try Installation(at:destination)

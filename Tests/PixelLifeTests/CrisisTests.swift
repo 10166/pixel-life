@@ -303,10 +303,56 @@ struct CrisisTests {
         #expect(try restored(w) == w)
     }
 
+    @Test("并行编码仍按灾前、备份、主档的顺序保存，四种后果都能回到前一步",
+          arguments:[Consequence.damage,.retreat,.collapse,.extinction])
+    func pairedWrite(_ outcome: Consequence) throws {
+        let root = testFolder()
+        defer { try? FileManager.default.removeItem(at:root) }
+        let disk = SaveStore(folder:root)
+        let base = GameFile(world:World.showcase(.orbital,homeland:.pacific))
+        try disk.write(base)
+        var before = base
+        before.world = armed(base.world,.quake,outcome)
+        var after = before
+        after.world.step(crises:.usual)
+        try disk.write(after,beforeCrisis:before)
+        #expect(try disk.read(.current) == after)
+        #expect(try disk.read(.backup) == base)
+        #expect(try disk.read(.beforeCrisis) == before)
+        var safe = try disk.rollback(from:after,slot:.beforeCrisis)
+        safe.world.step(crises:.usual)
+        #expect(safe.world.crisisTrace?.consequence == .saved)
+        #expect(safe.world.era == .orbital && safe.world.disaster == nil)
+    }
+
+    @Test("跨步、跨河湾和无效的双快照均不覆盖原文件")
+    func rejectWrongPair() throws {
+        let root = testFolder()
+        defer { try? FileManager.default.removeItem(at:root) }
+        let disk = SaveStore(folder:root)
+        let prior = GameFile(world:World.showcase(.electric))
+        try disk.write(prior)
+        try disk.write(prior,as:.beforeCrisis)
+        let before = GameFile(world:armed(prior.world,.quake,.retreat))
+        var after = before
+        after.world.step(crises:.usual)
+        var later = after
+        later.world.step(crises:.usual)
+        let other = GameFile(world:armed(.showcase(.electric,seed:99),.quake,.retreat))
+        let different = GameFile(world:armed(prior.world,.fire,.retreat))
+        var invalid = after
+        invalid.timetable.trainSeconds = -1
+        for (point,result) in [(before,later),(other,after),(different,after),(before,invalid)] {
+            #expect(throws:SaveFailure.self) { try disk.write(result,beforeCrisis:point) }
+            #expect(try disk.read(.current) == prior)
+            #expect(try disk.read(.beforeCrisis) == prior)
+            #expect(!disk.exists(.backup))
+        }
+    }
+
     @Test("灾前两槽互不覆盖，回档不会重复遭灾")
     func checkpoint() throws {
-        let root = URL(fileURLWithPath:#filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().appendingPathComponent(".build/Checks/"+UUID().uuidString)
+        let root = testFolder()
         defer { try? FileManager.default.removeItem(at:root) }
         let disk = SaveStore(folder:root)
         let base = World.showcase(.electric)

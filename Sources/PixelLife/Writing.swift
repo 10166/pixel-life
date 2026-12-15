@@ -13,15 +13,16 @@ extension Host {
     /// A result from a prior asynchronous write must not dismiss a newer error
     /// or leave a warning on another save slot after switching rivers.
     @discardableResult
-    func save(_ file: GameFile, sync: Bool, slot: SaveStore.Slot = .current) -> Bool {
+    func save(_ file: GameFile, sync: Bool, slot: SaveStore.Slot = .current,
+              beforeCrisis: GameFile? = nil) -> Bool {
         guard storeHealthy else { return false }
         let disk = store
         writeSequence += 1
         let ticket = writeSequence
         lastSave = now
-        if sync {
+        if sync || beforeCrisis != nil {
             do {
-                try writer.sync { try disk.write(file,as:slot) }
+                try writer.sync { try disk.write(file,as:slot,beforeCrisis:beforeCrisis) }
                 if !saveProblem.isEmpty && slot == .current { saveProblem = "" }
                 savedThrough = max(savedThrough,file.savedAt)
                 return true
@@ -86,14 +87,10 @@ extension Host {
         if let atRisk = clock.beforeCrisis {
             var checkpoint = archive()
             checkpoint.world = atRisk
-            guard save(checkpoint,sync:true,slot:.beforeCrisis) else {
-                retryRebirthAt = now+8
-                return 0
-            }
             var result = checkpoint
             result.world = next
             if next.era != atRisk.era || next.disaster != nil { result.timetable.trainSeconds = 0 }
-            guard save(result,sync:true) else {
+            guard save(result,sync:true,beforeCrisis:checkpoint) else {
                 retryRebirthAt = now+8
                 return 0
             }

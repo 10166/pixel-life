@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Summarise only native diagnostics that match this source tree AND app."""
 from argparse import ArgumentParser
+from bisect import bisect_left
+from collections import Counter
 from datetime import datetime, timezone
 from hashlib import sha256
 from pathlib import Path
+from statistics import median
 from tempfile import TemporaryDirectory
 import csv
 import json
@@ -93,7 +96,16 @@ def inspect_run(kind, folder):
             final = plistlib.loads((folder / "files/before-crisis.plist").read_bytes())["world"]
             if final["tick"]+1 != int(recorded[-1][0]) or final["crisis"]["remaining"] != 1:
                 raise ValueError("last rollback not at the boundary")
-            result.update(events=len(recorded),regions=area,causes=causes,consequences=results)
+            result.update(events=len(recorded),regions=area,causes=causes,consequences=results,
+                          outcome_counts=dict(Counter(e[4] for e in recorded)))
+            # Each sample ends at its last simulated tick. Two events in the
+            # same window share one maximum. A partial last window has no
+            # measurement. These times include rendering and test read-back.
+            ticks = [int(row["tick"]) for row in samples]
+            windows = {bisect_left(ticks,int(e[0])) for e in recorded}
+            peaks = [float(samples[i]["max_ms"]) for i in windows if i < len(samples)]
+            if peaks:
+                result.update(event_intervals=len(peaks),median_event_interval_max_ms=median(peaks))
         if "--journey" in args:
             if "PASS 6 eras" not in log:
                 raise ValueError("no orbital recovery")

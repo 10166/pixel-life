@@ -58,7 +58,13 @@ final class Host: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableObj
     @Published var bayLabel = ""
     @Published var baySeed = ""
     @Published var bayStyle: Homeland?
-    var store: SaveStore { library.store(bays.active) }
+    private var activeStore: (id: Int, value: SaveStore)?
+    var store: SaveStore {
+        if let activeStore, activeStore.id == bays.active { return activeStore.value }
+        let value = library.store(bays.active)
+        activeStore = (bays.active,value)
+        return value
+    }
     var lease: WriterLease?
     let writer = DispatchQueue(label:"com.pixel-life.save",qos:.utility)
     var storeHealthy = true

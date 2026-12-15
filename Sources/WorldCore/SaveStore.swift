@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 public struct GameFile: Codable, Sendable, Equatable {
     // v2 introduces new journal kinds and regional ceremonies. A v1 binary
@@ -55,6 +56,12 @@ public struct SaveStore: Sendable {
         case beforeCrisis = "before-crisis.plist"
     }
     public let folder: URL
+
+    // Copies of a store share just the bytes of its last successful v2 write.
+    // Always re-read the actual file. A mismatch, of any size, requires full
+    // decoding and the normal migration and corruption checks.
+    private let latest = OSAllocatedUnfairLock<Data?>(initialState:nil)
+
     public init(folder: URL) { self.folder = folder }
     public func url(_ slot: Slot) -> URL { folder.appendingPathComponent(slot.rawValue) }
     public func exists(_ slot: Slot) -> Bool { FileManager.default.fileExists(atPath:url(slot).path) }
@@ -128,18 +135,45 @@ public struct SaveStore: Sendable {
         catch is DecodingError { /* A malformed old slot may be replaced. */ }
     }
 
-    public func write(_ game: GameFile, as slot: Slot = .current) throws {
+    private static func encode(_ game: GameFile) throws -> Data {
         guard game.valid else { throw SaveFailure.invalid }
         let encoder = PropertyListEncoder()
         encoder.outputFormat = .binary
-        let data = try encoder.encode(game)
+        return try encoder.encode(game)
+    }
+
+    /// At a crisis the display must wait for two durable writes. Only the
+    /// independent encoders run in parallel. No worker touches the disk.
+    public func write(_ game: GameFile, as slot: Slot = .current, beforeCrisis point: GameFile? = nil) throws {
+        guard let point else { return try commit(Self.encode(game),as:slot) }
+        guard slot == .current, point.world.expectsCrisis, let threat = point.world.threat,
+              let event = game.world.crisisTrace, event.tick == game.world.tick,
+              event.kind == threat.kind, event.tile == threat.tile, event.prior == point.world.era,
+              event.consequence == threat.consequence,
+              point.world.seed == game.world.seed, point.world.epoch == game.world.epoch,
+              game.world.tick > 0, point.world.tick == game.world.tick-1 else { throw SaveFailure.invalid }
+        let files = OSAllocatedUnfairLock(initialState:[Slot:Result<Data,Error>]())
+        DispatchQueue.concurrentPerform(iterations:2) { i in
+            let bytes = Result { try Self.encode(i == 0 ? point : game) }
+            files.withLock { $0[i == 0 ? .beforeCrisis : .current] = bytes }
+        }
+        let pair = files.withLock { $0 }
+        guard let prior = try pair[.beforeCrisis]?.get(),
+              let current = try pair[.current]?.get() else { throw SaveFailure.invalid }
+        try commit(prior,as:.beforeCrisis)
+        try commit(current,as:.current)
+    }
+
+    private func commit(_ data: Data, as slot: Slot) throws {
         try FileManager.default.createDirectory(at:folder, withIntermediateDirectories:true)
         if slot != .current { try checkDestination(slot) }
         if slot == .current && exists(.current) {
             let old = try Data(contentsOf:url(.current))
             do {
-                _ = try Self.decode(old)
-                try preserveOldFormat(old,slot:.current)
+                if old != latest.withLock({ $0 }) {
+                    _ = try Self.decode(old)
+                    try preserveOldFormat(old,slot:.current)
+                }
                 try checkDestination(.backup)
                 try old.write(to:url(.backup), options:.atomic)
             } catch SaveFailure.unsupported(let v) {
@@ -149,5 +183,6 @@ public struct SaveStore: Sendable {
             } catch SaveFailure.invalid { }
         }
         try data.write(to:url(slot), options:.atomic)
+        if slot == .current { latest.withLock { $0 = data } }
     }
 }
