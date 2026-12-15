@@ -7,12 +7,12 @@ extension Raster {
         let bounce = (phase%4)/2
         let u = 37
         if era >= .steam {
-            let color: Ink = era == .orbital ? P.plum : P.sea
+            let color: Ink = era == .orbital ? Port.alloy : P.sea
             let body: Ink = era == .orbital ? P.ice : 0xffb23b
             r.box(15, 2, 25, 5, body, color)
             if era == .orbital {
                 r.rect(18,0,18,1,P.signal)
-                r.module(19, 6, 15, 9, accent:P.neon)
+                r.module(19, 6, 15, 9, accent:Port.orange)
                 r.rect(34,7,2,4,P.slate)
                 r.dot(35,11,P.red)
             } else {
@@ -75,34 +75,6 @@ extension Raster {
         return r
     }
 
-    static func boat(_ era: Era, phase: Int) -> Raster {
-        var r = Raster(width:27, height:14)
-        if era < .electric {
-            let shape: Ink = era == .steam ? P.slate : P.wood
-            r.rect(3,0,21,2,shape)
-            r.rect(1,2,25,2,shape)
-            r.trim(0,3,27,P.gold)
-            if era == .village {
-                r.rect(9,5,1,7,P.bark)
-                r.line(11,6,17,12,P.bark)
-                r.line(10,7,2+phase%3,1,P.canvas)
-            } else {
-                r.box(7,4,12,5,P.window,P.bark)
-                r.trim(5,8,16,era == .kingdom ? P.slate : P.iron)
-                r.rect(12,4,1,4,P.wood)
-                if era == .steam { r.rect(17,9,3,5,P.edge); r.rect(17,12,3,1,P.coral) }
-            }
-        } else {
-            r.rect(3,0,21,2,P.sea)
-            r.rect(1,2,25,2,P.snow)
-            r.rect(3,4,19,3,P.dark)
-            r.rect(4,5,17,1,era == .orbital ? P.neon : P.signal)
-            r.trim(6,7,15,P.ice)
-            r.dot(24,3,P.lamp)
-        }
-        return r
-    }
-
     mutating func traffic(_ world: World, _ s: SceneInput, _ weather: Weather, phase: Int) {
         let path = Corridor(width:width)
         let t = s.reduced ? 0 : s.time
@@ -125,24 +97,24 @@ extension Raster {
             } else {
                 u = Int(Double(width) * (0.048 + progress * (era == .camp ? 0.18 : 0.74)))
             }
-            let crossing = u > path.riverStart-5 && u < path.riverEnd+5
-            let y = crossing ? (era == .kingdom ? 12 : 8) : 5
+            let y = path.walkHeight(u,era:era)
             place(.caravan(era, phase), u, y, tone(u, width), flip:!forward)
         }
         if era >= .village {
             let u = path.riverStart + (path.riverEnd-path.riverStart)/2
             let span = max(0, (path.riverEnd - path.riverStart) / 2 - 13)
             let x = u + Int(Double(span) * cos(t/4))
-            let occupied = s.meeting?.scene == .ferry || s.meeting?.scene == .bread
+            let ceremony = s.ceremony?.event == .homecoming
+            let occupied = s.meeting?.scene == .ferry || s.meeting?.scene == .bread || (ceremony && world.homeland == .jiangnan)
             if !occupied && world.ferryOnly && s.vignette?.id != 1 {
-                place(.boat(.village,phase:phase),x,1,tone(x,width),flip:sin(t/4)>0)
+                place(.boat(.village,phase:phase,homeland:world.homeland),x,1,tone(x,width),flip:sin(t/4)>0)
             }
-            if era == .electric || era == .orbital {
-                if !occupied { place(.boat(era, phase:phase), x, 1, tone(x,width),flip:sin(t/4) > 0) }
-            } else {
+            if era >= .electric && path.riverEnd-path.riverStart >= 27 {
+                if !occupied { place(.boat(era, phase:phase,homeland:world.homeland), x, 1, tone(x,width),flip:sin(t/4) > 0) }
+            } else if !(ceremony && world.homeland == .pacific) {
                 let c = (path.coast+width)/2
                 let v = c + Int(Double((width-path.coast)/2-14) * sin(t/8))
-                place(.boat(era, phase:phase), v, 2, tone(v,width),flip:cos(t/8)<0)
+                place(.boat(era, phase:phase,homeland:world.homeland), v, 2, tone(v,width),flip:cos(t/8)<0)
             }
         }
     }

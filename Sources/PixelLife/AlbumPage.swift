@@ -49,7 +49,7 @@ struct AlbumPage: View {
     private func row(_ moment: FamilyAlbum.Page, number: Int) -> some View {
         let p = moment.person
         let art = Raster.person(era:moment.image.era,pose:.idle,phase:0,job:p.job,
-                                variant:p.id,child:p.child,close:true,stage:p.stage).illuminated()
+                                variant:p.id,child:p.child,close:true,stage:p.stage,homeland:moment.image.homeland ?? Homeland.chosen(seed:moment.image.seed,epoch:moment.image.epoch)).illuminated()
         return Button { host.showFamilyPhoto(number) } label: {
             HStack(spacing:12) {
                 PixelStamp(image:art.image(),scale:2)

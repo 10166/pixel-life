@@ -36,7 +36,7 @@ public enum MomentaryPace: Int, Sendable {
 /// Environment changes are supplied explicitly and captured with historical frames.
 extension World {
     public mutating func step(commands: [Cast] = [], override weatherOverride: Weather? = nil,
-                              allowLaunch: Bool = true) {
+                              allowLaunch: Bool = true, crises: CrisisRate? = nil) {
         for command in commands { perform(command) }
         tick += 1
         let newDay = (tick - dawn).isMultiple(of: Self.ticksPerDay)
@@ -62,6 +62,10 @@ extension World {
             }
         }
         if disaster != nil { recover(); return }
+        if let crises {
+            if crises == .peaceful { crisis = nil }
+            else if advanceCrisis(crises) { return }
+        }
         movePeople()
         tendFlock()
         if newDay {
@@ -78,7 +82,7 @@ extension World {
         let limit = Int(min(7200, seconds) * 5)
         let start = tick
         for _ in 0..<limit {
-            guard !launchReady else { break }
+            guard !launchReady, threat == nil else { break }
             step(allowLaunch: false)
         }
         return tick - start
@@ -91,22 +95,35 @@ public struct Driver: Sendable {
     // Hold at most one outgoing state for one display update. Era changes only
     // occur at a day boundary. Ordinary steps need no copy-on-write snapshot.
     public private(set) var outgoing: World?
+    public private(set) var beforeCrisis: World?
     public init() {}
     @discardableResult public mutating func advance(_ world: inout World, elapsed: Double,
                                                     pace: Pace, weather: Weather? = nil,
                                                     allowLaunch: Bool = true, budget: Int = 240,
-                                                    momentary: MomentaryPace? = nil) -> Int {
+                                                    momentary: MomentaryPace? = nil, crises: CrisisRate? = nil) -> Int {
         outgoing = nil
+        beforeCrisis = nil
         guard elapsed > 0, elapsed.isFinite, budget>0, momentary != .hold else { return 0 }
-        let scale = momentary.map { Double($0.rawValue) } ?? pace.multiplier(world)
+        let normal = pace.multiplier(world)
+        let warned = world.threat?.sheltered == false && crises != nil && crises != .peaceful
+        // The one-shot 96× drag must not skip the write barrier by creating
+        // and resolving a warning in a single uncheckpointed display frame.
+        let requested = momentary.map { Double($0.rawValue) } ?? normal
+        let scale = warned ? min(1,normal) : requested
         pending += min(0.5,elapsed) * 5 * scale
         let n = min(Int(pending), budget)
         pending -= Double(n)
-        for _ in 0..<n {
+        for i in 0..<n {
             let boundary = (world.tick - world.dawn + 1).isMultiple(of: World.ticksPerDay)
-            let prior = boundary && world.disaster == nil ? world : nil
-            world.step(override: weather, allowLaunch: allowLaunch)
+            let imminent = crises != nil && crises != .peaceful && world.expectsCrisis
+            let prior = (boundary || imminent) && world.disaster == nil ? world : nil
+            if imminent { beforeCrisis = prior }
+            world.step(override:weather,allowLaunch:allowLaunch,crises:crises)
             if let prior, world.era != prior.era { outgoing = prior }
+            // Give an unassisted player the full warning even in a fast tour.
+            if imminent || (!warned && world.warningTicks == CrisisClock.warning && crises != nil) {
+                return i+1
+            }
         }
         return n
     }

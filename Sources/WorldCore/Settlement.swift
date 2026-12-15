@@ -7,8 +7,8 @@ extension World {
     public static func center(_ id: Int) -> Double { (Double(id) + 0.5) / 24 }
 
     /// A fixture is a separate value, never a command to mutate the live game.
-    public static func showcase(_ era: Era, seed: UInt64 = 1206, route: Route = .fields, population: Int? = nil) -> Self {
-        var world = World(seed: seed)
+    public static func showcase(_ era: Era, seed: UInt64 = 1206, route: Route = .fields, population: Int? = nil, homeland: Homeland? = nil) -> Self {
+        var world = World(seed:seed,homeland:homeland)
         world.route = era == .camp ? .undecided : route
         world.era = era
         world.weather = .clear

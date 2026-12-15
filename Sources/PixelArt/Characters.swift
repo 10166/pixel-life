@@ -12,12 +12,12 @@ extension Raster {
         [0xb43434,0xb65135,0x875088,0xb8364d],
         [0x3e6588,0x638890,0x314968,0x587494],
         [0x2e8fba,0x338684,0xe78248,0x7153aa,0x3871b2,0xd65564],
-        [0xe1eaf0,0xbde9f1,0xc9c5ed,0xe4eef6]
+        [Port.shell,Port.alloy,Port.orange,0x1c9487]
     ]
     /// A shared articulated skeleton with separate headwear, silhouette and tool poses.
     public static func person(era: Era, pose: Pose, phase: Int, job: Job,
                               variant: Int, child: Bool = false, close: Bool = false, night: Bool = false,
-                              stage: LifeStage = .adult) -> Raster {
+                              stage: LifeStage = .adult, homeland: Homeland? = nil) -> Raster {
         var r = Raster(width: 21, height: 21)
         let k = phase % 8
         let moving = pose == .walking || pose == .fleeing
@@ -30,7 +30,9 @@ extension Raster {
         let lean = pose == .fleeing ? 1 : (pose == .working && hands == 0 ? 1 : 0)
         let x = 10+lean
         let cloth = Self.clothes[era.rawValue]
-        let shirt = cloth[(variant + variant/7) % cloth.count]
+        // Cycle uniforms separately from complexion and family.
+        let uniform = (variant + variant/4 + 3) % 4
+        let shirt = cloth[era == .orbital ? uniform : (variant + variant/7) % cloth.count]
         let scarf: Ink = [P.gold,P.coral,P.honey,P.ice,P.pink,P.aqua][variant%6]
         let skin: Ink = [0xffbf7c, 0xffd592, 0xc78254, 0xefab67][variant%4]
         let hair: Ink = stage == .elder ? 0xc6c7be : (variant%5 == 2 ? P.bark : P.edge)
@@ -119,17 +121,51 @@ extension Raster {
                 r.rect(x+4,base+lift,1,4,P.honey)
             }
         case .orbital:
-            r.blob(x,brow,4,3,P.slate)
-            r.blob(x,brow+1,3,3,P.ice)
-            r.rect(x-1,brow-1,5,3,P.plum)
-            r.rect(x,brow+1,3,1,P.signal)
-            r.rect(x-4,brow-1,2,3,P.violet)
-            r.rect(x-4,base,2,4,P.iron)
-            r.rect(x,base+1,2,1,P.neon)
+            switch uniform {
+            case 0: // Sealed pressure suit and a reflected strip of sky.
+                r.blob(x,brow,4,4,Port.alloy)
+                r.blob(x,brow+1,4,3,Port.shell)
+                r.rect(x-2,brow+3,5,1,Port.white)
+                r.rect(x-1,brow-1,6,3,Port.dusk)
+                r.rect(x,brow-2,4,5,Port.sea)
+                r.rect(x,brow+1,4,1,P.signal)
+                r.rect(x+1,brow+1,2,1,Port.white)
+                r.rect(x-4,brow-1,2,3,Port.ember)
+                r.rect(x-4,base,2,4,Port.shade)
+                r.rect(x,base+1,2,1,Port.ember)
+            case 1: // Ground control, with a headset and a short microphone.
+                r.rect(x-3,brow+2,5,1,hair)
+                r.line(x-3,brow,x-1,brow+2,Port.shell)
+                r.rect(x-4,brow-1,3,3,Port.dusk)
+                r.rect(x-4,brow,2,1,Port.light)
+                r.line(x-3,brow-1,x,brow-2,Port.dusk)
+                r.dot(x+1,brow-2,Port.tide)
+                r.rect(x-2,base+3,5,1,Port.light)
+                r.rect(x+1,base,1,3,Port.shell)
+            case 2: // Service crew, raised visor, amber hard hat and air pack.
+                r.rect(x-4,brow+1,9,1,Port.ember)
+                r.rect(x-3,brow+2,6,1,Port.orange)
+                r.rect(x-2,brow+3,4,1,P.honey)
+                r.rect(x,brow+2,1,2,Port.white)
+                r.box(x-5,base-1,3,6,Port.shell,Port.dusk)
+                r.rect(x-2,base,5,1,Port.white)
+                r.dot(x-1,base+3,Port.sea)
+            default: // Promenade staff, swept hair, cross-body sample pouch.
+                r.rect(x-3,brow+2,5,1,hair)
+                r.rect(x-5,brow-1,2,3,hair)
+                r.dot(x-4,brow+1,Port.ember)
+                r.rect(x-2,base+3,5,1,Port.white)
+                r.line(x+1,base+3,x-3,base,Port.dusk)
+                r.box(x-5,base-1,4,4,Port.white,Port.alloy)
+                r.dot(x-3,base+1,Port.ember)
+            }
             if pose == .working || job == .carry {
-                r.box(x+2,base+lift,5,4,P.signal,P.plum)
+                r.box(x+2,base+lift,5,4,P.signal,Port.dusk)
                 r.dot(x+5,base+1+lift,P.ice)
             }
+        }
+        if let homeland, era != .orbital || uniform == 0 {
+            r.localDress(homeland,in:era,x:x,y:base,phase:k,cloth:shirt,scarf:scarf)
         }
         let hand = x+3-stride/2
         let reach = base+1+lift+dance
@@ -163,6 +199,85 @@ extension Raster {
             r.box(hand,base-2,4,4,P.lamp,P.bark)
         }
         return r
+    }
+
+    /// Garments and work gear follow the local craft, independently of the
+    /// resident's complexion, family, profession and the pose of each limb.
+    private mutating func localDress(_ home: Homeland, in era: Era, x: Int, y: Int,
+                                      phase: Int, cloth: Ink, scarf: Ink) {
+        let top = y+7
+        switch (home,era) {
+        case (.jiangnan,.camp),(.jiangnan,.village):
+            for j in 0..<4 {
+                let w = 5-j
+                rect(x-w,top+2+j,2*w+1,1,j == 0 ? P.bark : (j>1 ? P.honey : P.gold))
+            }
+            rect(x-1,top+6,3,1,P.wood)
+            rect(x-3,y,2,3,P.pine)
+        case (.setouchi,.camp),(.setouchi,.village),(.setouchi,.kingdom):
+            rect(x-3,top+2,6,2,P.snow)
+            rect(x-5,top+1,2,3,P.ice)
+            dot(x-6,top+1+phase/4,P.snow)
+            rect(x-4,y-1,3,5,P.sea)
+            line(x-3,y+3,x,y,P.ice)
+            rect(x-3,y,6,1,P.gold)
+            dot(x-3,y+1,P.aqua)
+        case (.pacific,.camp),(.pacific,.village),(.pacific,.kingdom):
+            rect(x-5,y,3,4,P.cedar)
+            rect(x-4,y+3,5,1,P.coral)
+            rect(x-1,y-1,1,5,P.canvas)
+            rect(x-3,y+1,6,1,P.wood)
+            if era == .camp {
+                rect(x-4,top+2,8,2,0xa95732)
+                rect(x-3,top+4,6,1,P.coral)
+            } else {
+                rect(x-6,top+2,13,1,P.bark)
+                for d in [-6,5] { rect(x+d,top+3,2,1,P.cedar) }
+                rect(x-3,top+3,7,3,P.cedar)
+                rect(x-3,top+3,7,1,P.canvas)
+                rect(x-2,top+6,2,1,P.wood)
+            }
+        case (.jiangnan,.kingdom),(.jiangnan,.steam),(.jiangnan,.electric):
+            rect(x-4,y+3,6,1,P.coral)
+            line(x-4,y+3,x-6,y+phase/4,P.coral)
+            if era == .kingdom {
+                rect(x-5,top+2,10,1,P.dark)
+                dot(x,top+4,P.gold)
+            } else {
+                rect(x-3,y-1,2,4,P.pine)
+                rect(x-2,y,1,2,P.gold)
+            }
+        case (.setouchi,.steam),(.setouchi,.electric):
+            rect(x-4,top+2,8,2,P.sea)
+            rect(x-3,top+4,6,1,P.blue)
+            rect(x+1,top+2,5,1,P.edge)
+            rect(x-3,y+3,5,1,P.ice)
+            rect(x-3,y-1,2,2,P.blue)
+            dot(x+2,top+3,P.gold)
+        case (.pacific,.steam),(.pacific,.electric):
+            rect(x-3,top+2,6,3,P.brick)
+            rect(x,top+2,5,1,P.coral)
+            rect(x-1,top+5,2,1,scarf)
+            rect(x-3,y-1,6,2,P.sea)
+            rect(x-2,y,2,4,P.blue)
+            dot(x-2,y+2,P.gold)
+            dot(x-1,y+2,cloth)
+        case (.jiangnan,.orbital):
+            line(x-4,top,x-5,top+4,Port.alloy)
+            dot(x-5,top+5,P.red)
+            rect(x-5,y,2,4,Port.orange)
+            dot(x-5,y+3,P.lamp)
+        case (.setouchi,.orbital):
+            rect(x-5,top,3,3,Port.sea)
+            rect(x-6,top+1,2,3,Port.light)
+            rect(x-5,y,3,4,Port.alloy)
+            rect(x-5,y+2,3,1,P.signal)
+        case (.pacific,.orbital):
+            rect(x-2,top+4,5,1,Port.orange)
+            rect(x+2,top+3,4,1,Port.ember)
+            rect(x-6,y,3,4,Port.ember)
+            rect(x-6,y+1,3,2,Port.shell)
+        }
     }
 
     public static func sheep(phase: Int, grazing: Bool = false, bell: Bool = false) -> Raster {

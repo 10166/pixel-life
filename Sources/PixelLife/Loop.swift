@@ -176,8 +176,26 @@ extension Host {
             let epoch = world.epoch
             let late = timetable.trainSeconds
             let weather = world.weather
+            let oldTrace = world.crisisTrace?.tick
+            let warning = world.threat
             let steps = advanceCivilization(delta)
             if steps > 0 {
+                if world.threat != warning { updateStatusIcon(); objectWillChange.send() }
+                if let trace = world.crisisTrace, trace.tick != oldTrace {
+                    lastToast = trace.kind.rawValue+" · "+trace.consequence.rawValue
+                    if trace.consequence != .saved {
+                        disarm()
+                        clearFlight(settle:false)
+                        resetCues()
+                        followTrain = false
+                        if world.disaster != nil { subject = nil; renewal = nil }
+                    }
+                    crisisBegan = (trace.tick,timetable.seconds)
+                    if options.longRun && options.has("storms") {
+                        reportCalamity(trace)
+                    }
+                    objectWillChange.send()
+                }
                 if world.era != era || epoch != world.epoch {
                     renewal = reduced ? nil : driver.outgoing.map { Renewal(from:$0,departure:late) }
                     timetable.trainSeconds = 0
@@ -251,9 +269,19 @@ extension Host {
         scene.reduced = reduced
         scene.launch = currentFlight?.action == .launch
         scene.weather = weatherOverride
+        // Keep the aftermath readable for the duration of one real-time
+        // rebuilding animation, including at 16× or during a fast drag.
+        if let began = crisisBegan, let trace = world.crisisTrace, trace.tick == began.tick,
+           world.threat == nil {
+            let age = max(0,scene.time-began.seconds)
+            if age < (trace.consequence == .saved ? 3.6 : Renewal.duration) {
+                scene.calamity = CalamityFrame(trace.kind,tile:trace.tile,
+                    state:trace.consequence == .saved ? .sheltered : .strike,age:age)
+            } else { crisisBegan = nil }
+        } else { crisisBegan = nil }
         if let cue = occasion {
             let key = CeremonyFrame(cue.ceremony,age:scene.time-cue.began,tile:cue.tile)
-            if key.active && !scene.launch && !prefs.quiet { scene.ceremony = key }
+            if key.active && !scene.launch && (!prefs.quiet || key.event == .homecoming && panelVisible) { scene.ceremony = key }
             if key.age >= 7.8 { occasion = nil }
         }
         if let story = passingMeeting {
@@ -375,7 +403,9 @@ extension Host {
                 return
             }
             let before = world.nextID
+            let protected = world.threat?.sheltered
             world.perform(cast)
+            if protected != world.threat?.sheltered { updateStatusIcon(); objectWillChange.send() }
             recentCustom(since:before)
             let strike = world.economy.protected ? world.conductorTile : cast.end
             let bolt = cast.spell == .bolt && play(.lightning(strike),manual:true)

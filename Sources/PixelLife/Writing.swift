@@ -67,20 +67,38 @@ extension Host {
         return count
     }
 
-    /// Until the first save of a new epoch succeeds, retain the exact state of
-    /// the previous tick (including its RNG and fixed-step remainder). Only the
-    /// last few seconds of regrowth ever take this path.
+    /// Keep the exact simulation state and fractional time until both the
+    /// pre-crisis checkpoint and its outcome (or the new epoch) are durable.
     func advanceCivilization(_ elapsed: Double) -> Int {
         let budget = 240
-        guard let disaster = world.disaster,disaster.age+budget >= Disaster.recovery else {
+        let risks: CrisisRate? = pendingImpact == nil && storeHealthy ? prefs.crises : nil
+        let rebirth = world.disaster.map { $0.age+budget >= Disaster.recovery } ?? false
+        let warning = world.threat?.sheltered == false && risks != nil && risks != .peaceful
+        guard rebirth || warning else {
             return driver.advance(&world,elapsed:elapsed,pace:prefs.pace,weather:weatherOverride,
-                                  budget:budget,momentary:momentary)
+                                  budget:budget,momentary:momentary,crises:risks)
         }
         guard now >= retryRebirthAt else { return 0 }
         var next = world
         var clock = driver
         let steps = clock.advance(&next,elapsed:elapsed,pace:prefs.pace,weather:weatherOverride,
-                                  budget:budget,momentary:momentary)
+                                  budget:budget,momentary:momentary,crises:risks)
+        if let atRisk = clock.beforeCrisis {
+            var checkpoint = archive()
+            checkpoint.world = atRisk
+            guard save(checkpoint,sync:true,slot:.beforeCrisis) else {
+                retryRebirthAt = now+8
+                return 0
+            }
+            var result = checkpoint
+            result.world = next
+            if next.era != atRisk.era || next.disaster != nil { result.timetable.trainSeconds = 0 }
+            guard save(result,sync:true) else {
+                retryRebirthAt = now+8
+                return 0
+            }
+            retryRebirthAt = 0
+        }
         if next.epoch != world.epoch {
             var first = archive()
             first.world = next
@@ -97,11 +115,11 @@ extension Host {
     }
 
     @discardableResult
-    func rollback() -> Bool {
+    func rollback(_ slot: SaveStore.Slot = .beforeImpact) -> Bool {
         guard storeHealthy, pendingImpact == nil else { return false }
         let disk = store, live = archive()
         do {
-            let file = try writer.sync { try disk.rollback(from:live) }
+            let file = try writer.sync { try disk.rollback(from:live,slot:slot) }
             writeSequence += 1
             lastSave = now
             lastFrame = now
@@ -122,7 +140,7 @@ extension Host {
             impactAt = .infinity
             presentation = PresentationPositions()
             savedLaunch = file.savedLaunch
-            lastToast = "已回到第 \(world.epoch) 纪第 \(world.day) 日，撞击尚未发生。"
+            lastToast = "已回到第 \(world.epoch) 纪第 \(world.day) 日，灾变尚未发生。"
             objectWillChange.send()
             return true
         } catch {

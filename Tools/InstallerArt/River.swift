@@ -148,18 +148,19 @@ extension Raster {
         for (x,h) in [(1,47),(14,54),(24,28),(90,19),(101,24),(140,16),(246,17),(289,23),(377,34)] {
             fir(x,max(32,shelf(x)),h)
         }
-        func building(_ kind: Structure, _ variant: Int, _ hour: Double) -> Raster {
-            kind.sprite(variant:variant,phase:frame%24+5).lanternLight(hour)
+        func building(_ kind: Structure, _ variant: Int, _ hour: Double, _ home: Homeland? = nil) -> Raster {
+            kind.sprite(variant:variant,phase:frame%24+5,homeland:home).lanternLight(hour)
         }
         stamp(building(.tent,1,16.9),x:40-36,y:35)
-        stamp(building(.mill,2,17.3),x:114-36,y:36)
-        stamp(building(.twins,1,18.2),x:266-36,y:34)
-        stamp(building(.apartments,3,18.5),x:284-36,y:34)
-        stamp(building(.dish,1,17.5),x:310-36,y:33)
-        stamp(building(.gantry,2,17.2),x:350-36,y:33)
+        stamp(building(.hut,0,17.1,.jiangnan),x:93-36,y:32)
+        stamp(building(.mill,2,17.3),x:119-36,y:36)
+        stamp(building(.apartments,0,18.0,.pacific),x:261-36,y:34)
+        stamp(building(.habitat,1,18.3,.setouchi),x:282-36,y:34)
+        stamp(building(.dish,1,17.5),x:309-36,y:33)
+        stamp(building(.gantry,2,17.2),x:349-36,y:33)
         let shepherd = Raster.person(era:.camp,pose:.looking,phase:3,job:.sheep,variant:0,close:true)
-        stamp(shepherd.illuminated(),x:49,y:35)
-        stamp(Raster.sheep(phase:frame%8,grazing:true,bell:true).illuminated(),x:71,y:32)
+        stamp(shepherd.illuminated(),x:48,y:35)
+        stamp(Raster.sheep(phase:frame%8,grazing:true,bell:true).illuminated(),x:62,y:32,flip:true)
         stamp(Raster.person(era:.orbital,pose:.looking,phase:6,job:.observe,variant:0,child:true).illuminated(),x:320,y:33)
         // Grass overhangs the bridge piers.
         for x in [131,137,141,242,246,251] {

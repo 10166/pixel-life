@@ -73,7 +73,9 @@ public struct RiverTour: Sendable {
                 let relic = w.relic
                 switch phase {
                 case 0:
-                    cut(RiverShot(ruins.origin,"星落","屋顶一座座暗了下来，震动沿着河岸传向两头。",.impact,event:ruins.source),now)
+                    let title = ruins.calamity?.rawValue ?? "星落"
+                    let story = ruins.calamity?.scar ?? "屋顶一座座暗了下来，震动沿着河岸传向两头。"
+                    cut(RiverShot(ruins.origin,title,story,.impact,event:ruins.source),now)
                 case 1:
                     let name = relic?.name ?? "旧物"
                     cut(RiverShot(relic?.tile ?? ruins.origin,"灰烬里的" + name,
@@ -96,6 +98,13 @@ public struct RiverTour: Sendable {
         }
         if changed && !first, let e = w.journal.last(where:{ $0.id > lastID && $0.kind == .launch }) {
             cut(RiverShot(World.launchTile,e.title,e.text,.launch,event:e.id),now,duration:8.0)
+            return
+        }
+        if changed && !first, let e = w.journal.last(where: {
+            $0.id > lastID && $0.calamity != nil && ($0.kind == .crisis || $0.kind == .rescue)
+        }) {
+            cursor = 0
+            cut(RiverShot(e.tile,e.title,e.text,.scene,event:e.id),now,duration:9)
             return
         }
         if newAge {
@@ -220,6 +229,9 @@ extension RiverTour {
                           "石拱把驿道托过了河面。","铁轨落在一排三角形的钢梁上。",
                           "桥上是列车，桥下的渡船仍在往来。","悬浮轨道越过河湾，旧渡口还在桥墩之间。"]
             result.append(RiverShot(World.fordTile,world.ferryOnly ? "渡娘的小船" : "河水从桥下经过",bridge[era.rawValue]))
+        }
+        if let local = world.journal.last(where:{ $0.epoch == world.epoch && $0.ceremony == .homecoming && $0.homeland == world.homeland }) {
+            result.append(RiverShot(local.tile,local.title,local.text,event:local.id))
         }
         if let relic = world.relic, let find = world.find(relic.item) {
             result.append(RiverShot(relic.tile,"旧址上的" + relic.name,relic.item.trace,.heritage,event:find.event))

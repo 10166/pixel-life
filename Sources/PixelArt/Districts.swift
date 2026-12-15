@@ -130,58 +130,52 @@ extension Raster {
         trim(x-5,14,11,P.pale)
     }
 
-    /// Sealed greenhouse with a hydroponic ring. It has no engines, chimney or
-    /// antique roof. The shape remains legible behind the elevated guideway.
+    /// A tall observatory garden and its open lattice balcony.
     mutating func biosphere(_ x: Int, _ v: Int, phase: Int) {
-        for dx in [-9,9] {
-            line(x+dx,1,x+dx/2,15,P.pale)
-            rect(x+dx-2,0,5,4,P.violet)
+        for sign in [-1,1] {
+            line(x+sign*11,2,x+sign*6,16,Port.shell)
+            rect(x+sign*11-3,0,7,4,Port.alloy)
         }
         module(x-14,3,29,10)
-        blob(x,20,15,13,P.plum)
-        blob(x,20,14,12,0x2e668d)
-        blob(x,20,11,10,P.glass)
-        for i in -3...3 {
-            let h = 3+abs((i+v*3)%5)
-            rect(x+3*i-1,18,2,h,P.pine)
-            blob(x+3*i,17+h,2,2,i%2 == 0 ? P.leaf : P.lime)
-        }
+        bubble(x,15,15,17,v)
         for sign in [-1,1] {
-            for i in 0...12 {
-                let r = sqrt(max(0,1-pow(Double(i)/12,2)))
-                rect(x+sign*Int(r*14)-1,20+i,3,1,P.ice)
-                dot(x+sign*Int(r*7),20+i,P.pale)
+            for k in 0...16 {
+                let dx = Int(7*sqrt(max(0,1-pow(Double(k)/17,2))))
+                dot(x+sign*dx,15+k,Port.shade)
             }
-            line(x+sign*13,24,x+sign*6,28,P.aqua)
         }
-        rect(x-4,32,9,2,P.snow)
-        module(x-19,12,39,8,accent:P.neon)
-        for j in 0...6 { rect(x-16+j*5,15,3,2,(phase/4+j)%7 == 0 ? P.lamp : P.signal) }
+        trim(x-6,31,13,Port.white)
+        rect(x-3,33,7,1,Port.orange)
+        module(x-20,10,41,8,accent:P.lamp)
+        let u = x+abs(phase%48-24)-12
+        rect(u-2,13,5,3,Port.ember)
+        rect(u-1,14,3,1,P.lamp)
     }
 
-    /// A mast and two cantilevered living capsules. The small photovoltaic
-    /// panels follow the same phase in the distant strip and the lens.
+    /// A mast, offset living capsules and a sun-following panel sail.
     mutating func sunSpire(_ x: Int, _ v: Int, phase: Int) {
-        box(x-4,0,9,32,P.plum,P.dark)
-        rect(x-2,0,2,32,P.ice)
-        rect(x+2,0,1,32,P.signal)
+        let side = v%2 == 0 ? 1 : -1
+        box(x-4,0,9,32,Port.alloy,Port.dusk)
+        rect(x-2,0,2,32,Port.white)
+        rect(x+2,0,1,32,Port.tide)
         for sign in [-1,1] {
-            let dx = x+sign*10
-            line(dx,2,x,14,P.violet)
-            line(dx+1,2,x+1,14,P.ice)
-            module(dx-8,3,17,9,accent:P.neon)
-            let y = (v%2 == 0) == (sign == 1) ? 22 : 16
-            module(dx-9,y,19,10,accent:sign == 1 ? P.signal : P.neon)
-            rect(dx-6,y+4,12,1,P.glass)
-            rect(dx-2,y+4,4,1,P.lamp)
-            let lift = abs((phase/2)%8-4)/2
-            for k in 0...12 {
-                let u = x+sign*(4+k)
-                let h = 30+(12-k)*lift/11
-                rect(u,h,1,2,k%3 == 0 ? P.ice : P.violet)
-                dot(u,h-1,P.plum)
-            }
+            let u = x+sign*10
+            line(u,2,x,14,Port.alloy)
+            line(u+1,2,x+1,14,Port.shell)
+            module(u-8,2,17,9,accent:P.lamp)
+            let y = side == sign ? 18 : 11
+            module(u-10,y,21,11)
+            roofGarden(u-6,y+10,12,v)
         }
-        rect(x-1,32,3,2,P.red)
+        let pivot = 2+abs((phase/2)%16-8)/3
+        for i in 0...16 {
+            let u = x-side*(3+i)
+            let h = 23+(16-i)*pivot/12
+            rect(u,h,1,5,Port.alloy)
+            rect(u,h+1,1,3,i%4 == 0 ? Port.shade : P.blue)
+            dot(u,h+4,Port.white)
+        }
+        rect(x-2,31,5,2,Port.orange)
+        dot(x,33,P.lamp)
     }
 }

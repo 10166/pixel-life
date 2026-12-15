@@ -22,6 +22,7 @@ public struct StreetLayout: Sendable {
             guard let frame, frame.active else { return nil }
             let span: Int
             switch frame.event {
+            case .homecoming: center = frame.gatheringCenter(width:width); span = 31
             case .custom: center = frame.fairCenter(width:width)+3; span = 36
             case .ribbon: center = Corridor(width:width).center(3)+4; span = 23
             case .firstStar: center = Int((World.center(frame.tile)+0.032)*Double(width)); span = 27
@@ -110,10 +111,15 @@ public struct StreetLayout: Sendable {
                 if !result.contains(where:{ abs(arranged[$0]-arranged[index]) < 10 }) { result.append(index) }
             }
         }
+        // Keep sightlines to the elevated maglev, especially in a mature
+        // 48-person city. Selection and performances always take priority.
+        let platform = Corridor(width:width).station
+        let approach = min(148,max(90,width/18))
         for i in people.indices where i != performer && i != focus {
             if concert != nil && result.contains(i) { continue }
             var free = true
-            for other in result where abs(people[other]-people[i]) < 10 { free = false; break }
+            let gap = world.era == .orbital ? (abs(people[i]-platform) < approach ? 25 : 13) : 10
+            for other in result where abs(people[other]-people[i]) < gap { free = false; break }
             if free { result.append(i) }
         }
         if let focus, result.first == focus { result.removeFirst(); result.append(focus) }

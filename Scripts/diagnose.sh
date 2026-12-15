@@ -16,9 +16,16 @@ case "$kind" in
   guide) args=(--profile --soak --probe --fresh --journey --guide --public-ui --pace tour --interval 60 --duration "${DURATION:-630}");;
   contrast) args=(--profile --soak --probe --fresh --crisp --band "${BAND:-20}" --pace 1 --fixture 5 --population 48 --interval 10 --duration "${DURATION:-120}");;
   journey) args=(--profile --soak --probe --fresh --journey --pace tour --interval 60 --duration "${DURATION:-630}");;
+  calamities) args=(--profile --soak --probe --fresh --pace 16 --fixture 6 --storms --interval 60 --duration "${DURATION:-3605}")
+              SEED=${SEED:-79};;
   soak) args=(--profile --soak --probe --fresh --journey --pace tour --interval 300 --duration "${DURATION:-28805}");;
   standard) args=(--profile --soak --probe --fresh --journey --pace 1 --interval 300 --duration "${DURATION:-36005}");;
   *) echo "Unknown diagnostic: $kind" >&2; exit 64;;
+esac
+# Keep the historical journey a no-intervention control. 'make storms'
+# runs the separate seeded population with active calamities.
+case "$kind" in
+  guide|journey|soak|standard|screening|smoke|stress|weather|effects|profile|contrast|lens) args+=(--peaceful);;
 esac
 dir="$PWD/.build/Checks/$kind"
 mkdir -p "$dir"
@@ -29,7 +36,15 @@ cp -X "build/一寸文明.app/Contents/MacOS/PixelLife" "$run/Runner"
 printf '%s\n' --seed "${SEED:-1206}" "${args[@]}" > "$run/options.txt"
 date -u '+%Y-%m-%dT%H:%M:%SZ' > "$run/started.utc"
 echo "Test folder: $run"
-"$run/Runner" --seed "${SEED:-1206}" --data "$run/files" "${args[@]}" 2>&1 | tee "$run/runtime.log"
+runner="$run/Runner"
+# Keep the actual app version and icon in public SwiftUI captures. Other
+# diagnostics can use the same executable as a command-line tool.
+if [[ "$kind" == preview ]]; then
+  cp -RX "build/一寸文明.app" "$run/"
+  runner="$run/一寸文明.app/Contents/MacOS/PixelLife"
+  cmp "$run/Runner" "$runner"
+fi
+"$runner" --seed "${SEED:-1206}" --data "$run/files" "${args[@]}" 2>&1 | tee "$run/runtime.log"
 case "$kind" in
   effects) grep -q 'PASS SpriteKit' "$run/runtime.log";;
   smoke|stress|weather|screening) grep -q 'PASS desktop integration' "$run/runtime.log";;
@@ -40,6 +55,7 @@ case "$kind" in
     ;;
   guide) grep -q 'PASS first star and observer framed' "$run/runtime.log" && grep -q 'PASS guide' "$run/runtime.log" && grep -q 'PASS longevity' "$run/runtime.log";;
   profile|contrast|lens) grep -q 'PASS longevity' "$run/runtime.log";;
+  calamities) grep -q 'checkpoint=true' "$run/runtime.log" && grep -q 'PASS longevity' "$run/runtime.log";;
   *) grep -q 'PASS 6 eras' "$run/runtime.log" && grep -q 'PASS longevity' "$run/runtime.log";;
 esac
 date -u '+%Y-%m-%dT%H:%M:%SZ' > "$run/finished.utc"

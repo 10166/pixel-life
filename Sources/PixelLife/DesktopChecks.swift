@@ -365,6 +365,46 @@ extension DesktopChecks {
         try assertOK(elapsed == 500 && resumed == absence && absence.world.epoch == 2,"offline save on retry")
         try assertOK(fixture.settleAbsence(&absence,at:later) == 0 && resumed == absence,"offline grant repeated")
         report("PASS interrupted disk write, atomic rollback, epoch barrier, offline retry and single settlement")
+        // The fast drag and the idle desktop use this same transaction. Force
+        // both I/O failure points, then prove a retry agrees with one pure step.
+        var threatened = World.showcase(.orbital,seed:1206,homeland:.setouchi)
+        for _ in 0..<(10*World.ticksPerDay) {
+            if threatened.expectsCrisis { break }
+            threatened.step(crises:.frequent)
+        }
+        try assertOK(threatened.expectsCrisis,"seed produced no natural warning")
+        fixture.world = threatened
+        fixture.prefs.crisisRate = .frequent
+        fixture.momentary = .ninetySix
+        fixture.driver = Driver()
+        try assertOK(fixture.persist(sync:true),"cannot save a live warning")
+        try files.createDirectory(at:store.url(.beforeCrisis),withIntermediateDirectories:false)
+        try assertOK(fixture.advanceCivilization(0.2) == 0 && fixture.world == threatened &&
+                     fixture.driver.pending == 0 && !fixture.saveProblem.isEmpty,"lost random disaster checkpoint")
+        try files.removeItem(at:store.url(.beforeCrisis))
+        try files.moveItem(at:store.url(.backup),to:root.appendingPathComponent("simulated-lost-backup"))
+        try files.createDirectory(at:store.url(.backup),withIntermediateDirectories:false)
+        fixture.retryRebirthAt = 0
+        try assertOK(fixture.advanceCivilization(0.2) == 0 && fixture.world == threatened,
+                     "uncommitted disaster became visible")
+        let savedOmen = try store.read(.beforeCrisis)
+        let stillHere = try store.read(.current)
+        try assertOK(savedOmen.world == threatened && stillHere.world == threatened,"before state not preserved")
+        try files.removeItem(at:store.url(.backup))
+        fixture.retryRebirthAt = 0
+        var outcome = threatened
+        outcome.step(crises:.frequent)
+        try assertOK(fixture.advanceCivilization(0.2) == 1 && fixture.world == outcome,
+                     "retry failed to reproduce the catastrophe")
+        let savedOutcome = try store.read(.current)
+        let meteor = try store.read(.beforeImpact)
+        try assertOK(savedOutcome.world == outcome && meteor.world == start,"checkpoint slots interfered")
+        try assertOK(fixture.rollback(.beforeCrisis) && fixture.world.threat?.sheltered == true &&
+                     fixture.world.homeland == .setouchi,"restore lost regional style or protection")
+        fixture.momentary = nil
+        try assertOK(fixture.advanceCivilization(0.2) == 1 && fixture.world.crisisTrace?.consequence == .saved,
+                     "the restored disaster repeated on the next frame")
+        report("PASS random calamity checkpoint and commit failures, retry, restore and independent meteor slot")
     }
 
     private func duetTests() throws {
@@ -453,6 +493,8 @@ extension DesktopChecks {
                 case .plays: host.screening?.story.act == .rain && host.section == .journal
                 case .encounter: host.section == .legends && host.readingMeeting?.key == .ferry
                 case .duet: host.section == .watch && (scene.disaster != nil) == (host.duet == nil)
+                case .region: host.section == .settings && host.preferencesPage == 7
+                case .gathering: host.section == .watch && host.selection == (scene.threat?.tile ?? scene.disaster?.origin ?? scene.homeland.gatheringPlace)
                 case .screen,.clocks,.magic,.sound: host.section == .settings && (0...3).contains(host.preferencesPage)
                 }
                 try assertOK(ok && host.world == scene && host.prefs == prefs &&

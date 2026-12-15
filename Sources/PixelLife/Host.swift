@@ -57,6 +57,7 @@ final class Host: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableObj
     @Published var createFresh = false
     @Published var bayLabel = ""
     @Published var baySeed = ""
+    @Published var bayStyle: Homeland?
     var store: SaveStore { library.store(bays.active) }
     var lease: WriterLease?
     let writer = DispatchQueue(label:"com.pixel-life.save",qos:.utility)
@@ -90,6 +91,7 @@ final class Host: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableObj
     var bell: Chime?
     var passingMeeting: (key:Meeting,began:Double,wind:Bool)?
     var occasion: (ceremony:Ceremony, began:Double, tile:Int)?
+    var crisisBegan: (tick:Int, seconds:Double)?
     var lastAutoEvent = -500.0
     var passingPointer = PassingPointer()
     var hoverStart = 0.0
@@ -176,6 +178,7 @@ final class Host: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableObj
     @Published var preferencesPage = 0
     @Published var handbookChapter = HandbookChapter.arrival
     @Published var confirmRollback = false
+    var rollbackSlot = SaveStore.Slot.beforeImpact
     @Published var labRoute = Route.fields
     @Published var labRoof = false
     @Published var labLoad = false
@@ -378,6 +381,8 @@ final class Host: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableObj
             prefs.pace = ["0.5":.half,"1":.normal, "4":.four, "16":.sixteen, "tour":.tour][pace] ?? .normal
         }
         if options.has("probe") || options.has("smoke") { prefs.firstRun = false }
+        if options.has("peaceful") { prefs.crisisRate = .peaceful }
+        if options.has("storms") { prefs.crisisRate = .frequent }
         prefs.sanitize()
     }
 
@@ -389,6 +394,7 @@ final class Host: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableObj
         if old.width != prefs.width || old.screenWidth != prefs.screenWidth || old.band != prefs.band || old.baseline != prefs.baseline || old.displayID != prefs.displayID {
             configureDesktop()
         }
+        if old.crises != prefs.crises { world.setCrisisRate(prefs.crises); updateStatusIcon() }
         if old.clock != prefs.clock {
             if prefs.clock == .accelerated || prefs.clock == .demo { timetable.animatedHour = sky.hour }
         }

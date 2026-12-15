@@ -96,7 +96,7 @@ struct WorkshopPage: View {
                 ForEach(Era.allCases) { era in
                     Button { inspect(era) } label: {
                         VStack(spacing:6) {
-                            PixelStamp(image:landmark(era).sprite(phase:3).illuminated(at:16).image(),scale:1.5)
+                            PixelStamp(image:landmark(era).sprite(phase:3,homeland:world.homeland).illuminated(at:16).image(),scale:1.5)
                                 .opacity(era > world.era && era != focus ? 0.5 : 1)
                             HStack(spacing:0) {
                                 segment(visible:era != .camp,complete:era <= world.era)

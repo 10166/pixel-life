@@ -76,6 +76,8 @@ public struct Economy: Sendable, Codable, Equatable {
     public internal(set) var research = 0
     public internal(set) var studying: Technology? = .knots
     public internal(set) var known: [Technology] = []
+    public internal(set) var relearning: [Technology]?
+    public var rebuilding: Bool { studying.map { relearning?.contains($0) == true } ?? false }
     public internal(set) var workers = 0
     public internal(set) var yield = 0
     public internal(set) var strikeCount = 0
@@ -107,7 +109,9 @@ extension World {
     }
     public var need: String {
         if let disaster { return disaster.age < 150 ? "雨水能让焦土更早萌芽" : "等草木和鸟群带回新的牧人" }
+        if let warningMessage { return warningMessage }
         if food < people.count * 2 { return "先留足两天口粮，居民正在采集" }
+        if economy.rebuilding, let tech = economy.studying { return "依照旧手稿重建"+tech.label(in:self)+"，研究速度为平时的三倍" }
         if route == .undecided { return "连续两次观察河水与牧草，再决定去向" }
         if economy.studying == .roads && people.count < 12 { return "第二处聚落需要十二位居民" }
         if launchReady { return "发射场已就绪，等待倒计时" }
@@ -231,10 +235,10 @@ extension World {
                 if tech == .astronomy && !satellites.isEmpty { economy.workers += 2 }
                 if delivery && available > economy.workers { economy.workers += 1 }
             }
-            economy.research += economy.workers
+            economy.research += economy.workers * (economy.rebuilding ? 3 : 1)
             if relic != nil && era < .steam && day % 4 == 0 { economy.research += 1 }
             let ready = practicalRequirement(tech) == nil
-            if ready && economy.research >= tech.cost {
+            if ready && economy.research >= tech.cost && threat == nil {
                 finish(tech)
             }
         } else if !hasLaunched && !launchReady {
@@ -248,11 +252,15 @@ extension World {
                 record(.rescue, "渡口来了旅行队", "连续三日没有余力，旅行队带来种子和晒干的鱼。", at: 7)
             }
         }
+        if day % 96 == 5 && !launchReady && weather != .storm { gatherAtHome() }
         celebratePlace()
         meetingToday()
     }
 
     mutating func finish(_ tech: Technology) {
+        let restored = economy.relearning?.contains(tech) == true
+        economy.relearning?.removeAll { $0 == tech }
+        if economy.relearning?.isEmpty == true { economy.relearning = nil }
         economy.known.append(tech)
         let effect = tech.use(in:self) + "。"
         let cause: Int?
@@ -266,7 +274,7 @@ extension World {
             e.epoch == epoch && e.project.map(tech.prerequisites.contains) == true
         }?.id
         }
-        let key = record(.research,"学会了" + tech.label(in:self),effect,at:tech.place(in:self),
+        let key = record(.research,(restored ? "找回了" : "学会了") + tech.label(in:self),effect,at:tech.place(in:self),
                          cause:cause,capture:true,project:tech)
         if let next = tech.opens {
             era = next
@@ -293,9 +301,12 @@ extension World {
         launchReady = false
         hasLaunched = true
         if satellites.isEmpty { firstSignalWind = alternateBell }
-        satellites.append(epoch)
+        let again = satellites.last == epoch
+        if !again { satellites.append(epoch) }
         economy.launchedAtDay = day
-        let key = record(.launch, "第一颗卫星升空", "苇湾在轨道上点起一盏不会熄灭的灯。", at: Self.launchTile,
+        if crisis?.omen == nil { crisis?.reset(orbit:true) }
+        let key = record(.launch, again ? "重新接通轨道" : "第一颗卫星升空",
+                         again ? "新探测器追上了旧卫星，那两声问候又回到了河湾。" : "苇湾在轨道上点起一盏不会熄灭的灯。", at: Self.launchTile,
                          cause:discovery(of:.payload)?.id,capture:true)
         tellTales(cause: key)
     }

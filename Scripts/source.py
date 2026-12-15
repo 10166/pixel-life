@@ -49,7 +49,7 @@ with TemporaryDirectory(prefix="Rebuild-",dir=stage) as scratch:
     for name in files:
         if (checkout / name).read_bytes() != (root / name).read_bytes():
             raise ValueError(f"Copy mismatch {name}")
-    subprocess.run(["make","check-project","app","test","unit","epochs","COUNT=40"],cwd=checkout,check=True)
+    subprocess.run(["make","check-project","app","test","unit","epochs","storms","homelands","COUNT=40"],cwd=checkout,check=True)
     temporary.replace(product)
 digest = sha256(product.read_bytes()).hexdigest()
 product.with_suffix(".zip.sha256").write_text(digest+"  "+product.name+"\n")

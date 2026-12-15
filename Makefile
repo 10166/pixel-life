@@ -7,10 +7,10 @@ BIN = $(shell swift build -c $(CONFIG) --show-bin-path)
 CHECK = "$(BIN)/PixelCheck"
 APP = build/一寸文明.app
 UNIVERSAL = --arch arm64 --arch x86_64 --scratch-path .build/Universal
-DIAGNOSTICS = smoke stress weather effects preview screening profile contrast lens guide journey soak standard
+DIAGNOSTICS = smoke stress weather effects preview screening profile contrast lens guide journey soak standard calamities
 
-.PHONY: app run lab compile test unit sweep epochs gallery bench compare icon project check-project verify \
-        ownership launch-check universal release film stories media report source dmg dmg-existing check-dmg sign-update check-update check-live-update $(DIAGNOSTICS)
+.PHONY: app run lab compile test unit sweep epochs storms homelands gallery bench compare icon project check-project verify \
+        ownership launch-check universal release film stories media highlights report source dmg dmg-existing check-dmg sign-update check-update check-live-update $(DIAGNOSTICS)
 
 app: compile
 	bash Scripts/package.sh $(CONFIG)
@@ -36,10 +36,19 @@ sweep: compile
 epochs:
 	swift run -c release EpochCheck "$(COUNT)" "$(START)" "$(JOBS)"
 
+storms:
+	swift run -c release StormCheck "$(COUNT)" "$(START)" "$(JOBS)"
+
+homelands: compile
+	"$(BIN)/StormCheck" --homelands "$(COUNT)" "$(START)" "$(JOBS)"
+
 gallery: compile
 	$(CHECK) --gallery build/Gallery
 
-media: gallery preview
+highlights: compile
+	"$(BIN)/InstallerArt" --highlights
+
+media: gallery preview highlights
 	bash Scripts/media.sh
 
 film: compile
@@ -77,7 +86,7 @@ ownership: app
 $(DIAGNOSTICS): app
 	bash Scripts/diagnose.sh $@
 
-verify: check-project test unit sweep epochs gallery screening preview effects ownership launch-check
+verify: check-project test unit sweep epochs storms homelands gallery screening preview effects ownership launch-check
 
 source:
 	python3 Scripts/source.py

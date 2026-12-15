@@ -18,7 +18,7 @@ extension Raster {
                     debris(ruin,world:world,x:u,age:age,major:main)
                 }
             }
-            if state.age < 25 && !s.reduced {
+            if (state.calamity == nil || state.calamity == .quake) && state.age < 25 && !s.reduced {
                 // Shock travels out from the real point of impact at a tile per tick.
                 let contact = route.center(state.origin)
                 for sign in [-1,1] {
@@ -68,7 +68,7 @@ extension Raster {
         tile.site = ruin.site
         guard let structure = Structure.resolve(tile,era:world.era,route:world.route,land:world.riverbank) else { return }
         let variant = fleck(Int(world.seed & 0xffff) + tile.id)%4
-        let art = structure.sprite(variant:variant,launched:world.hasLaunched)
+        let art = structure.sprite(variant:variant,launched:world.hasLaunched,homeland:world.homeland)
         let light = Sunlight(hour:s.uniformNoon ? 12 : s.light.local(at:Double(x)/Double(width)),
                              weather:s.weather ?? world.weather)
         if age < 0 { place(art,x,5,light); return }

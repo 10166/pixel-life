@@ -37,7 +37,12 @@ public struct RiverFilm: PixelMovie {
             defer { time += span }
             if event.kind == .extinction {
                 track.place(Score.spell(.wind),at:time+0.28,volume:1.0)
-                track.place(Score.spell(.meteor),at:time+1.2,volume:0.96)
+                if let cause = event.calamity {
+                    if cause == .flood { track.place(Score.spell(.rain),at:time+1.2,volume:0.86) }
+                    for (k,pitch) in [55,50,43,38].enumerated() {
+                        track.note(pitch,at:time+1.17+Double(k)*0.42,duration:2.44,gain:0.08,held:true)
+                    }
+                } else { track.place(Score.spell(.meteor),at:time+1.2,volume:0.96) }
                 for (index,delay) in [8.25,9.5,11.0,11.75].enumerated() {
                     track.note(melody[index],at:time+delay,duration:2.7,gain:0.04,held:false)
                 }

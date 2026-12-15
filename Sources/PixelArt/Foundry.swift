@@ -76,18 +76,22 @@ extension Raster {
         }
         trim(x - 30, 15, 61, P.canvas)
         trim(x - 27, 0, 55, P.iron)
-        circle(x, 22, 5, P.bark)
-        circle(x, 22, 4, P.canvas)
-        circle(x, 22, 3, P.lamp)
-        let time = hour ?? (10.0 + Double(phase % 60)/60)
-        let (u, v) = orbit(x,22,2,.pi/2-time * .pi/6)
-        let (m, n) = orbit(x,22,3,.pi/2-time * 2 * .pi)
-        line(x,22,u,v,P.bark)
-        line(x,22,m,n,P.dark)
+        terminalClock(x,22,hour:hour,phase:phase)
         for i in [-13, 13] {
             rect(x + i, 10, 1, 5, P.dark)
             rect(x + i - 2, 10, 5, 2, P.lamp)
         }
+    }
+
+    mutating func terminalClock(_ x: Int, _ y: Int, hour: Double?, phase: Int) {
+        circle(x, y, 5, P.bark)
+        circle(x, y, 4, P.canvas)
+        circle(x, y, 3, P.lamp)
+        let time = hour ?? (10.0 + Double(phase % 60)/60)
+        let (u, v) = orbit(x,y,2,.pi/2-time * .pi/6)
+        let (m, n) = orbit(x,y,3,.pi/2-time * 2 * .pi)
+        line(x,y,u,v,P.bark)
+        line(x,y,m,n,P.dark)
     }
 
     mutating func waterTank(at x: Int) {

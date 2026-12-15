@@ -19,7 +19,8 @@ public struct Renewal: Sendable {
 
     public func valid(for world: World) -> Bool {
         elapsed >= 0 && elapsed < Self.duration && previous.epoch == world.epoch &&
-            previous.seed == world.seed && previous.era.rawValue+1 == world.era.rawValue &&
+            previous.seed == world.seed && previous.homeland == world.homeland &&
+            [1,-1,-2].contains(world.era.rawValue-previous.era.rawValue) &&
             world.disaster == nil && previous.disaster == nil
     }
 

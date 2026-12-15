@@ -32,6 +32,7 @@ extension Host {
             bays = updated
             bayLabel = ""
             baySeed = ""
+            bayStyle = nil
             createFresh = false
             prefs = file.preferences
             lastSave = now
@@ -81,7 +82,7 @@ struct BayPage: View {
     private func enter() {
         guard seedValid && !busy else { return }
         if fresh {
-            host.enterBay(.fresh(name:label,seed:UInt64(seedText) ?? UInt64.random(in:1...UInt64.max)))
+            host.enterBay(.fresh(name:label,seed:UInt64(seedText) ?? UInt64.random(in:1...UInt64.max),homeland:host.bayStyle))
         } else {
             host.enterBay(.fork(name:label))
         }
@@ -92,13 +93,13 @@ struct BayPage: View {
         let landmark: [Structure] = [.tent, item.route == .pasture ? .woolDepot : .granary,
                                      .belfry,.archStation,.northStation,.airlock]
         HStack(spacing:12) {
-            PixelStamp(image:landmark[item.era.rawValue].sprite(phase:3).illuminated().image(),scale:1.25)
+            PixelStamp(image:landmark[item.era.rawValue].sprite(phase:3,homeland:item.homeland).illuminated().image(),scale:1.25)
                 .frame(width:85,height:46)
             VStack(alignment:.leading,spacing:6) {
                 HStack(spacing:8) {
                     Text(item.name).font(.system(size:14,weight:.semibold))
                         .lineLimit(1).truncationMode(.middle)
-                    Text(item.title).font(.system(size:12,weight:.semibold))
+                    Text((item.homeland?.locality ?? "河湾")+" · "+item.title).font(.system(size:12,weight:.semibold))
                         .foregroundStyle(active ? Color.lagoon : Color.script).fixedSize()
                 }
                 Text("第 \(item.epoch) 纪 · 第 \(item.day) 日　\(item.population) 人　《\(Legend.book[item.legend].title)》")
@@ -153,12 +154,22 @@ struct BayPage: View {
                 .buttonStyle(FlatButton(ink:.paper,paper:.script))
                 .disabled(!seedValid || busy).opacity(!seedValid || busy ? 0.48 : 1)
         }.textFieldStyle(.roundedBorder).padding(.top,12)
+        if fresh {
+            HStack {
+                Text("地域风格").smallTitle()
+                Spacer()
+                Picker("新河湾的地域风格",selection:$host.bayStyle) {
+                    Text("每纪轮换").tag(Homeland?.none)
+                    ForEach(Homeland.allCases) { place in Text(place.locality).tag(Optional(place)) }
+                }.labelsHidden().pickerStyle(.segmented).frame(width:344)
+            }.padding(.top,12)
+        }
         Text(message).font(.system(size:12))
             .foregroundStyle(!seedValid || busy || host.lastToast.hasPrefix("切换失败") ? Color.tangerine : Color.softPen)
             .padding(.top,9)
         HStack(spacing:9) {
             Text("其他存档").smallTitle()
-            Text("切换前自动保存，离开的世界会暂停。").footnoteStyle()
+            Text("切换前自动保存。各地独立保留风土、进度和风波频率。").footnoteStyle()
         }.padding(.top,24).padding(.bottom,11)
         if host.bays.others.isEmpty {
             HStack(spacing:12) {

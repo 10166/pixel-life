@@ -176,6 +176,7 @@ public struct World: Codable, Sendable, Equatable {
     public internal(set) var epoch = 1
     public internal(set) var dawn = 0
     public internal(set) var era: Era = .camp
+    public internal(set) var fixedHomeland: Homeland?
     public internal(set) var route: Route = .undecided
     public internal(set) var food = 18
     public internal(set) var tiles: [Tile]
@@ -189,6 +190,8 @@ public struct World: Codable, Sendable, Equatable {
     public internal(set) var relic: Relic?
     var finds: [Find]?
     public internal(set) var disaster: Disaster?
+    var crisis: CrisisClock?
+    public internal(set) var crisisTrace: CrisisTrace?
     public internal(set) var journal: [Entry] = []
     public internal(set) var memories: [Memory] = []
     public internal(set) var nextID = 0
@@ -205,8 +208,9 @@ public struct World: Codable, Sendable, Equatable {
     public internal(set) var prediction: Forecast?
     public var day: Int { (tick - dawn) / Self.ticksPerDay + 1 }
 
-    public init(seed: UInt64 = 1206) {
+    public init(seed: UInt64 = 1206, homeland: Homeland? = nil) {
         self.seed = seed
+        fixedHomeland = homeland
         var rng = Dice(seed: seed)
         tiles = (0..<24).map { Tile($0, dice: &rng) }
         tiles[7].site = .home

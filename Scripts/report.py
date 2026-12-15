@@ -4,6 +4,7 @@ from argparse import ArgumentParser
 from datetime import datetime, timezone
 from hashlib import sha256
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import csv
 import json
 import plistlib
@@ -14,8 +15,8 @@ ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build"
 BINARY = BUILD / "一寸文明.app/Contents/MacOS/PixelLife"
 CHECKS = ROOT / ".build/Checks"
-KINDS = "smoke screening weather stress preview effects profile contrast lens guide journey soak standard".split()
-RUNS = set("profile contrast lens guide journey soak standard".split())
+KINDS = "smoke screening weather stress preview effects profile contrast lens guide journey soak standard calamities".split()
+RUNS = set("profile contrast lens guide journey soak standard calamities".split())
 INTERVAL = re.compile(
     r"(?P<utc>[\dTZ:-]+) cpu=(?P<cpu_pct>[\d.]+)% rss=(?P<rss_mib>[\d.]+)MiB "
     r"fps=(?P<fps>[\d.]+) render=(?P<render_ms>[\d.]+)ms max=(?P<max_ms>[\d.]+)ms "
@@ -78,6 +79,21 @@ def inspect_run(kind, folder):
                               for e in saved["journal"] if e["kind"] == "signal"]
         if float(elapsed)+0.11 < float(option("duration")):
             raise ValueError("short run")
+        if kind == "calamities":
+            recorded = re.findall(r"\[crisis\] tick=(\d+) epoch=(\d+) area=(\w+) cause=(.+?) "
+                                  r"outcome=(\S+) before=(\d+) after=(\d+) checkpoint=true", log)
+            area = sorted({e[2] for e in recorded})
+            causes = sorted({e[3] for e in recorded})
+            results = sorted({e[4] for e in recorded})
+            if not recorded or log.count("[crisis]") != len(recorded) or "--storms" not in args:
+                raise ValueError("missing checkpoint verification")
+            for _,_,_,_,outcome,before,after in recorded:
+                if int(before)-int(after) != {"倒退一代":1,"倒退两代":2}.get(outcome,0):
+                    raise ValueError("wrong number of lost eras")
+            final = plistlib.loads((folder / "files/before-crisis.plist").read_bytes())["world"]
+            if final["tick"]+1 != int(recorded[-1][0]) or final["crisis"]["remaining"] != 1:
+                raise ValueError("last rollback not at the boundary")
+            result.update(events=len(recorded),regions=area,causes=causes,consequences=results)
         if "--journey" in args:
             if "PASS 6 eras" not in log:
                 raise ValueError("no orbital recovery")
@@ -120,10 +136,20 @@ def inspect_run(kind, folder):
             result.update(panels_after_effects=int(m[1]), rss_every_twenty_casts_mib=json.loads(m[2]))
     return result, samples
 
+def replay(paths):
+    # Compile from source to avoid silently linking a stale debug module.
+    sources = sorted((ROOT / "Sources/WorldCore").glob("[!._]*.swift"))
+    with TemporaryDirectory(prefix="Replay-",dir=ROOT / ".build") as scratch:
+        app = Path(scratch) / "replay"
+        subprocess.run(["xcrun","swiftc","-O","-whole-module-optimization","-swift-version","6",
+                        "-parse-as-library",*sources,ROOT / "Scripts/replay.swift","-o",app],check=True)
+        subprocess.run([app,*paths.values()],check=True)
+
 def main():
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--complete",action="store_true",help="require all app checks and both endurance runs")
     parser.add_argument("--check",action="store_true",help="read only, do not publish files")
+    parser.add_argument("--replay",action="store_true",help="recompute completed clock runs from their seeds")
     args = parser.parse_args()
     if not BINARY.is_file():
         parser.error("请先构建应用")
@@ -135,6 +161,7 @@ def main():
                   architectures=subprocess.check_output(["lipo","-archs",str(BINARY)],text=True).split(),
                   results={}, missing=[], unfinished={})
     samples = []
+    clocks = {}
     for kind in KINDS:
         choices = []
         for p in (CHECKS / kind).glob("Run-*"):
@@ -156,6 +183,8 @@ def main():
             parser.error(f"{kind} · {exc}")
         samples.extend(dict(test=kind,**sample) for sample in data)
         report["results"][kind] = stats
+        if kind in RUNS:
+            clocks[kind] = folder
         print(f"{kind:10s} {stats['finished_utc']}  {len(data)} samples")
     if not report["results"]:
         parser.error("没有与当前应用和源文件匹配的完整记录")
@@ -167,6 +196,16 @@ def main():
         for kind,minimum in [("soak",28800),("standard",36000)]:
             if report["results"][kind]["uptime_s"] < minimum:
                 parser.error(f"{kind} · 时长不足")
+        dangers = report["results"]["calamities"]
+        if (len(dangers["causes"]) != 8 or len(dangers["regions"]) != 3 or
+                not {"倒退一代","倒退两代","开启新纪","受损"}.issubset(dangers["consequences"])):
+            parser.error("随机灾变覆盖不足，请用种子 79 复跑")
+    if args.replay:
+        if not clocks:
+            parser.error("尚无可重放的完整实时时钟记录")
+        replay(clocks)
+        for kind in clocks:
+            report["results"][kind]["exact_replay"] = True
     if args.check:
         return
     (BUILD / "验收记录.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n")

@@ -48,7 +48,7 @@ extension Raster {
         let walking = !input.reduced && (t < 1.5 || t > 5.9)
         let pose: Pose = walking ? .walking : (rite == .kite || rite == .light ? .looking : .working)
         let person = Raster.person(era:world.era,pose:pose,phase:phase,job:actor.job,variant:actor.id,
-                                   child:actor.child,close:input.closeUp,night:sun.lit,stage:actor.stage)
+                                   child:actor.child,close:input.closeUp,night:sun.lit,stage:actor.stage,homeland:world.homeland)
         let flip = t > 5.9
         let wood = sun.color(P.wood), canvas = sun.color(P.canvas)
         let spark: Ink = 0xffe789

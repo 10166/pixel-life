@@ -21,6 +21,55 @@
 
 美术对照图采用实色衬底便于看清轮廓。常驻层的天空是透明像素。`make gallery` 另生成 18 张透明原图，位于 `build/Gallery/matrix`。`make preview` 在 `build/Preview` 保存原生界面和明信片。诊断只采集游戏自己的视图。
 
+## 1.1 · 每一纪的风土
+
+[在三地安家](media/HomelandsSettings.png) · [风土手册](media/RegionalGuide.png) · [三地节庆分镜](media/Homecoming.png) · [灾变预警](media/Warning.png) · [救援后](media/Sheltered.png)
+
+![每一列对应一种风土，每一行对应一个时代。依次为江南、濑户内、太平洋岸](media/Homelands.png)
+
+| 检查 | 观察结果 |
+| --- | --- |
+| 三种风土 | 同一种子连续三纪各去一地，固定后跨纪不换。改变风土，人物、地形和经济状态保持一致。切换前的留影和按史料重绘的场景都保留原来的建筑。各存档分别保留风土、暂停状态、速度与事件频率。 |
+| 六代轮廓 | 检查[服装和渡船](media/LocalTravel.png)、[渡口](media/Waterfronts.png)及[三处航天港](media/Spaceport.png)。从 320 到 3,201 个画面像素选取八种地面宽度，逐点比对台阶、脚底和桥面。现代客船驶过桥底时不会覆盖轨道。另用[第 330 日的三地进站画面](media/RushHour.png)检查 48 人的街道。选中居民后，点击位置仍与显示位置一致。 |
+| 团聚 | 三地在营地均可举行节庆，同日同地同一时代重复邀请只留一条记录。[网页演示](media/Coasts.png)用三个独立的回放镜头，加上便于阅读的衬底，96 帧，8 秒一遍。应用的常驻天空仍然透明。 |
+| 预警与恢复 | 96× 临时快进不能跳过救援窗口。八类事件都能用对应神迹或庇护解除。模拟危机快照写入失败、主档提交失败、重试与恢复，并验证随机灾变和陨星各保留独立快照。离线无新增预警，临近的倒计时也不会耗尽。 |
+| 渲染与系统交互 | 35 组命令行回归，12 组 49 项 Swift Testing，4,320 帧复用与重绘一致。180 组 Dock 几何验证，61 次原生视图取景，54 帧 Metal 与 CPU 对照，66 帧 SpriteKit 特效，100 次连续落雷后仅余常驻面板。实时天气与日出日落请求通过。 |
+| 签名与更新 | 1.0.1 发行版副本在系统临时目录和项目外置盘都完成 1.1 原地替换与重启。种子 61206 的存档从第 15 步走到第 30 步，原始文件与 `Archive-v1/bay.plist` 逐字节一致。1.0 的独立迁移样本从第 120 步走到第 135 步。损坏 ZIP、修改图标均会中止安装，交换后可回退。1.0 需要手动安装。 |
+| 安装与运行 | 本机实际运行 arm64。通用包另含 x86_64。只读挂载后，系统能解析 1× 和 2× 两张背景及 Finder 布局，复制、推出、启动成功。安装盘和应用为本地临时签名，未经 Apple 公证，Gatekeeper 分发检查均返回 `rejected`。真实鼠标穿透、解锁后的接缝和多显示器仍需在相应环境复验。 |
+
+### 四批并行推演
+
+四批均使用虚拟时间，并核对了本次发行所用的 WorldCore 源文件指纹。后三批可通过 `JOBS` 设置并发数。
+
+| 种子 | 情境 | 结果 |
+| --- | --- | --- |
+| 0–9,999 | 平静岁月，首次入轨后召来陨星 | 10,000 局全部入轨、重生。首次入轨中位数为第 366 日，范围为第 358–378 日。1× 下中位数约 9 小时 8 分钟。 |
+| 10,000–19,999 | 两纪、一次存档重载、旧卫星回信 | 10,000 局共运行 3,243,947,250 步，发射 20,000 次，重生、回信各 10,000 次。另有 139 局与没有重载的完整过程对照。 |
+| 20,000–29,999 | 偶有风波，每局 600 个模拟日，首次预警期间读档一次 | 10,000 局全部读档成功。7,500 局无人干预，其中 6,735 局在限期内首次入轨，成功组中位数为第 452 日。另 2,500 局每次按提示救援，全部入轨。 |
+| 30,000–39,999 | 每个种子分别固定在三地，每局 600 日，只有濑户内在第 267 日重载一次 | 30,000 个世界共推进 81 亿步，9 路并行耗时 247.73 秒。逐日核对居民、经济、地形、天气、科技、卫星与预警，三地结果一致。按组计，101,192 次事件和 2,660 次重生逐一匹配。 |
+
+前三批各跑 1 万局，第四批跑 3 万局。第四批允许三地各自保存地名、图像和节庆，不比较编年史文本。对照代码见 [Homelands.swift](../Tests/StormCheck/Homelands.swift)。
+
+第三批共 101,122 起事件，六个时代均有发生。自动救援占四分之一的局数，下表是混合统计。默认、无人干预的玩家不一定遇到相同的比例。每一局的天数从开局累计，进入新纪也不重新计数。
+
+| 后果 | 化险为夷 | 受损 | 倒退一代 | 倒退两代 | 开启新纪 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 次数 | 43,801 | 32,114 | 16,232 | 6,418 | 2,557 |
+
+- 洪水 16,928 次，地震 14,651 次，山火 14,757 次，大旱 14,748 次。战争 14,776 次，电网瘫痪 8,812 次，AI 失控 7,537 次，太阳风暴 8,913 次。
+- 触发新纪后有 2,548 次在截止前完成复绿和居民回归。统计到 19,969 次恢复原时代和 6,762 次再次入轨。连续多次倒退会以最高待恢复时代为准。
+- `make compare` 在 2,560 pt × 20 pt 场景交替绘制四轮，每轮 4,320 帧。各代的每帧 CPU 时间中位数降低 21.23%–31.46%。航天城从 162.62 µs 降到 128.10 µs。此处只测绘制函数，整进程消耗另测。
+- 1.1 重新编码了[一枚铜铃](https://github.com/10166/pixel-life/releases/download/v1.1/Pixel-Life-1.1-Bell.mp4)、[第一场雨](https://github.com/10166/pixel-life/releases/download/v1.1/Pixel-Life-1.1-Rain.mp4)、[第一束电](https://github.com/10166/pixel-life/releases/download/v1.1/Pixel-Life-1.1-Lightning.mp4)和[第二次仰望](https://github.com/10166/pixel-life/releases/download/v1.1/Pixel-Life-1.1-Star.mp4)。合计 3,897 帧，1536 × 864、24 fps。全部回读并验证音轨，模拟中断后原文件保持不变。
+
+### 1.1 正式包
+
+| [下载与发行说明](https://github.com/10166/pixel-life/releases/tag/v1.1) | SHA-256 |
+| --- | --- |
+| 安装盘 | `5379c5290c3c8d642b1334cc6d86042d0d8167dc94916795c55aab9e688981b9` |
+| 更新 ZIP | `330533838e8d665e555f633bf786bfbaa49f640e9fdfbe6e03c232c1e57130d1` |
+| 应用可执行文件 | `13b943284ead8858ca097c0c0709450291d4d2d795ba470fe57e27cfbcf4482b` |
+| 应用内签名清单 | `bd01cb50511ae6de26a0450063bef715efec8ae1440471b864b0957c09fc9dde` |
+
 ## 1.0.1 · Dock、节奏与应用内更新
 
 桌面默认跟随底部 Dock。先测量窗口的实际点击区域，避开圆角和图标放大动画。无可用区域时，已授权进程可以读取图标列表的整体矩形，其他进程用图标数量与预留高度估算。不会请求辅助功能或录屏权限，不读取图标内容。测试时屏幕锁定，系统报告 Dock 列表宽 1370 pt，实际创建的地面宽 1322 pt，从 x = 619 开始，底边为 y = 88，比原版低 3 pt。锁屏期间的高度使用回退值，解锁后的真实接缝和各机型圆角仍需目测。
@@ -97,7 +146,7 @@
 
 CPU 取 `getrusage` 的用户态与内核态 CPU 时间，100% 代表一个核心。RSS 取 Mach `resident_size` 定时采样中的最大读数。帧耗时取主线程单次更新的墙钟时间。读数不计独立的 WindowServer 或 GPU 用量，也不能推断整机功耗。
 
-### 同一发行包的实测
+### 1.0 发行包的实测
 
 | 场景 | 时长（秒） | 帧数 | 平均 CPU | 采样峰值 RSS | 最慢一帧 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -116,11 +165,11 @@ CPU 取 `getrusage` 的用户态与内核态 CPU 时间，100% 代表一个核�
 
 ### 进站、升空与第二次仰望
 
-同一局自动取景留下了[蒸汽机车装车](media/VisitSteam.png)、[雨中高铁停靠](media/VisitExpress.png)、[磁浮接驳桥](media/VisitMaglev.png)、[首次升空](media/VisitLaunch.png)和[不落星](media/VisitStar.png)。这些画面来自实际计时中运行的近景。自动截帧只读取本应用的窗口内容。
+用 1.1 重跑种子 1206，同一局自动取景留下了[蒸汽机车装车](media/VisitSteam.png)、[高铁停靠](media/VisitExpress.png)、[磁浮接驳桥](media/VisitMaglev.png)、[首次升空](media/VisitLaunch.png)和[不落星](media/VisitStar.png)。这些画面来自实际计时中运行的近景。太平洋岸的第一纪发射卫星后，第二纪的濑户内营地仍能看见那颗卫星。自动截帧只读取本应用的窗口内容。
 
 ![第二纪的孩子指向第一纪的卫星，第二次闪光时两者同框](media/VisitStar.png)
 
-两轮漫游最长的单次更新都发生在包含升空和撞击的最后一分钟采样区间。期间可能有短暂停顿。放大近景并自动截帧时，采样内存超过了常驻地面的 150 MB 目标。
+1.0 两轮漫游最长的单次更新都发生在包含升空和撞击的最后一分钟采样区间。期间可能有短暂停顿。放大近景并自动截帧时，采样内存超过了常驻地面的 150 MB 目标。
 
 ## 桌面与系统交互
 
@@ -169,7 +218,10 @@ CPU 取 `getrusage` 的用户态与内核态 CPU 时间，100% 代表一个核�
 ```sh
 make verify
 make sweep COUNT=10000
-make epochs COUNT=10000 START=10000
+make epochs COUNT=10000 START=10000 JOBS=6
+make storms COUNT=10000 START=20000 JOBS=5
+make homelands COUNT=10000 START=30000 JOBS=9
+make highlights
 make compare
 make film stories
 make dmg
@@ -187,12 +239,13 @@ DURATION=240 bash Scripts/diagnose.sh lens
 SEED=1 DURATION=630 bash Scripts/diagnose.sh journey
 SEED=1206 DURATION=630 bash Scripts/diagnose.sh guide
 
-SEED=1206 DURATION=59405 bash Scripts/diagnose.sh soak
-SEED=1 DURATION=61205 bash Scripts/diagnose.sh standard
-python3 Scripts/report.py --complete
+SEED=79 DURATION=3605 bash Scripts/diagnose.sh calamities
+SEED=1206 DURATION=28805 bash Scripts/diagnose.sh soak
+SEED=1 DURATION=36005 bash Scripts/diagnose.sh standard
+python3 Scripts/report.py --complete --replay
 ```
 
-两次长测可在两个终端同时运行。`weather` 会请求预设城市的公开天气数据。离线环境可跳过这一项，用 `make report` 查看已完成的项目。
+长测可以在不同终端同时运行。`--replay` 从 WorldCore 源码临时编译校对工具，按启动参数重演已经结束的时钟测试。对照组仅使用种子、起点、事件频率和手动投下陨星的时刻。比较末次保存的完整 World、灾前快照及灾变先后顺序，不要求窗口的刷新次数相同。`weather` 会请求预设城市的公开天气数据。离线环境可跳过这一项，用 `make report` 查看已完成的项目。
 
 ## 实机边界
 

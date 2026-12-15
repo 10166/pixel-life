@@ -90,6 +90,12 @@ enum InstallerArt {
 
     static func main() throws {
         let cwd = URL(fileURLWithPath:FileManager.default.currentDirectoryPath)
+        if CommandLine.arguments.contains("--highlights") {
+            let gallery = cwd.appendingPathComponent("build/Gallery",isDirectory:true)
+            try FileManager.default.createDirectory(at:gallery,withIntermediateDirectories:true)
+            try festivities(at:gallery)
+            return
+        }
         let output = cwd.appendingPathComponent(".build/Installer",isDirectory:true)
         try FileManager.default.createDirectory(at:output,withIntermediateDirectories:true)
         let art = scene(frame:0)

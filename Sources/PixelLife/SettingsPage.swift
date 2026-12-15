@@ -45,12 +45,12 @@ extension Host {
 
 struct SettingsPage: View {
     @ObservedObject var host: Host
-    let pages = ["桌面与显示","时间与天气","施法与声音","系统感应","河湾存档","关于与更新","漫游手册"]
-    let icons = ["display","sun.horizon","wand.and.stars","waveform.path.ecg","books.vertical","info.circle","questionmark.circle"]
+    let pages = ["桌面与显示","时间与天气","施法与声音","系统感应","河湾存档","关于与更新","漫游手册","风土与变迁"]
+    let icons = ["display","sun.horizon","wand.and.stars","waveform.path.ecg","books.vertical","info.circle","questionmark.circle","mountain.2"]
     var body: some View {
         HStack(spacing:0) {
             VStack(spacing:6) {
-                ForEach(pages.indices,id:\.self) { i in
+                ForEach([0,7,1,2,3,4,5,6],id:\.self) { i in
                     Button { host.preferencesPage = i } label: {
                         HStack(spacing:10) {
                             Image(systemName:icons[i]).frame(width:18)
@@ -89,6 +89,7 @@ struct SettingsPage: View {
                     case 3: sensors
                     case 4: BayPage(host:host)
                     case 6: Handbook(host:host)
+                    case 7: HomelandPage(host:host)
                     default: about
                     }
                 }.padding(.horizontal,28).padding(.vertical,24)

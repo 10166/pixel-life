@@ -34,6 +34,7 @@ public struct SceneInput: Sendable {
     public var ceremony: CeremonyFrame?
     public var vignette: Vignette?
     public var playback: Playback?
+    public var calamity: CalamityFrame?
     public var hover: Double?
     public var wake: PointerWake?
     public var resident: Int?
@@ -240,7 +241,7 @@ public struct Strip {
             let block = w/24
             if site.site == .home && district.era != .camp {
                 if block < 44 && [11,13,15].contains(site.id) { continue }
-                if block < 61 && [13,15].contains(site.id) { continue }
+                if block < (district.era == .orbital ? 54 : 61) && [13,15].contains(site.id) { continue }
             }
             if block < 39 && (site.id == 18 || (site.id == 20 && district.era >= .steam)) { continue }
             let building = Structure.resolve(site,era:district.era,route:district.route,land:bank)
@@ -258,12 +259,12 @@ public struct Strip {
             var lamps = sunlight(x)
             lamps.chorus = lightWindows
             if reuse {
-                houses.draw(item,plot:tile.id,at:x,style:v,phase:localPhase,light:lamps,in:&r)
+                houses.draw(item,plot:tile.id,at:x,style:v,phase:localPhase,light:lamps,region:district.homeland,in:&r)
             } else {
                 let onPad = world.launchReady || world.economy.studying != .payload ? 1.0 : world.economy.progress
                 var module = item.sprite(variant:v,phase:localPhase,launched:s.launch || world.hasLaunched,
                                          assembly:item == .gantry ? onPad : 1,stop:stop,
-                                         localHour:s.uniformNoon ? 12 : s.light.local(at:tile.position))
+                                         localHour:s.uniformNoon ? 12 : s.light.local(at:tile.position),homeland:district.homeland)
                 if bell { module.villageBell(on:item,phase:phase,age:s.reduced ? nil : s.bell?.age) }
                 if construction { module.keepLowestRows(limit) }
                 r.place(module, x, 5, lamps, snow: item != .hearth)
@@ -274,9 +275,9 @@ public struct Strip {
                 var windows = sunlight(u)
                 windows.chorus = lightWindows
                 if reuse {
-                    houses.draw(item,plot:tile.id,at:u,style:(v+1)%4,phase:phase,light:windows,mirror:true,in:&r)
+                    houses.draw(item,plot:tile.id,at:u,style:(v+1)%4,phase:phase,light:windows,region:district.homeland,mirror:true,in:&r)
                 } else {
-                    var other = item.sprite(variant:(v+1)%4,phase:phase)
+                    var other = item.sprite(variant:(v+1)%4,phase:phase,homeland:district.homeland)
                     if construction { other.keepLowestRows(limit) }
                     r.place(other,u,5,windows,flip:true,snow:true)
                 }
@@ -296,7 +297,10 @@ public struct Strip {
             r.traffic(network,s,weather,phase:phase)
             if network.ferryOnly {
                 r.brokenFootbridge(route,tone:sunlight(route.center(World.fordTile)),phase:phase)
-            } else if let crossing { r.compose(crossing) }
+            } else if let crossing {
+                r.compose(crossing)
+                r.waterfront(network,route,sunlight(route.center(World.fordTile)),phase:phase)
+            }
         }
         // Ground rail is in front of the street. On elevated routes the
         // pedestrian promenade runs in the foreground, below the windows.
@@ -327,6 +331,9 @@ public struct Strip {
         r.heritage(world,s,phase:phase)
         if let witness = s.witness { r.witness(witness,world,s,weather) }
         r.weatherAndSpells(world,s,weather,phase:phase)
+        if let event = s.calamity ?? CalamityFrame.current(world) {
+            r.portent(event,input:s,phase:phase)
+        }
         if !s.spells.isEmpty || s.bell != nil || s.stardust != nil { r.echoes(s,world:world) }
         if !s.groundOnly && view.sky >= 14 { r.sky(view, input:s, weather:weather) }
         if let clip = s.playback, s.closeUp && !s.groundOnly && !s.reduced {

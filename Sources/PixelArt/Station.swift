@@ -107,12 +107,12 @@ extension Raster {
             guard reach > 0 else { return }
             let left = min(hatch-6,u-17)
             let right = max(hatch+6,u+17)
-            rect(left,29,right-left+1,2,light.color(P.plum))
+            rect(left,29,right-left+1,2,light.color(Port.sea))
             rect(left,30,right-left+1,1,light.color(P.ice))
             for sign in [-1,1] {
                 rect(hatch+sign*5-1,30-reach,3,reach,light.color(P.ice))
-                rect(hatch+sign*5,30-reach,1,reach,P.plum)
-                rect(hatch+sign*5-2,29-reach,5,2,light.color(P.neon))
+                rect(hatch+sign*5,30-reach,1,reach,Port.alloy)
+                rect(hatch+sign*5-2,29-reach,5,2,light.color(Port.orange))
             }
             if reach >= 5 {
                 rect(hatch-4,18,9,7,P.edge)
@@ -120,9 +120,10 @@ extension Raster {
                 let drop = Int(min(1,max(0,t*1.4))*9)
                 rect(hatch,27-drop,1,drop+2,bone)
                 if t < 0.78 {
-                    box(hatch-3,27-drop,7,6,light.color(P.violet),P.edge)
-                    rect(hatch-2,29-drop,5,1,light.color(P.signal))
-                    dot(hatch,31-drop,P.ice)
+                    box(hatch-3,27-drop,7,6,light.color(Port.ember),Port.dusk)
+                    rect(hatch-2,29-drop,5,1,light.color(Port.orange))
+                    rect(hatch-1,28-drop,2,4,light.color(Port.shell))
+                    dot(hatch,31-drop,Port.white)
                 } else {
                     rect(hatch-2,21,5,1,light.color(P.signal))
                 }
@@ -221,14 +222,14 @@ extension Raster {
             case .maglev:
                 let x = u - side*(span/2)
                 for k in [0,1,2,3] {
-                    let col = sun.color(k == 1 ? P.signal : (k == 2 ? P.ice : P.plum))
+                    let col = sun.color(k == 1 ? P.signal : (k == 2 ? Port.light : Port.alloy))
                     line(x+k,6,u+k,13,col)
                     line(u+k,13,u+k,24,col)
                     line(u+k,24,x+k,31,col)
                     line(x+k,31,x+k-side*4,31,col)
                 }
-                rect(x-3,4,9,4,sun.color(P.plum))
-                rect(x-2,5,7,1,sun.color(P.neon))
+                rect(x-3,4,9,4,sun.color(Port.dusk))
+                rect(x-2,5,7,1,sun.color(Port.tide))
                 rect(u,17,4,4,P.edge)
                 rect(u+1,18,2,2,signal)
             }

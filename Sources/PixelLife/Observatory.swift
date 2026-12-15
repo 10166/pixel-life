@@ -263,11 +263,24 @@ struct WatchPage: View {
     }
     var hero: some View {
         VStack(spacing:0) {
-            HStack(spacing:12) {
-                Text(world.disaster?.stage ?? world.title)
+            HStack(spacing:9) {
+                Text(world.disaster?.stage ?? world.title).fixedSize()
                     .font(.system(size:21,weight:.semibold,design:.serif)).foregroundStyle(Color.paper)
-                TimeDial(host:host)
-                Spacer()
+                TimeDial(host:host).fixedSize()
+                if world.disaster == nil && world.threat == nil {
+                    Button { host.inviteNeighbours() } label: {
+                        ViewThatFits(in:.horizontal) {
+                            Label(world.homeland.locality+" · "+world.homeland.gathering,systemImage:world.homeland.symbol)
+                                .fixedSize()
+                            Text(world.homeland.locality+" · "+world.homeland.gathering).fixedSize()
+                            Text(world.homeland.gathering).fixedSize()
+                        }.font(.system(size:12,weight:.medium)).lineLimit(1)
+                    }.buttonStyle(FlatButton(ink:.lagoon,paper:.white.opacity(0.065),x:9,y:6))
+                    .accessibilityLabel(world.homeland.name+" · "+world.homeland.gathering)
+                    .help(world.homeland.name+" · "+world.homeland.gatheringStory)
+                    .disabled(host.pendingImpact != nil || !host.storeHealthy)
+                }
+                Spacer(minLength:0)
                 Label(host.activeWeather.rawValue,systemImage:host.activeWeather.symbol)
                     .font(.system(size:13)).foregroundStyle(Color.gold)
                 Rectangle().fill(.white.opacity(0.2)).frame(width:1,height:14)
@@ -277,14 +290,15 @@ struct WatchPage: View {
                     Label(host.guiding ? "停止取景" : "自动取景",systemImage:host.guiding ? "stop.fill" : "viewfinder")
                 }
                 .buttonStyle(FlatButton(ink:host.guiding ? .stage : .paper,paper:host.guiding ? .lagoon : .white.opacity(0.08)))
-                .help("跟着河湾里的新鲜事走，随时拖动近景接手")
+                .fixedSize().help("跟着河湾里的新鲜事走，随时拖动近景接手")
                 if let rail = Rail(era:world.era),world.disaster == nil {
                     Button {
                         host.disarm()
                         host.selectedResident = nil
                         host.followTrain.toggle()
                     } label: {
-                        Label(host.followTrain ? "停止跟随" : "跟随"+world.era.vehicle,systemImage:"tram.fill")
+                        let train = rail == .maglev ? "磁浮" : rail == .steam ? "蒸汽" : "高铁"
+                        Label(host.followTrain ? "停止跟随" : "跟随"+train,systemImage:"tram.fill").fixedSize()
                     }
                     .buttonStyle(FlatButton(ink:host.followTrain ? .stage : .paper,paper:host.followTrain ? .lagoon : .white.opacity(0.08)))
                     .help(rail == .bullet ? "跟随高铁驶入北门站" : "镜头跟随车辆")
@@ -372,7 +386,7 @@ struct WatchPage: View {
             VStack(alignment:.leading,spacing:10) {
                 HStack(spacing:12) {
                     PixelStamp(image:Raster.person(era:world.era,pose:.idle,phase:0,job:person.job,
-                                                    variant:id,child:person.child,close:true,stage:person.stage).illuminated().image(),scale:2)
+                                                    variant:id,child:person.child,close:true,stage:person.stage,homeland:world.homeland).illuminated().image(),scale:2)
                         .background(Color.parchment,in:RoundedRectangle(cornerRadius:8))
                     VStack(alignment:.leading,spacing:4) {
                         Text(person.name).font(.system(size:17,weight:.semibold))
@@ -444,7 +458,8 @@ struct WatchPage: View {
                     } else { Text(tile.name).font(.system(size:17,weight:.bold)) }
                     if let asset = Structure.resolve(tile,era:world.era,route:world.route,land:world.riverbank),
                        asset.label != tile.name {
-                        Text(asset.label).footnoteStyle().lineLimit(1)
+                        Text(tile.site == .landmark && world.era > .camp ? world.homeland.landmark(in:world.era) : asset.label)
+                            .footnoteStyle().lineLimit(1)
                     }
                     Spacer()
                     Text("当地 " + localTime).footnoteStyle().monospacedDigit()
@@ -510,10 +525,12 @@ struct WatchPage: View {
                 if let site = world.marketSite { LivelihoodMenu(host:host,site:site) }
                 else { Text(world.route.rawValue).foregroundStyle(Color.script) }
             }.smallTitle()
-            if let tech = world.economy.studying, world.disaster == nil {
+            if let threat = world.threat {
+                CrisisRow(host:host,threat:threat)
+            } else if let tech = world.economy.studying, world.disaster == nil {
                 Button { host.choosePage(.workshop) } label: {
                     HStack(spacing:8) {
-                        Text("工坊  ·  "+tech.label(in:world)).smallTitle()
+                        Text((world.economy.rebuilding ? "重建  ·  " : "工坊  ·  ")+tech.label(in:world)).smallTitle()
                         WorkMeter(value:world.economy.progress)
                         Text("\(world.economy.research)/\(tech.cost)").monospacedDigit().footnoteStyle()
                         Image(systemName:"chevron.right").font(.system(size:10,weight:.bold)).foregroundStyle(Color.script)

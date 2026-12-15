@@ -28,8 +28,7 @@ extension Raster {
             let p = world.people[id], x = view.people[id]
             if !s.intersects(x,margin:30) { continue }
             let promenade = costume >= .electric && x >= path.west && x < path.east
-            let y = x > path.riverStart && x < path.riverEnd ?
-                [5,8,12,6,4,4][costume.rawValue] : (promenade ? 3 : 5)
+            let y = path.walkHeight(x,era:costume,shore:promenade ? 3 : 5)
             let light = tone(x)
             if costume == .village && world.ferryOnly && x > path.riverStart && x < path.riverEnd {
                 trim(x-9,3,19,light.color(P.wood))
@@ -51,8 +50,10 @@ extension Raster {
                 frame = music.count*4 + id%2 + min(3,Int(music.sinceHit*12))
             } else { frame = p.id*3 + (p.walking ? phase*2 : phase) }
             let right = watch ? ((s.hover ?? 0)*Double(w)>Double(x)) : (audience ?? p.facingRight)
+            // Faces high enough to cross the roof line are fully detailed in
+            // both views. Magnifying the scene must not repaint the skyline.
             let art = Raster.person(era:costume, pose:pose, phase:frame, job:p.job,
-                                    variant:p.id, child:p.child, close:s.closeUp, night:light.lit, stage:p.stage)
+                                    variant:p.id, child:p.child, close:s.closeUp || y>5, night:light.lit, stage:p.stage,homeland:world.homeland)
             place(art,x,y,light,flip:!right)
             let wet = weather.isWet || world.tiles[World.tile(at:p.x)].rain>0
             if watch && !s.reduced && pose == .looking {
@@ -81,6 +82,7 @@ extension Raster {
             guard let u = view.position(of:subject), s.intersects(u,margin:24) else { continue }
             let watch = s.hover.map { abs($0*Double(w)-Double(u)) < 40 } ?? false
             let facing = (s.hover ?? 0)*Double(w) > Double(u)
+            let feet = world.disaster == nil ? path.walkHeight(u,era:costume) : 5
             switch subject {
             case .sheep(let id):
                 if id < 2 && s.witness?.action == .pasture { continue }
@@ -88,19 +90,19 @@ extension Raster {
                 let wet = weather.isWet || world.tiles[World.tile(at:sheep.x)].rain > 0
                 let grazing = sheep.grazing && !wet && !watch
                 place(.sheep(phase:phase+id*3,grazing:grazing,bell:id == 0 && costume == .camp),
-                      u,5,tone(u),flip:watch ? !facing : !sheep.facingRight)
+                      u,feet,tone(u),flip:watch ? !facing : !sheep.facingRight)
             case .dog:
                 if let dog = world.dog {
                     let running = !s.reduced && dog.moving && !watch
                     let frame = running ? Int(s.time*11) : phase
                     let resting = dog.task == .waiting || dog.task == .sheltering
                     place(.dog(coat:dog.coat,phase:frame,running:running,sitting:resting,
-                               attentive:watch || dog.task == .fetching),u,5,tone(u),
+                               attentive:watch || dog.task == .fetching),u,feet,tone(u),
                           flip:watch ? !facing : !dog.facingRight)
                 }
             }
             if s.animal == subject && s.closeUp {
-                let h = (subject == .dog ? 26 : 21) + (phase%8 < 4 ? 0 : 1)
+                let h = min(36,feet + (subject == .dog ? 21 : 16) + (phase%8 < 4 ? 0 : 1))
                 for d in 0...3 { rect(u-d,h+d,2*d+1,1,P.edge) }
                 for d in 0...2 { rect(u-d,h+1+d,2*d+1,1,P.honey) }
             }
@@ -110,13 +112,15 @@ extension Raster {
             let player = world.people[music.player]
             if s.intersects(x,margin:20) {
                 let approach = music.progress < 0.82
+                let feet = path.walkHeight(x,era:costume)
                 let person = Self.person(era:costume,pose:approach ? .walking : .dancing,
                                          phase:approach ? phase*2 : music.count*4 + min(3,Int(music.sinceHit*12)),
-                                         job:player.job,variant:player.id,close:s.closeUp,night:tone(x).lit,stage:player.stage)
-                place(person,x,5,tone(x),flip:approach && x > u)
+                                         job:player.job,variant:player.id,close:s.closeUp || feet>5,night:tone(x).lit,stage:player.stage,homeland:world.homeland)
+                place(person,x,feet,tone(x),flip:approach && x > u)
                 if s.closeUp && player.id == s.resident {
-                    for d in 0...3 { rect(x-d,27+d,2*d+1,1,P.edge) }
-                    for d in 0...2 { rect(x-d,28+d,2*d+1,1,P.honey) }
+                    let marker = min(36,feet+22)
+                    for d in 0...3 { rect(x-d,marker+d,2*d+1,1,P.edge) }
+                    for d in 0...2 { rect(x-d,marker+1+d,2*d+1,1,P.honey) }
                 }
             }
             if s.intersects(u,margin:36) {
@@ -133,7 +137,7 @@ extension Raster {
             let x = path.center(id) - min(30, w/50)
             guard s.intersects(x,margin:22), !view.visible.contains(where: { abs(view.people[$0]-x) < 15 }) else { return }
             let sprite = Raster.person(era:costume,pose:s.reduced ? .idle : .working,
-                                       phase:phase,job:.work,variant:4,close:s.closeUp,night:tone(x).lit)
+                                       phase:phase,job:.work,variant:4,close:s.closeUp,night:tone(x).lit,homeland:world.homeland)
             place(sprite,x,costume >= .electric && id < 20 ? 3 : 5,tone(x))
         }
     }

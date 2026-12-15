@@ -43,6 +43,10 @@ extension Host {
             button.image = NSImage(systemSymbolName:"wand.and.stars",accessibilityDescription:"取消施法")
         } else if listening {
             button.image = NSImage(systemSymbolName:"waveform",accessibilityDescription:"一寸文明 · 系统节拍")
+        } else if let warning = world.threat, !warning.sheltered {
+            button.toolTip = world.warningMessage
+            button.setAccessibilityLabel(world.warningMessage ?? "河岸预警")
+            button.image = NSImage(systemSymbolName:"exclamationmark.triangle.fill",accessibilityDescription:"河岸预警")
         } else if prefs.pause || prefs.hidden {
             button.image = NSImage(systemSymbolName:prefs.pause ? "pause.circle" : "eye.slash",accessibilityDescription:"一寸文明")
         } else {
@@ -91,7 +95,7 @@ extension Host {
         guard menu === self.menu else { return }
         menu.removeAllItems()
         let heading = NSMenuItem()
-        let summary = MenuHeadline(era:world.era, title:world.title, epoch:world.epoch, day:world.day,
+        let summary = MenuHeadline(era:world.era, title:world.title, region:world.homeland, epoch:world.epoch, day:world.day,
                                    population:world.people.count, forecast:weatherOverride ?? world.weather,
                                    project:world.economy.studying?.label(in:world), progress:world.economy.progress,
                                    disaster:world.disaster?.stage)
@@ -99,11 +103,21 @@ extension Host {
         view.frame = NSRect(x:0,y:0,width:262,height:78)
         heading.view = view
         menu.addItem(heading)
+        if let danger = world.threat, !danger.sheltered {
+            menu.addItem(ActionItem(danger.kind.rawValue+"预警 · "+danger.kind.remedy.rawValue+"救援",danger.kind.symbol) {
+                [weak self] in self?.protectValley()
+            })
+        }
         if !saveProblem.isEmpty || !caution.isEmpty {
             menu.addItem(ActionItem("存档或设置需要注意","exclamationmark.triangle") { [weak self] in self?.open(.settings) })
         }
         menu.addItem(.separator())
         menu.addItem(ActionItem("观察苇湾…","binoculars",key:"o") { [weak self] in self?.open(.watch) })
+        if pendingImpact == nil && world.disaster == nil && world.threat == nil && storeHealthy {
+            menu.addItem(ActionItem(world.homeland.locality+" · "+world.homeland.gathering+"…",world.homeland.symbol) {
+                [weak self] in self?.inviteNeighbours()
+            })
+        }
         if let music = input.music, world.people.indices.contains(music.player),world.disaster == nil {
             let title = "听" + world.people[music.player].name + "演奏" + music.instrument(world.era) + "…"
             menu.addItem(ActionItem(title,"music.note") { [weak self] in
@@ -162,6 +176,10 @@ extension Host {
         screens.append(ActionItem("贴合 Dock 上沿","dock.rectangle") { [weak self] in self?.fitDock() })
         screens.append(ActionItem("试放与定位…","arrow.up.and.down") { [weak self] in self?.showTrial() })
         submenu("显示器与高度",symbol:"display",items:screens)
+        menu.addItem(ActionItem("风土与变迁…","mountain.2") { [weak self] in
+            self?.preferencesPage = 7
+            self?.open(.settings)
+        })
         menu.addItem(.separator())
         if showTestMenu {
             menu.addItem(ActionItem("开发试验场…","hammer") { [weak self] in self?.open(.lab) })
@@ -318,6 +336,7 @@ struct TrialView: View {
 struct MenuHeadline: View {
     let era: Era
     let title: String
+    let region: Homeland
     let epoch, day, population: Int
     let forecast: Weather
     let project: String?
@@ -325,12 +344,12 @@ struct MenuHeadline: View {
     let disaster: String?
     var body: some View {
         HStack(spacing:10) {
-            Image(decorative:Raster.person(era:era,pose:.idle,phase:0,job:.sheep,variant:1,close:true).illuminated().image(),scale:1)
+            Image(decorative:Raster.person(era:era,pose:.idle,phase:0,job:.sheep,variant:1,close:true,homeland:region).illuminated().image(),scale:1)
                 .interpolation(.none).resizable().frame(width:47,height:47)
                 .background(.quaternary,in:RoundedRectangle(cornerRadius:10))
             VStack(alignment:.leading,spacing:4) {
                 HStack(spacing:6) {
-                    Text("苇湾").bold()
+                    Text(region.locality).bold()
                     Text("·").foregroundStyle(.tertiary)
                     Text(disaster ?? title).fontWeight(.medium)
                     Spacer()

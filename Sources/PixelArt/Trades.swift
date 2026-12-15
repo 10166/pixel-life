@@ -108,7 +108,7 @@ extension Raster {
                     dot(u+3,18-j*2,color.color(P.gold))
                 }
                 place(.person(era:.steam,pose:.looking,phase:n,job:.learn,variant:4,child:true,
-                              close:scene.closeUp),u-12,5,color)
+                              close:scene.closeUp,homeland:world.homeland),u-12,5,color)
             }
         case .electric:
             if known.contains(.astronomy) {

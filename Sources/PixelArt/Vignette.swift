@@ -110,7 +110,7 @@ extension Raster {
                 place(.sheep(phase:k,grazing:false,bell:true),ferry,5,light)
                 line(ferry-11,2,ferry-8+dx,16,wood)
             } else if world.era < .electric {
-                place(.boat(world.era,phase:k),ferry,1,light,flip:cos(angle/2)<0)
+                place(.boat(world.era,phase:k,homeland:world.homeland),ferry,1,light,flip:cos(angle/2)<0)
                 if world.era == .village {
                     // The ferryman's hat and overhand pole stay visible above the bridge.
                     let side = cos(angle/2) < 0 ? -1 : 1
@@ -200,7 +200,7 @@ extension Raster {
                 rect(u,y-5,1,11,honey)
                 line(u,y-5,u-4+dx,y-9,P.coral)
                 rect(u-6+dx,y-11,4,2,P.gold)
-                place(.person(era:world.era,pose:.looking,phase:k,job:.play,variant:2,child:true,close:s.closeUp),
+                place(.person(era:world.era,pose:.looking,phase:k,job:.play,variant:2,child:true,close:s.closeUp,homeland:world.homeland),
                       x-15,5,light)
             }
         case 6:
@@ -242,7 +242,7 @@ extension Raster {
             let downbeat = (k%16)/4
             let x0 = x - 18
             let drum = Raster.person(era:world.era,pose:downbeat == 3 ? .idle : .dancing,phase:k,
-                                     job:.play,variant:2,close:s.closeUp)
+                                     job:.play,variant:2,close:s.closeUp,homeland:world.homeland)
             place(drum,x0,5,light)
             box(x0+5,5,9,7,P.brick,wood)
             rect(x0+5,11,9,2,honey)

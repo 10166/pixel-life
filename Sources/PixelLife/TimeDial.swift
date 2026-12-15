@@ -12,9 +12,10 @@ struct TimeDial: View {
     private var title: String {
         let date = "第 \(host.world.day) 日"
         if let press = host.momentary {
+            if press != .hold && host.world.threat?.sheltered == false { return "预警  ·  " + date }
             return (press == .hold ? "暂停" : "快进 \(press.rawValue)×") + "  ·  " + date
         }
-        return "第 \(host.world.epoch) 纪  ·  " + date
+        return "第 \(host.world.epoch) 纪 · \(host.world.day) 日"
     }
 
     var body: some View {

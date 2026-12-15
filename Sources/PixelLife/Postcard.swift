@@ -90,7 +90,7 @@ enum Postcard {
         }
         fill(42,324,1516,574,0x172f39)
         fill(42,322,1516,4,0xf7ba64)
-        var caption = "第 \(world.epoch) 纪   /   第 \(world.day) 日   /   " + world.title
+        var caption = "第 \(world.epoch) 纪   /   第 \(world.day) 日   /   " + world.title + "   /   " + world.homeland.locality
         if illustration { caption = "故事插图   /   " + world.title }
         if item != nil {
             caption = find.map { "苇湾旧物   /   第 \($0.relic.epoch + 1) 纪在" + $0.place + "寻回" }
@@ -101,14 +101,14 @@ enum Postcard {
                                   ceremony:scene.ceremony,reduced:scene.reduced,music:scene.music,meeting:scene.meeting)
         var camera = center
         var title = heading ?? item?.name ?? "苇 湾"
-        var stamp = Raster.person(era:world.era,pose:.looking,phase:1,job:.sheep,variant:1,close:true)
+        var stamp = Raster.person(era:world.era,pose:.looking,phase:1,job:.sheep,variant:1,close:true,homeland:world.homeland)
         var creditLine = imprint
         if scene.launch {
             stamp = Raster.rocket
         } else if let meeting = scene.meeting, let id = meeting.actor(in:world),world.people.indices.contains(id) {
             let p = world.people[id]
             stamp = Raster.person(era:world.era,pose:.looking,phase:1,job:.watch,variant:id,
-                                  child:p.child,close:true,stage:p.stage)
+                                  child:p.child,close:true,stage:p.stage,homeland:world.homeland)
         } else if let story = scene.vignette,let token = Keepsake.allCases.first(where:{ $0.tale?.id == story.id }) {
             stamp = Raster.keepsake(token)
         }
@@ -117,7 +117,7 @@ enum Postcard {
             title = p.name
             camera = Double(street.people[id])/Double(v.width)
             stamp = Raster.person(era:world.era,pose:.idle,phase:1,job:p.job,variant:id,
-                                  child:p.child,close:true,stage:p.stage)
+                                  child:p.child,close:true,stage:p.stage,homeland:world.homeland)
             creditLine = "苇湾手艺簿   /   " + p.craft + "   /   第 " + String(p.generation) + " 代"
         } else if let animal = scene.animal, let position = street.position(of:animal) {
             title = world.name(of:animal)

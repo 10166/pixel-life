@@ -13,6 +13,7 @@ public struct BaySummary: Codable, Sendable, Equatable, Identifiable {
     public let seed: UInt64
     public let legend: Int
     public let route: Route
+    public let homeland: Homeland?
 
     public init(id: Int, name: String, world: World) {
         self.id = id
@@ -25,6 +26,7 @@ public struct BaySummary: Codable, Sendable, Equatable, Identifiable {
         seed = world.seed
         legend = world.localLegend
         route = world.route
+        homeland = world.homeland
     }
 }
 
@@ -55,7 +57,7 @@ public struct BayIndex: Codable, Sendable, Equatable {
 public enum BayDestination: Sendable {
     case resume(Int)
     case fork(name: String)
-    case fresh(name: String, seed: UInt64)
+    case fresh(name: String, seed: UInt64, homeland: Homeland? = nil)
 }
 
 public enum BayIssue: Error, LocalizedError {
@@ -121,14 +123,16 @@ public struct BayLibrary: Sendable {
             targetID = id
             name = other.name
             // An inactive world is frozen even if the active one develops offline.
-            // Desktop and privacy settings follow the user, pace follows each bay.
-            let pause = frozen.preferences.pause, speed = frozen.preferences.pace
+            // The Mac follows the user's desktop and privacy choices. Each bay
+            // owns its clock and its hazard policy, including an automatic rate.
+            let simulation = frozen.preferences
             _ = frozen.resume(at:frozen.savedAt)
             frozen.preferences = current.preferences
-            frozen.preferences.pause = pause
-            frozen.preferences.pace = speed
+            frozen.preferences.pause = simulation.pause
+            frozen.preferences.pace = simulation.pace
+            frozen.preferences.crisisRate = simulation.crisisRate
             next = frozen
-        case .fork(let title), .fresh(let title,_):
+        case .fork(let title), .fresh(let title,_,_):
             var id = (updated.items.last?.id ?? 0)+1
             // A previous interrupted creation may have left a complete directory.
             // Never reuse it for an unrelated world.
@@ -140,8 +144,8 @@ public struct BayLibrary: Sendable {
             let label = trimmed.isEmpty ? "苇湾 \(id+1)" : trimmed
             name = String(label.prefix(24))
             guard !updated.items.contains(where:{ $0.name == name }) else { throw BayIssue.duplicate }
-            if case .fresh(_,let seed) = destination {
-                next = GameFile(world:World(seed:seed),preferences:current.preferences,
+            if case .fresh(_,let seed,let homeland) = destination {
+                next = GameFile(world:World(seed:seed,homeland:homeland),preferences:current.preferences,
                                 timetable:Timetable(hour:current.timetable.animatedHour),date:now)
             } else {
                 next = current

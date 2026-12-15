@@ -76,7 +76,7 @@ extension Raster {
         let child = x + landing.0 + 12 + max(0,Int((0.85-cycle)*10))
         let pose: Pose = cycle < 0.85 ? .walking : .looking
         let art = Raster.person(era:.village,pose:pose,phase:k,job:.play,variant:5,
-                                child:true,close:close,night:light.lit)
+                                child:true,close:close,night:light.lit,homeland:world.homeland)
         place(art,child,5,light,flip:true)
     }
 

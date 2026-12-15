@@ -33,6 +33,9 @@ extension Raster {
 }
 
 func gallery(_ directory: String) {
+    regionalGallery(directory)
+    festivalGallery(directory)
+    crisisGallery(directory)
     let seed: UInt64 = 1206
     let names = ["camp","village","kingdom","steam","electric","orbital"]
     let style: Ink = 0x16313b

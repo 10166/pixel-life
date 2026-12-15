@@ -3,7 +3,7 @@ import Foundation
 /// Events can trigger a small scene both now and when revisiting the chronicle.
 /// All decisions about whether a custom occurs belong to the fixed-step world.
 public enum Ceremony: String, Sendable, Equatable, Codable {
-    case ribbon, grid, forecast, firstStar, reception, custom
+    case ribbon, grid, forecast, firstStar, reception, custom, homecoming
 }
 
 public struct Forecast: Sendable, Equatable, Codable {

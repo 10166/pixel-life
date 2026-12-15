@@ -17,6 +17,8 @@ extension Host {
         spellEchoes.removeAll()
         bell = nil
         occasion = nil
+        crisisBegan = nil
+        input.calamity = nil
         passingMeeting = nil
         input.meeting = nil
         streetMusic = StreetMusic()
@@ -34,7 +36,7 @@ extension Host {
             }
             if event.kind == .signal { scheduleBell(delay:2.05,contact:true) }
             guard let ceremony = event.ceremony else { continue }
-            if ceremony == .ribbon || ceremony == .forecast || ceremony == .reception || ceremony == .custom || ceremony == .firstStar {
+            if ceremony == .ribbon || ceremony == .forecast || ceremony == .reception || ceremony == .custom || ceremony == .homecoming || ceremony == .firstStar {
                 let delay = event.kind == .tradition ? 1.45 : (event.cast == nil ? 0.0 : 2.0)
                 occasion = (ceremony,timetable.seconds+delay,event.tile)
             }

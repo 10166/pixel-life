@@ -59,14 +59,15 @@ struct UpdateCheck {
         try fm.createDirectory(at:directory,withIntermediateDirectories:false)
         defer { try? fm.removeItem(at:directory); try? fm.removeItem(at:saves) }
         let destination = directory.appendingPathComponent("苇湾 样本.app",isDirectory:true)
-        let baseline = root.appendingPathComponent(".build/Release-1.0/build/一寸文明.app")
+        let oldVersion = release.version == "1.0.1" || CommandLine.arguments.contains("--legacy") ? "1.0" : "1.0.1"
+        let baseline = root.appendingPathComponent(".build/Release-"+oldVersion+"/build/一寸文明.app")
         if fm.fileExists(atPath:baseline.path) {
             try run("/usr/bin/ditto",[baseline.path,destination.path])
         } else {
             try run("/usr/bin/ditto",[latest.path,destination.path])
             let info = destination.appendingPathComponent("Contents/Info.plist").path
-            try run("/usr/bin/plutil",["-replace","CFBundleShortVersionString","-string","1.0",info])
-            try run("/usr/bin/plutil",["-replace","CFBundleVersion","-string","1",info])
+            try run("/usr/bin/plutil",["-replace","CFBundleShortVersionString","-string",oldVersion,info])
+            try run("/usr/bin/plutil",["-replace","CFBundleVersion","-string",oldVersion == "1.0" ? "1" : "2",info])
             try run("/usr/bin/codesign",["--force","--sign","-","--timestamp=none","--options","runtime",destination.path])
         }
         let before = try Installation(at:destination)
@@ -75,6 +76,8 @@ struct UpdateCheck {
         let executable = destination.appendingPathComponent("Contents/MacOS/PixelLife")
         try run(executable.path,arguments+["--fresh","--seed","61206"])
         let oldSave = try saved(saves)
+        let original = try Data(contentsOf:saves.appendingPathComponent("bay.plist"))
+        let oldPlist = try PropertyListSerialization.propertyList(from:original,format:nil) as? [String:Any]
         try require(oldSave.seed == 61206 && oldSave.tick>0,"Original save not ready")
         var corrupt = archive
         corrupt[corrupt.count/2] ^= 1
@@ -112,6 +115,13 @@ struct UpdateCheck {
         let resumed = try saved(saves)
         try require(resumed.seed == oldSave.seed && resumed.tick>oldSave.tick,"Save didn't advance")
         try require(try Installation(at:destination) == expected,"New version not installed")
+        if (oldPlist?["version"] as? Int) == 1 && expected.version != "1.0.1" {
+            let copy = try Data(contentsOf:saves.appendingPathComponent("Archive-v1/bay.plist"))
+            let current = try Data(contentsOf:saves.appendingPathComponent("bay.plist"))
+            let plist = try PropertyListSerialization.propertyList(from:current,format:nil) as? [String:Any]
+            try require(copy == original && (plist?["version"] as? Int) == 2,"v1 migration backup mismatch")
+            print("PASS preserved exact original game bytes on v1 → v2 migration")
+        }
         print("PASS \(local ? "checkout" : "temporary volume") · \(before.version) → \(expected.version), LaunchServices in-place restart, seed \(resumed.seed) tick \(oldSave.tick) → \(resumed.tick)")
     }
 

@@ -24,9 +24,7 @@ public struct Retelling: Sendable {
         let viewed = archive.recalling(recorded)
         base = viewed
         if recorded.kind == .extinction {
-            var rubble = viewed
-            rubble.perform(Cast(.meteor,tile:recorded.tile,held:1.5))
-            previewAftermath = rubble
+            previewAftermath = viewed.aftermath(of:recorded)
         }
         var aim = World.center(recorded.tile)
         if recorded.ceremony == .ribbon { aim = World.center(3) }
@@ -36,7 +34,8 @@ public struct Retelling: Sendable {
         }
         center = aim
         let night = recorded.song != nil || recorded.kind == .extinction || recorded.kind == .discovery || recorded.kind == .launch || recorded.kind == .signal || recorded.ceremony == .grid
-        let fair = recorded.ceremony == .custom && viewed.tiles[recorded.tile].custom?.night == true
+        let fair = (recorded.ceremony == .custom && viewed.tiles[recorded.tile].custom?.night == true) ||
+            (recorded.ceremony == .homecoming && viewed.homeland.evening)
         let local = recorded.meeting?.hour ?? recorded.story.map { Legend.book[$0].localHour } ?? ((night || fair) ? 21 : 13)
         hour = Light(hour:local - 12 + 24*aim).hour
     }
@@ -124,8 +123,7 @@ public struct Retelling: Sendable {
             let elapsed = max(0,local.time-1.2)
             let target = reduced ? 125 : Int(min(599,elapsed*11+max(0,elapsed-4)*57))
             if target < (ashes.disaster?.age ?? 0) {
-                ashes = viewed
-                ashes.perform(Cast(.meteor,tile:entry.tile,held:1.5))
+                ashes = viewed.aftermath(of:entry)
             }
             if let age = ashes.disaster?.age, age < target {
                 for _ in age..<target { ashes.step(override:entry.weather) }
@@ -137,7 +135,21 @@ public struct Retelling: Sendable {
                let frame = archive.memories.first(where: { $0.id == rebirth.frameID }) {
                 viewed = frame.scene()
             }
-            if !reduced { local.playback = .impact(local.time,entry.tile) }
+            if !reduced && entry.calamity == nil { local.playback = .impact(local.time,entry.tile) }
+        }
+        if event, let entry, let cause = entry.calamity {
+            let prevented = entry.kind == .rescue
+            let warning = entry.kind == .crisis && entry.consequence == nil
+            let incoming = entry.kind == .extinction && local.time<1.2 && !reduced
+            if entry.kind != .extinction || local.time < 5.8 {
+                local.calamity = CalamityFrame(cause,tile:entry.tile,
+                    state:prevented ? .sheltered : (warning || incoming ? .warning : .strike),
+                    age:reduced ? 2 : max(0,local.time-(entry.kind == .extinction ? 1.2 : 0)))
+            }
+            if entry.kind == .crisis, entry.consequence == .retreat || entry.consequence == .collapse,
+               let prior = archive.journal.last(where:{ $0.id == entry.cause && $0.kind == .crisis }) {
+                local.renewal = Renewal(from:archive.recalling(prior),departure:2.2,elapsed:local.time)
+            }
         }
         return (viewed,local)
     }

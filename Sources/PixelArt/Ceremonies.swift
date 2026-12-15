@@ -35,6 +35,7 @@ public struct CeremonyFrame: Sendable {
     public func actor(in world: World) -> Int? {
         guard active, world.disaster == nil else { return nil }
         switch event {
+        case .homecoming: return world.people.first(where:{ $0.child })?.id ?? world.people.first?.id
         case .custom: return world.tiles[tile].custom?.celebrant(in:world)?.id
         case .ribbon: return world.people.first(where: \.child)?.id
         case .reception: return world.listener?.id
@@ -59,6 +60,9 @@ public struct CeremonyFrame: Sendable {
             let approach = min(1,t/2.35)
             let retreat = min(1,max(0,(t-5.25)/2.55))
             return path.center(3) + 8 + Int(Double(min(44,width/48))*(1-approach+retreat))
+        case .homecoming:
+            let approach = min(1,max(0,min(t,7.8-t)/1.35))
+            return gatheringCenter(width:width)-6-Int(Double(min(31,width/45))*(1-approach))
         case .custom:
             let outside = max(0,1-t/1.5) + max(0,(t-5.9)/1.9)
             let center = fairCenter(width:width)
@@ -82,6 +86,8 @@ extension Raster {
         let phase = Int(10*t)
         let path = Corridor(width:width)
         switch ceremony.event {
+        case .homecoming:
+            hometown(ceremony,world:world,input:input,weather:weather,t:t)
         case .ribbon:
             let u = path.center(3)
             let child = world.people.first { $0.child }
@@ -91,7 +97,7 @@ extension Raster {
             let walking = t < 2.35 || t >= 5.25
             let posture: Pose = input.reduced ? .idle : (walking ? .walking : .looking)
             let person = Raster.person(era:world.era,pose:posture,phase:phase,job:.play,
-                                       variant:child?.id ?? 5,child:true,close:input.closeUp,night:light.lit)
+                                       variant:child?.id ?? 5,child:true,close:input.closeUp,night:light.lit,homeland:world.homeland)
             place(person,x,5,light,flip:t < 5.25)
             if t < 3.3 {
                 let lift = Int(min(1,max(0,(t-2.36)*1.24))*4)
@@ -151,7 +157,7 @@ extension Raster {
         var light = Sunlight(hour:input.uniformNoon ? 12 : input.light.local(at:Double(child)/Double(width)),weather:weather)
         light.day = max(light.day,147)
         let foot = Self.person(era:.camp,pose:t<1.5 ? .walking : .looking,phase:n,job:.watch,
-                               variant:id,child:true,close:input.closeUp,night:light.lit,stage:observer.stage)
+                               variant:id,child:true,close:input.closeUp,night:light.lit,stage:observer.stage,homeland:world.homeland)
         let rise = min(1,max(0,(t-1.6)/0.62))
         let hand = rise*min(1,max(0,(7.1-t)/0.65))
         let glow = (t >= 2.2 && t < 2.62) || (t >= 3.18 && t < 3.6)
@@ -223,7 +229,7 @@ extension Raster {
             let walk = !input.reduced && (t < 1.65 || t > 6.05)
             let pose: Pose = walk ? .walking : (t < 2.2 ? .working : .looking)
             let personStamp = Raster.person(era:world.era,pose:pose,phase:phase,job:.observe,variant:person.id,
-                                            child:person.child,close:input.closeUp,night:light.lit,stage:person.stage)
+                                            child:person.child,close:input.closeUp,night:light.lit,stage:person.stage,homeland:world.homeland)
             place(personStamp,x,5,light,flip:t > 6.05)
             if input.resident == person.id && input.closeUp {
                 for i in 0...2 { rect(x-i,24+i,1+2*i,1,P.honey) }

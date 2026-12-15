@@ -32,12 +32,13 @@ struct JournalPage: View {
             if let tile = host.journalTile, item.tile != tile { return false }
             let match = switch host.journalFilter {
             case 1: item.kind.important
-            case 2: item.kind == .miracle || item.kind == .extinction || item.kind == .impact || item.kind == .tradition
-            case 3: item.kind == .story || item.kind == .discovery || item.kind == .signal
+            case 2: item.calamity != nil || item.kind == .crisis || item.kind == .miracle || item.kind == .extinction || item.kind == .impact || item.kind == .tradition
+            case 3: item.ceremony == .homecoming || item.kind == .story || item.kind == .discovery || item.kind == .signal
             default: true
             }
             if !match || query.isEmpty { return match }
-            let terms = [item.title,item.text,item.era.title(for:item.route),host.world.name(at:item),
+            let region = item.homeland ?? Homeland.chosen(seed:host.world.seed,epoch:item.epoch)
+            let terms = [item.title,item.text,region.name,item.era.title(for:item.route),host.world.name(at:item),
                          host.world.tiles[item.tile].name,"第\(item.epoch)纪","第\(item.day)日"]
             return terms.joined(separator:" ").localizedCaseInsensitiveContains(query)
         }
@@ -47,7 +48,7 @@ struct JournalPage: View {
         Button { host.showEntry(e) } label: {
             HStack(spacing:11) {
                 Image(systemName:e.kind.symbol).frame(width:18)
-                    .foregroundStyle(e.kind == .extinction ? Color.tangerine : .script)
+                    .foregroundStyle(e.kind == .extinction || e.kind == .crisis ? Color.tangerine : .script)
                 VStack(alignment:.leading,spacing:5) {
                     Text(e.title).smallTitle().lineLimit(1)
                     Text("第 \(e.epoch) 纪  ·  第 \(e.day) 日  ·  " + host.world.name(at:e))
@@ -136,7 +137,8 @@ struct JournalPage: View {
 
     private func dateLine(_ entry: Entry) -> some View {
         HStack(spacing:11) {
-            Text("第 \(entry.epoch) 纪  /  第 \(entry.day) 日")
+            let place = entry.homeland ?? Homeland.chosen(seed:host.world.seed,epoch:entry.epoch)
+            Text("第 \(entry.epoch) 纪  /  第 \(entry.day) 日  ·  "+place.locality)
                 .font(.system(size:12,weight:.medium)).foregroundStyle(Color.script)
             Button {
                 if host.journalTile != nil { host.journalTile = nil }
@@ -195,14 +197,27 @@ struct JournalPage: View {
                         Text(host.lastToast).footnoteStyle()
                     }
                     HStack(spacing:10) {
-                        if !host.reduced && (entry.kind == .launch || entry.kind == .extinction || entry.cast != nil || entry.ceremony != nil) {
+                        if !host.reduced && (entry.kind == .launch || entry.kind == .extinction || entry.calamity != nil || entry.cast != nil || entry.ceremony != nil) {
                             Button { host.showEntry(entry) } label: {
                                 Label("重播",systemImage:"gobackward")
                             }.buttonStyle(FlatButton(ink:.script,border:.rule))
                         }
-                        if host.storeHealthy && host.pendingImpact == nil && host.store.exists(.beforeImpact) {
-                            Button("回到上次撞击前…") { host.confirmRollback = true }
-                                .buttonStyle(FlatButton(ink:.tangerine,border:.rule))
+                        if host.storeHealthy && host.pendingImpact == nil &&
+                           (host.store.exists(.beforeImpact) || host.store.exists(.beforeCrisis)) {
+                            Menu("灾前存档") {
+                                if host.store.exists(.beforeCrisis) {
+                                    Button("回到上次随机灾变前…") {
+                                        host.rollbackSlot = .beforeCrisis
+                                        host.confirmRollback = true
+                                    }
+                                }
+                                if host.store.exists(.beforeImpact) {
+                                    Button("回到上次陨星撞击前…") {
+                                        host.rollbackSlot = .beforeImpact
+                                        host.confirmRollback = true
+                                    }
+                                }
+                            }.fixedSize().controlSize(.small)
                         }
                         Spacer()
                         if let pair = entry.meeting {
@@ -232,13 +247,13 @@ struct JournalPage: View {
                 }
             }.padding(25).frame(maxWidth:.infinity,maxHeight:.infinity,alignment:.topLeading)
         }
-        .alert("回到上次大陨星撞击前？",isPresented:$host.confirmRollback) {
+        .alert(host.rollbackSlot == .beforeCrisis ? "回到上次随机灾变前？" : "回到上次大陨星撞击前？",isPresented:$host.confirmRollback) {
             Button("取消",role:.cancel) {}
             Button("恢复灾前存档",role:.destructive) {
-                if host.rollback(),let item = host.world.journal.last { host.showEntry(item) }
+                if host.rollback(host.rollbackSlot),let item = host.world.journal.last { host.showEntry(item) }
             }
         } message: {
-            Text("这会用灾前快照替换当前文明，包括撞击后的居民与记忆。查看普通往事不影响现在。")
+            Text(host.rollbackSlot == .beforeCrisis ? "这会用灾前快照替换当前文明。这次危机会被化解，之后仍可能发生新的风波。" : "这会用灾前快照替换当前文明，包括撞击后的居民与记忆。查看普通往事不影响现在。")
         }
     }
 }

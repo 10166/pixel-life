@@ -13,7 +13,7 @@ public struct Legend: Identifiable, Sendable {
 
 public enum EventKind: String, Codable, Sendable, CaseIterable {
     case origin, route, settlement, era, research, rescue, story, weather, miracle, tradition
-    case impact, extinction, rebirth, launch, signal, discovery, festival
+    case impact, extinction, rebirth, launch, signal, discovery, festival, crisis
     public var symbol: String {
         switch self {
         case .origin, .rebirth: "leaf"
@@ -21,6 +21,7 @@ public enum EventKind: String, Codable, Sendable, CaseIterable {
         case .era: "building.2"
         case .research: "lightbulb"
         case .rescue: "lifepreserver"
+        case .crisis: "exclamationmark.triangle"
         case .story: "book"
         case .weather: "cloud.sun"
         case .miracle: "wand.and.stars"
@@ -31,7 +32,7 @@ public enum EventKind: String, Codable, Sendable, CaseIterable {
     }
     public var important: Bool {
         switch self {
-        case .origin, .era, .extinction, .rebirth, .launch, .discovery, .story, .tradition, .signal, .route: true
+        case .origin, .era, .crisis, .extinction, .rebirth, .launch, .discovery, .story, .tradition, .signal, .route: true
         default: false
         }
     }
@@ -56,6 +57,9 @@ public struct Entry: Identifiable, Codable, Equatable, Sendable {
     public let placeCustom: Custom?
     public let meeting: Meeting?
     public let song: UInt8?
+    public let homeland: Homeland?
+    public let calamity: Calamity?
+    public let consequence: Consequence?
 
     var naming: Custom? {
         if let placeCustom { return placeCustom }
@@ -89,6 +93,7 @@ public struct Memory: Codable, Equatable, Sendable, Identifiable {
     public let economy: Economy?
     public let food: Int?
     public let disaster: Disaster?
+    public let homeland: Homeland?
 
     init(id: Int, world: World) {
         self.id = id
@@ -114,12 +119,14 @@ public struct Memory: Codable, Equatable, Sendable, Identifiable {
         economy = world.economy
         food = world.food
         disaster = world.disaster
+        homeland = world.homeland
     }
 
     public func scene() -> World {
         var w = World(seed: seed)
         w.tick = tick
         w.epoch = epoch
+        w.fixedHomeland = homeland
         w.dawn = dawn
         w.era = era
         w.route = route
@@ -152,7 +159,7 @@ extension World {
                          story: Int? = nil, cause: Int? = nil, capture: Bool = false,
                          changed: Bool? = nil, cast: Cast? = nil, ceremony: Ceremony? = nil,
                          project: Technology? = nil, placeCustom: Custom? = nil, meeting: Meeting? = nil,
-                         song: UInt8? = nil) -> Int {
+                         song: UInt8? = nil, calamity: Calamity? = nil, consequence: Consequence? = nil) -> Int {
         nextID += 1
         if capture {
             memories.append(Memory(id: nextID, world: self))
@@ -179,6 +186,9 @@ extension World {
                 keep(journal.first { $0.ceremony == .grid && $0.era >= .electric })
                 keep(journal.first { $0.kind == .launch })
                 keep(journal.last { $0.kind == .extinction })
+                let recent = journal.last { $0.kind == .crisis && $0.consequence != nil }
+                keep(recent)
+                if let cause = recent?.cause { keep(journal.last { $0.id == cause }) }
                 keep(journal.last { $0.kind == .rebirth })
                 keep(journal.first { $0.ceremony == .firstStar })
                 keep(journal.first { $0.kind == .signal })
@@ -190,12 +200,14 @@ extension World {
                 memories.remove(at:remove ?? 0)
             }
         }
-        let frame = memories.last { $0.era == era && $0.epoch == epoch }
+        let frame = memories.last { $0.era == era && $0.epoch == epoch &&
+            ($0.homeland ?? Homeland.chosen(seed:seed,epoch:epoch)) == homeland }
         journal.append(Entry(id: nextID, epoch: epoch, day: day, tick: tick, tile: tile,
                              era: era, kind: kind, title: title, text: text, story: story, cause: cause,
                              frameID: frame?.id, weather: weather, changed:changed, cast:cast, ceremony:ceremony,
                              project:project,route:route,placeName:tiles[tile].name,inOrbit:hasLaunched,
-                             placeCustom:placeCustom,meeting:meeting,song:song))
+                             placeCustom:placeCustom,meeting:meeting,song:song,homeland:homeland,
+                             calamity:calamity,consequence:consequence))
         if journal.count > 512 { pruneJournal() }
         return nextID
     }
@@ -245,6 +257,11 @@ extension World {
         }
         // Preserve the first star's origin throughout later epochs.
         if let first = journal.first(where: { $0.kind == .launch }) { pinned.insert(first.id) }
+        if let latest = journal.last(where:{ $0.kind == .crisis && $0.consequence != nil }) {
+            pinned.insert(latest.id)
+            if let cause = latest.cause { pinned.insert(cause) }
+        }
+        if let warning = crisis?.cause { pinned.insert(warning) }
         let older = journal.dropLast(96)
         let victim = older.firstIndex { !$0.kind.important && !pinned.contains($0.id) }
             ?? older.firstIndex { !pinned.contains($0.id) }
@@ -267,6 +284,7 @@ extension World {
     public func recalling(_ entry: Entry) -> World {
         if let frame = memories.first(where: { $0.id == entry.frameID }) {
             var value = frame.scene()
+            if let oldStyle = entry.homeland { value.fixedHomeland = oldStyle }
             value.weather = entry.weather
             value.tick = entry.tick
             value.dawn = max(0, entry.tick - (entry.day - 1) * Self.ticksPerDay)
@@ -280,6 +298,7 @@ extension World {
         var w = World.showcase(entry.era, seed:seed, route:entry.route == .pasture ? .pasture : .fields)
         w.weather = entry.weather
         w.epoch = entry.epoch
+        w.fixedHomeland = entry.homeland
         w.tick = entry.tick
         w.dawn = max(0, w.tick - (entry.day - 1) * Self.ticksPerDay)
         let launched = entry.inOrbit ?? (entry.kind == .launch || (entry.era == .orbital && entry.story == 0))
@@ -342,6 +361,7 @@ extension World {
         let close = era == .orbital && !hasLaunched
         for story in [0, localLegend] {
             if close && story == 0 { continue }
+            if journal.contains(where:{ $0.epoch == epoch && $0.story == story && $0.era == era }) { continue }
             if hasLaunched && era == .orbital && story != 0 { continue }
             let legend = Legend.book[story]
             let changed = story == 0 ? alternateBell : alternateLegend

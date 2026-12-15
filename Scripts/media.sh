@@ -4,7 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p docs/media
 for image in SixEras DawnDusk Districts BaysideStories ThreeTrains NightShift Silhouettes Riverbanks TwoRoutes InOrbit Rebirth \
-             Contrast Fairs Markets Platforms Portals LocalHomes Wings Sheepdogs StreetMusic Keepsakes Meetings; do
+             Contrast Fairs Markets Platforms Portals LocalHomes Wings Sheepdogs StreetMusic Keepsakes Meetings \
+             Homelands Waterfronts LocalTravel Spaceport Homecoming Coasts Crises RushHour; do
   cp -X "build/Gallery/$image.png" "docs/media/$image.png"
 done
 
@@ -29,4 +30,11 @@ done <<'PAGES'
 第二次仰望 FirstStar
 街头乐队 Music
 少一拍的歌 Duet
+设置-7 HomelandsSettings
+手册-河湾风土 RegionalGuide
+灾变预警 Warning
+守住河岸 Sheltered
+放河灯 Lanterns
+升风鲤 Koinobori
+赛小帆 Regatta
 PAGES

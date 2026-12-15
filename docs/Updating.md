@@ -8,6 +8,12 @@
 
 在只读安装盘或系统隔离运行的路径下，先把应用复制到可写的「应用程序」文件夹。应用不会请求管理员权限。升级不会改变 `~/Library/Application Support/PixelLife/` 的位置。
 
+## 升级到 1.1
+
+1.1 会读取 1.0 和 1.0.1 的存档。每个河湾在首次覆盖旧格式文件前，将原始文件留在自己的 `Archive-v1/` 中。该目录不会参与自动轮换。新写入的主档采用第 2 版格式，旧应用会拒绝写入新版进度。若计划保留旧应用和所有分支，升级前可以另存整份 `~/Library/Application Support/PixelLife/`。
+
+已有进度沿用原种子。想让当前文明一直保留同一种地方风格，请到「设置 → 风土与变迁」点击对应卡片。每个存档单独保存文明速度、暂停状态和事件频率。
+
 ## 更新协议
 
 - 通过 GitHub [最新正式版的固定附件链接](https://docs.github.com/en/repositories/releasing-projects-on-github/linking-to-releases)取得 [Pixel-Life-Update.json](https://github.com/10166/pixel-life/releases/latest/download/Pixel-Life-Update.json)。仅允许指定仓库的 HTTPS 发布地址和 GitHub 的资源服务器。

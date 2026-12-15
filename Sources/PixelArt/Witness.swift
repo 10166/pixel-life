@@ -56,7 +56,7 @@ extension Raster {
         tone.day = max(tone.day,140)
         func costume(_ pose: Pose, _ job: Job) -> Raster {
             Self.person(era:town.era,pose:pose,phase:k,job:job,variant:person.id,child:false,
-                        close:input.closeUp,night:tone.lit,stage:person.stage)
+                        close:input.closeUp,night:tone.lit,stage:person.stage,homeland:town.homeland)
         }
         let gold = tone.color(P.honey), wood = tone.color(P.wood), pale = tone.color(P.canvas)
         switch scene.action {

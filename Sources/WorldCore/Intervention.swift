@@ -58,6 +58,7 @@ public struct Disaster: Codable, Sendable, Equatable {
     /// Optional so a v1 save made before travelling shockwaves still opens.
     public let epicenter: Int?
     public var origin: Int { epicenter ?? 12 }
+    public var calamity: Calamity?
     public var age: Int = 0
     public static let recovery = 600
     public var stage: String {
@@ -87,6 +88,7 @@ extension World {
         let id = cast.end
         let name = tiles[id].name
         if disaster != nil && ![.grow, .rain, .wind].contains(cast.spell) { return }
+        shelter(from:cast)
         let kind = cast.spell.custom.rawValue
         var story: String
         var ceremony: Ceremony?
@@ -204,7 +206,9 @@ extension World {
         meetingAfter(cast,event:key)
     }
 
-    private mutating func extinguish(at tile: Int) {
+    mutating func extinguish(at tile: Int, from calamity: Calamity? = nil, cause: Int? = nil) {
+        crisis = nil
+        if calamity == nil { crisisTrace = nil }
         // A point shield spans three tiles. Preserve the place the player
         // actually touched, falling back to the nearest protected bit of land.
         let center = journal.last { $0.epoch == epoch && $0.cast?.spell == .shield }?.tile ?? tile
@@ -216,18 +220,23 @@ extension World {
         if finds == nil && relic != nil { finds = collection }
         let inherited = sanctuary != nil || alternateLegend ? localLegend : 0
         let item = Keepsake.item(era:era,legend:inherited).name
-        let key = record(.extinction, "第 \(epoch) 纪 · 星落", "陨星落在" + tiles[tile].name + "。灯火熄灭，只留下" + item + "。", at:tile,capture:true)
+        let headline = "第 \(epoch) 纪 · "+(calamity?.rawValue ?? "星落")
+        let detail = calamity?.scar ?? ("陨星落在"+tiles[tile].name+"。")
+        let key = record(.extinction,headline,detail+"灯火熄灭，只留下"+item+"。",at:tile,cause:cause,
+                         capture:true,calamity:calamity,consequence:calamity == nil ? nil : .extinction)
         relic = Relic(tile:place,era:era,epoch:epoch,name:item,story:inherited,route:route)
         let ruins = tiles.compactMap { t in t.site.map { Ruin(tile: t.id, site: $0) } }
-        disaster = Disaster(source: key, ruins: ruins, epicenter: tile)
+        disaster = Disaster(source:key,ruins:ruins,epicenter:tile,calamity:calamity)
         for i in tiles.indices {
             tiles[i].site = nil
             tiles[i].rain = 0
             tiles[i].fire = 0
             tiles[i].vegetation = tiles[i].shield > 0 ? 50 : 0
         }
-        tiles[tile].crater = 20
-        tiles[tile].altitude = max(0,tiles[tile].altitude-1)
+        if calamity == nil || calamity == .quake {
+            tiles[tile].crater = 20
+            tiles[tile].altitude = max(0,tiles[tile].altitude-1)
+        }
         people = []
         flock = []
         dog = nil
@@ -251,6 +260,7 @@ extension World {
         if state.age < Disaster.recovery { disaster = state; return }
 
         let old = epoch
+        crisisTrace = nil
         epoch += 1
         dawn = tick
         // The previous epoch's weather deadline was relative to its own dawn.
@@ -291,7 +301,10 @@ extension World {
             people[i].lastEvent = "给上一纪的卫星取名「不落星」。"
         }
         callDog()
-        let key = record(.rebirth, "第 \(epoch) 纪 · 第二次仰望", "\(count) 位牧人循着草色来到" + tiles[safe].name + "。他们带来了新的名字。", at: safe, cause: state.source, capture: true)
+        let firstLight = satellites.isEmpty ? "河岸重生" : "第二次仰望"
+        let key = record(.rebirth,"第 \(epoch) 纪 · "+firstLight,
+                         "\(count) 位牧人循着草色来到"+tiles[safe].name+"。他们带来了"+homeland.locality+"的手艺。",
+                         at:safe,cause:state.source,capture:true)
         tellTales(cause: key)
         if let relic {
             let story = relic.story ?? 0

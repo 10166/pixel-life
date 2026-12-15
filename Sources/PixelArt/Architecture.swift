@@ -6,7 +6,7 @@ public enum Structure: String, CaseIterable, Sendable {
     case court, longhouse, gate, council, belfry, waterwheel, terrace, stonePier, watchtower
     case canalLoft, lodge, terraceHouse, archStation, waterTank, works, crane, allotment, coalQuay, beacon
     case gardenFlats, twins, apartments, northStation, offices, sorting, turbine, greenhouse, ferryStop, airport
-    case biosphere, sunSpire, habitat, airlock, skywalk, cleanRoom, dish, hydroponics, shuttle, gantry
+    case biosphere, sunSpire, habitat, airlock, skywalk, cleanRoom, solarArray, dish, hydroponics, shuttle, gantry
 
     public var era: Era {
         switch self {
@@ -15,7 +15,7 @@ public enum Structure: String, CaseIterable, Sendable {
         case .court, .longhouse, .gate, .council, .belfry, .waterwheel, .terrace, .stonePier, .watchtower: .kingdom
         case .canalLoft, .lodge, .terraceHouse, .archStation, .waterTank, .works, .crane, .allotment, .coalQuay, .beacon: .steam
         case .gardenFlats, .twins, .apartments, .northStation, .offices, .sorting, .turbine, .greenhouse, .ferryStop, .airport: .electric
-        case .biosphere, .sunSpire, .habitat, .airlock, .skywalk, .cleanRoom, .dish, .hydroponics, .shuttle, .gantry: .orbital
+        case .biosphere, .sunSpire, .habitat, .airlock, .skywalk, .cleanRoom, .solarArray, .dish, .hydroponics, .shuttle, .gantry: .orbital
         }
     }
 
@@ -76,7 +76,7 @@ public enum Structure: String, CaseIterable, Sendable {
             case .home: return .habitat
             case .landmark: return .airlock
             case .exchange: return .skywalk
-            case .industry: return tile.id == 17 ? .cleanRoom : .dish
+            case .industry: return tile.id == 17 ? .cleanRoom : .solarArray
             case .farm: return .hydroponics
             case .dock: return tile.id == World.launchTile ? .gantry : .shuttle
             case .lookout: return .dish
@@ -85,9 +85,10 @@ public enum Structure: String, CaseIterable, Sendable {
     }
 
     public func sprite(variant: Int = 0, phase: Int = 0, launched: Bool = false, assembly: Double = 1,
-                       stop: StationStop? = nil, localHour: Double? = nil) -> Raster {
+                       stop: StationStop? = nil, localHour: Double? = nil, homeland: Homeland? = nil) -> Raster {
         var r = Raster(width: 72, height: 35)
         let v = variant & 3
+        if let homeland, r.localStructure(self,region:homeland,style:v,phase:phase,hour:localHour) { return r }
         switch self {
         case .tent: r.tent(at: 35, v, phase)
         case .hide: r.hide(at: 36)
@@ -129,10 +130,11 @@ public enum Structure: String, CaseIterable, Sendable {
         case .turbine: r.turbine(at: 36, phase)
         case .ferryStop: r.ferryStop(at: 36, phase)
         case .airport: r.airport(at: 36, phase)
-        case .habitat: r.habitat(at: 36, v)
-        case .airlock: r.airlock(at:36,opening:stop?.opening ?? 0)
+        case .habitat: r.habitat(at:36,v,region:homeland ?? .jiangnan,phase:phase)
+        case .airlock: r.airlock(at:36,region:homeland ?? .jiangnan,phase:phase,opening:stop?.opening ?? 0)
         case .skywalk: r.skywalk(at: 36, phase)
         case .cleanRoom: r.cleanRoom(at: 36, phase)
+        case .solarArray: r.solarArray(at:36,phase)
         case .dish: r.dish(at: 36, phase, v)
         case .shuttle: r.shuttle(at: 36, phase)
         case .gantry: r.gantry(at:36,phase,launched:launched,assembly:assembly)
@@ -191,6 +193,7 @@ extension Structure {
         case .airlock: "磁悬浮接驳站"
         case .skywalk: "空中连廊"
         case .cleanRoom: "装配大厅"
+        case .solarArray: "追光阵列"
         case .dish: "射电望远镜"
         case .hydroponics: "水培农场"
         case .shuttle: "接驳港"

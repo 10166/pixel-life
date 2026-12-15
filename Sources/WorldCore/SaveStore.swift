@@ -1,7 +1,9 @@
 import Foundation
 
 public struct GameFile: Codable, Sendable, Equatable {
-    public static let version = 1
+    // v2 introduces new journal kinds and regional ceremonies. A v1 binary
+    // must refuse the file, rather than silently substituting an older backup.
+    public static let version = 2
     public let version: Int
     public var world: World
     public var preferences: Preferences
@@ -46,10 +48,11 @@ public enum SaveFailure: Error, LocalizedError {
 }
 
 /// One serial writer owns a store. Writes are atomic. Only a validated current
-/// file may displace the last good backup. A third slot is reserved for rollback.
+/// file may displace the last good backup. Separate slots protect the last meteor and the last calamity.
 public struct SaveStore: Sendable {
     public enum Slot: String, Sendable {
         case current = "bay.plist", backup = "previous.plist", beforeImpact = "before-impact.plist"
+        case beforeCrisis = "before-crisis.plist"
     }
     public let folder: URL
     public init(folder: URL) { self.folder = folder }
@@ -66,15 +69,20 @@ public struct SaveStore: Sendable {
         catch { return try read(.backup) }
     }
 
-    private static func checkVersion(_ data: Data) throws {
+    @discardableResult private static func checkVersion(_ data: Data) throws -> Int {
         struct Header: Decodable { let version: Int }
         let v = try PropertyListDecoder().decode(Header.self,from:data).version
-        guard v == GameFile.version else { throw SaveFailure.unsupported(v) }
+        guard (1...GameFile.version).contains(v) else { throw SaveFailure.unsupported(v) }
+        return v
     }
 
     public static func decode(_ data: Data) throws -> GameFile {
         try checkVersion(data)
         var game = try PropertyListDecoder().decode(GameFile.self, from:data)
+        if game.version == 1 {
+            game = GameFile(world:game.world,preferences:game.preferences,timetable:game.timetable,
+                            date:game.savedAt,pendingImpact:game.pendingImpact,savedLaunch:game.savedLaunch)
+        }
         guard game.valid else { throw SaveFailure.invalid }
         game.preferences.sanitize()
         return game
@@ -83,12 +91,18 @@ public struct SaveStore: Sendable {
     /// A rollback keeps current controls, permission preferences and the wall
     /// clock watermark. Do not publish the restored simulation before this
     /// returns. Failure leaves the old live world and its file untouched.
-    public func rollback(from live: GameFile) throws -> GameFile {
-        let point = try read(.beforeImpact)
+    public func rollback(from live: GameFile, slot: Slot = .beforeImpact) throws -> GameFile {
+        guard slot == .beforeImpact || slot == .beforeCrisis else { throw SaveFailure.invalid }
+        let point = try read(slot)
         guard live.pendingImpact == nil, point.pendingImpact == nil, point.world.disaster == nil,
               point.world.seed == live.world.seed else { throw SaveFailure.invalid }
         var result = live
         result.world = point.world
+        if slot == .beforeCrisis {
+            // Never repeat the same disaster one tick after a rollback.
+            guard result.world.expectsCrisis else { throw SaveFailure.invalid }
+            result.world.crisis?.omen?.sheltered = true
+        }
         result.timetable = point.timetable
         result.savedLaunch = point.savedLaunch
         result.savedAt = max(point.savedAt,live.savedAt)
@@ -96,10 +110,21 @@ public struct SaveStore: Sendable {
         return result
     }
 
+    /// Preserve the last readable pre-upgrade bytes in their own bay.
+    /// This folder is never part of the automatic rotation or used for play.
+    private func preserveOldFormat(_ data: Data, slot: Slot) throws {
+        guard try Self.checkVersion(data) == 1 else { return }
+        let source = folder.appendingPathComponent("Archive-v1",isDirectory:true)
+        let path = source.appendingPathComponent(slot.rawValue)
+        guard !FileManager.default.fileExists(atPath:path.path) else { return }
+        try FileManager.default.createDirectory(at:source,withIntermediateDirectories:true)
+        try data.write(to:path,options:.atomic)
+    }
+
     private func checkDestination(_ slot: Slot) throws {
         guard exists(slot) else { return }
         let bytes = try Data(contentsOf:url(slot))
-        do { try Self.checkVersion(bytes) }
+        do { try preserveOldFormat(bytes,slot:slot) }
         catch is DecodingError { /* A malformed old slot may be replaced. */ }
     }
 
@@ -114,6 +139,7 @@ public struct SaveStore: Sendable {
             let old = try Data(contentsOf:url(.current))
             do {
                 _ = try Self.decode(old)
+                try preserveOldFormat(old,slot:.current)
                 try checkDestination(.backup)
                 try old.write(to:url(.backup), options:.atomic)
             } catch SaveFailure.unsupported(let v) {

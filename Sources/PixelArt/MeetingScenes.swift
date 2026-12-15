@@ -66,7 +66,7 @@ extension Raster {
         let walking = t < 2 && (meeting.scene == .star || meeting.scene == .school)
         let pose: Pose = walking ? .walking : (meeting.scene == .bread || meeting.scene == .ferry ? .working : .looking)
         let actor = Self.person(era:world.era,pose:pose,phase:k,job:.watch,variant:id,
-                                child:person.child,close:input.closeUp,night:light.lit,stage:person.stage)
+                                child:person.child,close:input.closeUp,night:light.lit,stage:person.stage,homeland:world.homeland)
         switch meeting.scene {
         case .school:
             // The last classroom goes dark, one shutter at a time. Fireflies
@@ -112,7 +112,7 @@ extension Raster {
             let center = meeting.boat(width,t)
             let bob = Int((1+sin(t*3))*0.65)
             let deck = 5+bob
-            place(.boat(world.era,phase:k),center,1+bob,light)
+            place(.boat(world.era,phase:k,homeland:world.homeland),center,1+bob,light)
             place(actor,u,deck,light,flip:true)
             rect(u-3,deck+4,7,5,0xe6a435)
             rect(u-4,deck+4,9,1,P.wood)

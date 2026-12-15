@@ -23,6 +23,8 @@ public struct Preferences: Codable, Sendable, Equatable {
     public var displayID: UInt32?
     public var pause = false
     public var pace = Pace.normal
+    public var crisisRate: CrisisRate?
+    public var crises: CrisisRate { crisisRate ?? (pace == .tour ? .peaceful : .usual) }
     private var paceRevision: Int? = 1
     public var clock = SkyClock.accelerated
     public var fixedHour = 12.0

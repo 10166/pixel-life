@@ -76,26 +76,38 @@ func verifyDamage() throws {
     let store = SaveStore(folder:folder)
     try store.write(file)
     try store.write(aftermath)
-    let future = try replaced(aftermath,"version",with:2)
+    let legacy = try replaced(aftermath,"version",with:1)
+    try legacy.write(to:store.url(.current))
+    try check(try store.read(.current) == aftermath,"legacy slot upgraded only in memory")
+    try store.write(file)
+    let preserved = folder.appendingPathComponent("Archive-v1/bay.plist")
+    try check(try Data(contentsOf:preserved) == legacy && store.read(.backup) == aftermath,"v1 bytes preserved")
+    try store.write(aftermath)
+    let newer = GameFile.version+1
+    let future = try replaced(aftermath,"version",with:newer)
     try future.write(to:store.url(.current))
     do { _ = try store.restore(); throw CheckFailure(text:"must refuse newer main over old backup") }
-    catch SaveFailure.unsupported(2) {}
+    catch SaveFailure.unsupported(let value) where value == newer {}
     do { try store.write(file); throw CheckFailure(text:"must not overwrite newer main") }
-    catch SaveFailure.unsupported(2) {}
+    catch SaveFailure.unsupported(let value) where value == newer {}
     try check(try store.read(.backup) == file && Data(contentsOf:store.url(.current)) == future,
               "newer version and fallback left intact")
     try future.write(to:store.url(.beforeImpact))
     do { try store.write(file,as:.beforeImpact); throw CheckFailure(text:"newer snapshot overwritten") }
-    catch SaveFailure.unsupported(2) {}
+    catch SaveFailure.unsupported(let value) where value == newer {}
     try check(try Data(contentsOf:store.url(.beforeImpact)) == future,"preserve future snapshot")
     let present = try PropertyListEncoder().encode(file)
     try present.write(to:store.url(.current))
     try future.write(to:store.url(.backup))
     do { try store.write(aftermath); throw CheckFailure(text:"newer backup overwritten") }
-    catch SaveFailure.unsupported(2) {}
+    catch SaveFailure.unsupported(let value) where value == newer {}
     try check(try Data(contentsOf:store.url(.backup)) == future && Data(contentsOf:store.url(.current)) == present,
               "preserve future backup")
-    print("PASS  27 damaged fields, v1 compatibility and newer versions in all three slots")
+    try future.write(to:store.url(.beforeCrisis))
+    do { try store.write(file,as:.beforeCrisis); throw CheckFailure(text:"newer crisis snapshot overwritten") }
+    catch SaveFailure.unsupported(let value) where value == newer {}
+    try check(try Data(contentsOf:store.url(.beforeCrisis)) == future,"preserve future calamity snapshot")
+    print("PASS  27 damaged fields, preserved v1 bytes and newer versions in all four slots")
 }
 
 func testBays() throws {
@@ -119,11 +131,14 @@ func testBays() throws {
     for _ in 0..<1950 { copy.world.step() }
     copy.preferences.sound = true
     copy.preferences.pace = .sixteen
+    copy.preferences.crisisRate = .frequent
+    copy.world.chooseHomeland(.jiangnan)
     let branch = copy.world
     try check(try shelf.store(0).read(.current) == starting,"changes do not cross worlds")
     let late = beginning.addingTimeInterval(30*86400)
     let (home, original) = try shelf.switchTo(.resume(0),index:index,current:copy,now:late)
     try check(original.world == starting.world && original.savedAt == late && original.preferences.pace == .four &&
+              original.preferences.crisisRate == nil && original.world.fixedHomeland == nil &&
               original.preferences.sound,"inactive slots do not catch up or restore privacy settings")
     try check(try shelf.read() == home && shelf.store(0).read(.beforeImpact) == starting,"selection and snapshot persist")
     var sibling = original
@@ -141,7 +156,8 @@ func testBays() throws {
     try bytes.write(to:damaged.url(.current))
     try backup.write(to:damaged.url(.backup))
     (index,copy) = try shelf.switchTo(.resume(1),index:home,current:sibling,now:late)
-    try check(copy.world == branch && copy.preferences.pace == .sixteen,"resume exact fork")
+    try check(copy.world == branch && copy.preferences.pace == .sixteen && copy.preferences.crises == .frequent &&
+              copy.world.fixedHomeland == .jiangnan,"resume exact fork including its craft and event frequency")
     do {
         _ = try shelf.switchTo(.fork(name:"初到苇湾"),index:index,current:copy)
         throw CheckFailure(text:"duplicate name")

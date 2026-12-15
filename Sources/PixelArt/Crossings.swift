@@ -10,6 +10,17 @@ struct Corridor {
     var coast: Int { width * 22 / 24 }
     var station: Int { width * 29 / 48 }
     func center(_ tile: Int) -> Int { width * (2*tile+1) / 48 }
+
+    // Landscape, people and animals use the same steps at both approaches.
+    // The elevated footway faces the viewer, with trains behind and ferries below.
+    func walkHeight(_ x: Int, era: Era, shore: Int = 5) -> Int {
+        let deck = [5,8,12,6,15,13][era.rawValue]
+        let distance = max(0,riverStart-x,x-riverEnd)
+        if distance == 0 { return deck }
+        if era < .kingdom { return shore }
+        let tread = width >= 540 ? 2 : 1
+        return max(shore,deck-(distance+tread-1)/tread)
+    }
 }
 
 extension Raster {
@@ -85,19 +96,36 @@ extension Raster {
                 rect(u+2, 13, 4, 1, P.lamp)
             }
         case .orbital:
-            for i in stride(from: 4, through: 20, by: 1) {
+            for i in 4...20 {
                 let u = width*i/24
-                for dx in [-1, 1] {
-                    self.line(u, 4, u+7*dx, 10, P.plum)
-                    self.line(u, 3, u+6*dx, 10, P.ice)
+                for dx in [-1,1] {
+                    self.line(u,4,u+7*dx,10,Port.alloy)
+                    self.line(u,3,u+6*dx,10,Port.shell)
                 }
-                rect(u-1, 3, 3, 7, P.plum)
-                rect(u, 4, 1, 6, P.neon)
+                rect(u-2,3,5,3,Port.dusk)
+                rect(u,4,1,6,Port.tide)
+                rect(u-2,5,5,1,Port.ember)
             }
-            rect(l, 10, len, 3, P.plum)
-            rect(l, 12, len, 1, P.ice)
-            for u in stride(from: l+2, to: h-5, by: 13) {
-                rect(u, 11, 6, 1, P.violet)
+            rect(l,10,len,3,Port.dusk)
+            rect(l,12,len,1,Port.shade)
+            for u in stride(from:l+2,to:h-5,by:13) {
+                rect(u,11,6,1,Port.sea)
+                dot(u+6,11,Port.shell)
+            }
+        }
+        if era == .kingdom || era >= .electric {
+            let shore = era == .kingdom ? 5 : 3
+            let stone: Ink = era == .kingdom ? P.iron : Port.alloy
+            for sign in [-1,1] {
+                let edge = sign < 0 ? a : b
+                for j in 1...24 {
+                    let x = edge+j*sign
+                    let h = line.walkHeight(x,era:era,shore:shore)
+                    guard h > shore else { break }
+                    rect(x,h-3,1,3,stone)
+                    dot(x,h-1,era == .kingdom ? P.pale : Port.shell)
+                    if era >= .electric && j%6 == 2 { dot(x,h-2,P.lamp) }
+                }
             }
         }
     }
@@ -120,7 +148,7 @@ extension Raster {
         if rail == .maglev {
             for i in stride(from: route.west+2, to: route.east-5, by: 13) where abs(i-u) < art.width/2 + 16 {
                 rect(i, 11, 6, 1, 0x78f8ff)
-                if abs(i-u) < art.width/2 { rect(i+1, 10, 4, 1, 0x9588f9) }
+                if abs(i-u) < art.width/2 { rect(i+1, 10, 4, 1, 0x23b5c4) }
             }
         }
         let left = u - art.width/2, bottom = rail.deck + rail.clearance

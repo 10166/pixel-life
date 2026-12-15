@@ -156,28 +156,41 @@ extension Raster {
 
     static func maglev(units: Int) -> Raster {
         let step = 27
-        var r = Raster(width: units * step - 3, height: 10)
-        r.rect(9, 4, r.width-18, 2, P.violet)
+        var r = Raster(width:units*step-3,height:10)
+        // Short, individually suspended cars. Broad orange crowns and a
+        // black-blue belly read clearly even as the train crosses a pale port.
+        r.rect(9,4,r.width-18,2,Port.dusk)
         for j in 0..<units {
-            let u = j * step
+            let u = j*step
             for y in 0..<10 {
-                let a = [6,4,2,1,0,0,1,2,3,5][y]
-                let col: Ink = switch y {
+                let inset = [6,4,3,1,0,0,1,2,4,6][y]
+                var a = inset, b = inset
+                if j == 0 && y>=6 { a += y-5 }
+                if j == units-1 && y>=6 { b += y-5 }
+                let color: Ink = switch y {
                 case 0: P.signal
-                case 1: P.edge
-                case 9: P.violet
-                case 2: P.violet
-                case 4...6: P.edge
-                default: P.ice
+                case 1, 3...6, 9: Port.dusk
+                case 2: Port.shell
+                case 7: Port.ember
+                default: Port.orange
                 }
-                r.rect(u+a, y, 24-a*2, 1, col)
+                r.rect(u+a,y,24-a-b,1,color)
             }
-            r.rect(u+4, 5, 16, 1, P.signal)
-            r.rect(u+6, 2, 12, 1, 0x6752db)
-            r.rect(u+5, 7, 13, 1, P.neon)
-            for i in [7,12,17] { r.rect(u+i, 4, 1, 2, P.plum) }
-            if j == 0 { r.rect(1, 4, 3, 1, P.red) }
-            if j == units - 1 { r.rect(u+20, 4, 4, 2, P.signal) }
+            r.rect(u+5,4,14,2,Port.sea)
+            r.rect(u+5,5,14,1,Port.light)
+            for i in [8,13,17] { r.rect(u+i,4,1,2,Port.dusk) }
+            r.rect(u+7,1,10,1,Port.tide)
+            r.rect(u+9,8,6,1,Port.white)
+            if j == 0 {
+                r.rect(2,4,2,2,P.red)
+                r.rect(6,6,3,1,Port.ember)
+            } else if j == units-1 {
+                r.rect(u+19,3,4,2,P.lamp)
+                r.rect(u+16,6,4,1,Port.white)
+            } else {
+                r.rect(u+2,4,2,2,Port.orange)
+                r.rect(u+20,4,2,2,Port.orange)
+            }
         }
         return r
     }

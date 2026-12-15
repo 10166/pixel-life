@@ -17,6 +17,9 @@ private extension Economy {
         guard (1...64).contains(beds), (0...48).contains(workers), tileIDs.contains(campTile),
               campTile < 23, known.count <= Technology.allCases.count,
               Set(known).count == known.count, hazardIDs.count <= 3,
+              (relearning?.count ?? 0) <= Technology.allCases.count,
+              (relearning?.allSatisfy { !known.contains($0) } ?? true),
+              (relearning.map { Set($0).count == $0.count } ?? true),
               hazardIDs.allSatisfy(counter.contains), counter.contains(latestRain ?? 0),
               counter.contains(launchedAtDay ?? 0), counter.contains(ribbonCause ?? 0),
               counter.contains(springObserved ?? 0), counter.contains(gridSeason ?? 0),
@@ -74,11 +77,20 @@ private func sceneIsValid(_ tiles: [Tile], _ people: [Resident], _ flock: [Sheep
 
 extension World {
     public var isConsistent: Bool {
-        guard sceneIsValid(tiles,people,flock,relic,disaster,localLegend,economy,epoch,tick,dawn,satellites),
+        guard crisis?.valid ?? true, disaster == nil || crisis == nil,
+              crisisTrace.map({ tileIDs.contains($0.tile) && (0...max(0,tick)).contains($0.tick) }) ?? true,
+              sceneIsValid(tiles,people,flock,relic,disaster,localLegend,economy,epoch,tick,dawn,satellites),
               dog.map({ disaster == nil && $0.valid(flock:flock) }) ?? true,
               (-1...1).contains(windDirection), (0...65).contains(windTicks), counter.contains(food),
               counter.contains(weatherUntilDay), counter.contains(nextID), counter.contains(prediction?.day ?? 0),
               journal.count <= 512, memories.count <= 32 else { return false }
+        if let risk = crisis {
+            guard risk.rate != .peaceful, (risk.cause ?? 0) <= nextID else { return false }
+            if let warning = risk.omen {
+                guard warning.kind.possible(in:self), warning.consequence.lost <= era.rawValue,
+                      risk.cause != nil else { return false }
+            } else if risk.cause != nil { return false }
+        }
         if let hall = economy.market {
             guard hall.tile == (route == .pasture ? 9 : 2), route != .undecided, hall.startDay <= day,
                   hall.rain <= nextID, (hall.opening ?? 0) <= nextID, (hall.openDay ?? 0) <= day else { return false }

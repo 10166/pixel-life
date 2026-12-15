@@ -222,7 +222,7 @@ extension DesktopChecks {
                     try await capture(view,named:pair.title,in:folder)
                 }
             case .settings:
-                for i in 1...5 {
+                for i in [1,2,3,4,5,7] {
                     host.preferencesPage = i
                     try await capture(view,named:"设置-\(i)",in:folder)
                 }
@@ -241,6 +241,28 @@ extension DesktopChecks {
                 host.clearHistorySelection()
                 host.choosePage(.watch)
             }
+            host.choosePage(.watch)
+            for region in Homeland.allCases {
+                host.world = World.showcase(.kingdom,seed:1206,homeland:region)
+                host.inviteNeighbours()
+                host.occasion = (.homecoming,host.timetable.seconds-3.8,region.gatheringPlace)
+                try await capture(view,named:region.gathering,in:folder)
+                host.resetCues()
+            }
+            var danger = World.showcase(.orbital,seed:1206,homeland:.jiangnan)
+            for _ in 0..<(World.ticksPerDay*10) {
+                if danger.threat != nil { break }
+                danger.step(crises:.frequent)
+            }
+            guard let omen = danger.threat else { throw SaveFailure.invalid }
+            host.world = danger
+            host.frameTile(omen.tile)
+            try await capture(view,named:"灾变预警",in:folder)
+            host.protectValley()
+            guard host.world.threat?.sheltered == true else { throw SaveFailure.invalid }
+            try await capture(view,named:"守住河岸",in:folder)
+            host.resetCues()
+            host.world = original
             if let site = host.world.marketSite, host.world.era >= .village {
                 host.choosePage(.watch)
                 host.visitMarket(site)
@@ -344,6 +366,24 @@ extension DesktopChecks {
 
 @MainActor
 extension Host {
+    func reportCalamity(_ trace: CrisisTrace) {
+        let verified: Bool
+        if trace.consequence == .saved { verified = true }
+        else if let before = try? store.read(.beforeCrisis).world {
+            verified = before.expectsCrisis && before.tick+1 == trace.tick &&
+                before.era == trace.prior && before.homeland == world.homeland &&
+                before.threat?.kind == trace.kind && before.threat?.consequence == trace.consequence
+        } else { verified = false }
+        let row = "[crisis] tick=\(trace.tick) epoch=\(world.epoch) area=\(world.homeland.rawValue) " +
+            "cause=\(trace.kind.rawValue) outcome=\(trace.consequence.rawValue) before=\(trace.prior.rawValue+1) " +
+            "after=\(world.era.rawValue+1) checkpoint=\(verified)\n"
+        FileHandle.standardOutput.write(Data(row.utf8))
+        if !verified || !world.isConsistent {
+            FileHandle.standardError.write(Data("FAIL crisis checkpoint or recovering world\n".utf8))
+            exit(1)
+        }
+    }
+
     /// Complete the timed check only after validating the actual bytes that a
     /// second process would load. The soak target never touches the player slot.
     func finishRun(_ limit: Double) {

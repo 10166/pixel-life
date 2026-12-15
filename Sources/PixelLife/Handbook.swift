@@ -3,11 +3,12 @@ import PixelArt
 import WorldCore
 
 enum HandbookChapter: Int, CaseIterable {
-    case arrival, spells, memory, desktop, cinema
-    var label: String { ["第一次来","施法与互市","前世今生","桌面陪伴","留影与放映"][rawValue] }
+    case arrival, spells, memory, desktop, cinema, homeland
+    var label: String { ["第一次来","施法与互市","前世今生","桌面陪伴","留影与放映","河湾风土"][rawValue] }
 
     var title: String {
         switch self {
+        case .homeland: "一座新家，一种风土"
         case .arrival: "沿着羊铃声走一程"
         case .spells: "第一场雨，落在哪里？"
         case .memory: "北门站曾是一座城门"
@@ -18,6 +19,7 @@ enum HandbookChapter: Int, CaseIterable {
 
     var caption: String {
         switch self {
+        case .homeland: "屋檐变了，老手稿里的日子还在。"
         case .arrival: "六个人，两只羊，一条向东的河。"
         case .spells: "改变一块土地，等他们自己做决定。"
         case .memory: "隔了几代人，钟声还能认出来。"
@@ -28,7 +30,7 @@ enum HandbookChapter: Int, CaseIterable {
 }
 
 enum HandbookLink: CaseIterable {
-    case tour, flock, workshop, pasture, riverside, market, customs, magic, family, bell, relic, screen, clocks, sound, duet, encounter, plays, search
+    case tour, flock, workshop, pasture, riverside, market, customs, magic, family, bell, relic, screen, clocks, sound, duet, encounter, plays, search, region, gathering
 }
 
 @MainActor
@@ -52,6 +54,12 @@ extension Host {
             if world.disaster == nil && !world.flock.isEmpty { follow(.sheep(0)) }
             else { frameTile(world.economy.campTile) }
         case .workshop: choosePage(.workshop)
+        case .region:
+            preferencesPage = 7
+            choosePage(.settings)
+        case .gathering:
+            choosePage(.watch)
+            frameTile(world.threat?.tile ?? world.disaster?.origin ?? world.homeland.gatheringPlace)
         case .pasture, .riverside:
             choosePage(.watch)
             frameTile(link == .pasture ? 2 : 8)
@@ -100,16 +108,17 @@ struct Handbook: View {
     /// Small examples from the same 40-pixel renderer as the desktop. Cache
     /// the illustrations so reading a page costs no ongoing redraw of its town.
     private static let illustrations: [CGImage] = HandbookChapter.allCases.map { page in
-        let era: Era = [.camp,.village,.electric,.orbital,.kingdom][page.rawValue]
-        let tile = [7,8,14,21,World.fordTile][page.rawValue]
+        let era: Era = [.camp,.village,.electric,.orbital,.kingdom,.kingdom][page.rawValue]
+        let tile = [7,8,14,21,World.fordTile,4][page.rawValue]
         let view = Viewport(artWidth:1032,sky:0)
-        let world = World.showcase(era)
+        let world = World.showcase(era,homeland:page == .homeland ? .setouchi : nil)
         let center = World.center(tile)
         var input = SceneInput(time:2.4,light:Light(hour:24*center + (page == .desktop ? 8 : 0)))
         input.vehicle = center
         input.closeUp = true
         input.weather = page == .spells ? .rain : .clear
         input.groundOnly = true
+        if page == .homeland { input.ceremony = CeremonyFrame(.homecoming,age:4.4,tile:tile) }
         if page == .cinema {
             input.light = Light(hour:24*center+9)
             input.meeting = MeetingFrame(.ferry,age:6.72)
@@ -127,7 +136,7 @@ struct Handbook: View {
                 ForEach(HandbookChapter.allCases,id:\.rawValue) { page in
                     Button(page.label) { host.handbookChapter = page }
                         .buttonStyle(FlatButton(ink:chapter == page ? .paper : .script,
-                                                paper:chapter == page ? .script : .parchment,x:15,y:7))
+                                                paper:chapter == page ? .script : .parchment,x:10,y:7))
                 }
             }.padding(.bottom,14)
             HStack(spacing:0) {
@@ -145,6 +154,10 @@ struct Handbook: View {
                 row("先跟着镜头走","默认 1×，每 90 秒过一天。想快看六代文明，可以选「十分钟漫游」。手动拖动画面就能接过镜头。","自动取景",.tour)
                 row("认识一只羊","点居民、羊、牧羊犬或飞鸟，镜头就跟着它走。点小地图换个地方，也可以等铁路通车后直接随车。","找领头羊",.flock)
                 row(world.era < .steam ? "他们什么时候能造出火车？" : "蒸汽机是怎么造出来的？","工坊里能看研究条件、还差多少工时，以及哪天学会了哪门手艺。口粮告急或需要救火时，工匠得先去帮忙。","去工坊",.workshop)
+            case .homeland:
+                row("从「"+world.homeland.locality+"」出发","每一纪都会换一种风土。喜欢眼前的房子，就到「风土与变迁」里固定。点近景里的地名，和居民一起"+world.homeland.gathering+"。","去河岸",.gathering)
+                row("哪一天会有风波？","随时可能收到预警，快进也会减速。1× 下有 25 秒可从菜单栏或近景救援，0.5× 下有 50 秒。想安心看风景，可选「平静岁月」。","风土与变迁",.region)
+                row("找回失去的年代","遇灾可能倒退一两代，照着手稿重学更快。若开启新纪，卫星还会过境。编年史分开保留陨星和随机灾变的灾前存档。","翻编年史",.search)
             case .spells:
                 if world.disaster != nil {
                     row("等草木回来","地面还留着灰烬。用聚雨或生长加快复绿，然后等鸟、羊和下一批居民回来。","去河边聚雨",.riverside)
