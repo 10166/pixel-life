@@ -12,3 +12,7 @@ xcuserdata/
 *.p12
 *.mobileprovision
 *.provisionprofile
+
+# Local macOS app bundles and verification output
+build/
+.swiftpm/

@@ -1,0 +1,93 @@
+CONFIG ?= release
+COUNT ?= 100
+START ?= 0
+JOBS ?= 0
+FRAMES ?= 300
+BIN = $(shell swift build -c $(CONFIG) --show-bin-path)
+CHECK = "$(BIN)/PixelCheck"
+APP = build/一寸文明.app
+UNIVERSAL = --arch arm64 --arch x86_64 --scratch-path .build/Universal
+DIAGNOSTICS = smoke stress weather effects preview screening profile contrast lens guide journey soak standard
+
+.PHONY: app run lab compile test unit sweep epochs gallery bench compare icon project check-project verify \
+        ownership launch-check universal release film stories media report source $(DIAGNOSTICS)
+
+app: compile
+	bash Scripts/package.sh $(CONFIG)
+
+compile:
+	swift build -c $(CONFIG)
+
+run: app
+	open -g "$(APP)"
+
+lab: app
+	open -n "$(APP)" --args --lab-window
+
+test: compile
+	$(CHECK) --test
+
+unit:
+	bash Scripts/check-swift.sh
+
+sweep: compile
+	$(CHECK) --sweep $(COUNT)
+
+epochs:
+	swift run -c release EpochCheck "$(COUNT)" "$(START)" "$(JOBS)"
+
+gallery: compile
+	$(CHECK) --gallery build/Gallery
+
+media: gallery preview
+	bash Scripts/media.sh
+
+film: compile
+	$(CHECK) --film
+
+stories: compile
+	$(CHECK) --stories
+
+bench: compile
+	$(CHECK) --bench $(FRAMES)
+
+compare: compile
+	$(CHECK) --compare 4320
+
+icon: compile
+	$(CHECK) --icon
+	iconutil -c icns .build/AppIcon.iconset -o Resources/AppIcon.icns
+
+project:
+	python3 Scripts/stories.py
+	python3 Scripts/project.py
+
+check-project:
+	python3 Scripts/stories.py --check
+	python3 Scripts/project.py --check
+	plutil -lint PixelLife.xcodeproj/project.pbxproj Resources/Info.plist
+	xmllint --noout PixelLife.xcodeproj/xcshareddata/xcschemes/PixelLife.xcscheme
+
+launch-check: app
+	xcrun swift Scripts/launch-check.swift
+
+ownership: app
+	python3 Scripts/lock-check.py
+
+$(DIAGNOSTICS): app
+	bash Scripts/diagnose.sh $@
+
+verify: check-project test unit sweep epochs gallery screening preview effects ownership launch-check
+
+source:
+	python3 Scripts/source.py
+
+report:
+	python3 Scripts/report.py
+
+universal:
+	swift build -c release $(UNIVERSAL) --product PixelLife
+	bash Scripts/package.sh release "$$(swift build -c release $(UNIVERSAL) --show-bin-path)"
+
+release: universal
+	python3 Scripts/archive.py

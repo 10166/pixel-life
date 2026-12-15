@@ -1,0 +1,22 @@
+// swift-tools-version: 6.0
+import PackageDescription
+
+let package = Package(
+    name: "PixelLife",
+    platforms: [.macOS(.v14)],
+    products: [
+        .library(name: "WorldCore", targets: ["WorldCore"]),
+        .library(name: "PixelArt", targets: ["PixelArt"]),
+        .executable(name: "PixelLife", targets: ["PixelLife"]),
+        .executable(name: "PixelCheck", targets: ["PixelCheck"]),
+        .executable(name: "EpochCheck", targets: ["EpochCheck"])
+    ],
+    targets: [
+        .target(name: "WorldCore"),
+        .target(name: "PixelArt", dependencies: ["WorldCore"]),
+        .executableTarget(name: "PixelLife", dependencies: ["WorldCore", "PixelArt"]),
+        .executableTarget(name: "PixelCheck", dependencies: ["PixelArt", "WorldCore"]),
+        .executableTarget(name: "EpochCheck", dependencies: ["WorldCore"], path: "Tests/EpochCheck"),
+        .testTarget(name: "PixelLifeTests", dependencies: ["PixelArt", "WorldCore"])
+    ]
+)

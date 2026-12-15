@@ -1,0 +1,1946 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+
+	};
+	objectVersion = 56;
+	objects = {
+		646F1DCA7FCE0E83C420A63E = {
+			isa = PBXFileReference;
+			lastKnownFileType = "image.icns";
+			path = "Resources/AppIcon.icns";
+			sourceTree = "<group>";
+		};
+		14A0C01A60BBDEBE70DF76F5 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "text.plist.xml";
+			path = "Resources/Info.plist";
+			sourceTree = "<group>";
+		};
+		D1A8F284A2C6DAA1EF52A399 = {
+			isa = PBXGroup;
+			children = (646F1DCA7FCE0E83C420A63E, 14A0C01A60BBDEBE70DF76F5);
+			name = Resources;
+			sourceTree = "<group>";
+		};
+		002539A3AFD1F67FF7070FE3 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/WorldCore/BayLibrary.swift";
+			sourceTree = "<group>";
+		};
+		7F9CE0CE59F33E14D1778448 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/WorldCore/Chronicle.swift";
+			sourceTree = "<group>";
+		};
+		97F923870B306B1387ECEA46 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/WorldCore/Collection.swift";
+			sourceTree = "<group>";
+		};
+		EDBBBA8234554A78C6D1DA81 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/WorldCore/Customs.swift";
+			sourceTree = "<group>";
+		};
+		1D16AD681F09F4816FB76CD7 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/WorldCore/Development.swift";
+			sourceTree = "<group>";
+		};
+		63182B14BDD9AD968598C396 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/WorldCore/Families.swift";
+			sourceTree = "<group>";
+		};
+		D9E1125DAC000247E1158375 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/WorldCore/FamilyAlbum.swift";
+			sourceTree = "<group>";
+		};
+		A20243A8CFC1E30ED76EA324 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/WorldCore/Gestures.swift";
+			sourceTree = "<group>";
+		};
+		BD344E593F56AC0E19FADD84 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/WorldCore/Integrity.swift";
+			sourceTree = "<group>";
+		};
+		31EACF2226804B801E30CCAA = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/WorldCore/Intervention.swift";
+			sourceTree = "<group>";
+		};
+		59FD2612C256A52BDCC56C98 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/WorldCore/Market.swift";
+			sourceTree = "<group>";
+		};
+		4187655E356C341B6F88DC6D = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/WorldCore/Meetings.swift";
+			sourceTree = "<group>";
+		};
+		D8FFC74CA923304D92AD32C8 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/WorldCore/Pasture.swift";
+			sourceTree = "<group>";
+		};
+		58EEBFFAE03CE1FE2D3ADC6B = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/WorldCore/Residents.swift";
+			sourceTree = "<group>";
+		};
+		980032847DF893F11FF5DE39 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/WorldCore/RiverStory.swift";
+			sourceTree = "<group>";
+		};
+		A863266F538E291969AFEE5B = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/WorldCore/Riverbank.swift";
+			sourceTree = "<group>";
+		};
+		2D524E2037FBCFF205775081 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/WorldCore/SaveStore.swift";
+			sourceTree = "<group>";
+		};
+		B6FBF508B869B02411CAF05C = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/WorldCore/Seasons.swift";
+			sourceTree = "<group>";
+		};
+		3B476EB275EE5B91B82CA168 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/WorldCore/Settings.swift";
+			sourceTree = "<group>";
+		};
+		66D78D32BDE44165025FF09A = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/WorldCore/Settlement.swift";
+			sourceTree = "<group>";
+		};
+		B0D4EA0C6E6942C7D2FFB564 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/WorldCore/Simulation.swift";
+			sourceTree = "<group>";
+		};
+		739E0D59CF699D71AF320FF8 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/WorldCore/Soundtrack.swift";
+			sourceTree = "<group>";
+		};
+		0B3C25EA9F9E99AC575D4C72 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/WorldCore/Storybook.swift";
+			sourceTree = "<group>";
+		};
+		0397076BC651114ACE85AC35 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/WorldCore/Traditions.swift";
+			sourceTree = "<group>";
+		};
+		00C6DBF16F99083AE66A64CD = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/WorldCore/ValleySong.swift";
+			sourceTree = "<group>";
+		};
+		BD5413F6F788B7108DCDB56F = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/WorldCore/Workshop.swift";
+			sourceTree = "<group>";
+		};
+		309DB7C8CAA3F708D2194E34 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/WorldCore/World.swift";
+			sourceTree = "<group>";
+		};
+		21C56F54B4DCFE4C3F54D2AE = {
+			isa = PBXGroup;
+			children = (002539A3AFD1F67FF7070FE3, 7F9CE0CE59F33E14D1778448, 97F923870B306B1387ECEA46, EDBBBA8234554A78C6D1DA81, 1D16AD681F09F4816FB76CD7, 63182B14BDD9AD968598C396, D9E1125DAC000247E1158375, A20243A8CFC1E30ED76EA324, BD344E593F56AC0E19FADD84, 31EACF2226804B801E30CCAA, 59FD2612C256A52BDCC56C98, 4187655E356C341B6F88DC6D, D8FFC74CA923304D92AD32C8, 58EEBFFAE03CE1FE2D3ADC6B, 980032847DF893F11FF5DE39, A863266F538E291969AFEE5B, 2D524E2037FBCFF205775081, B6FBF508B869B02411CAF05C, 3B476EB275EE5B91B82CA168, 66D78D32BDE44165025FF09A, B0D4EA0C6E6942C7D2FFB564, 739E0D59CF699D71AF320FF8, 0B3C25EA9F9E99AC575D4C72, 0397076BC651114ACE85AC35, 00C6DBF16F99083AE66A64CD, BD5413F6F788B7108DCDB56F, 309DB7C8CAA3F708D2194E34);
+			name = WorldCore;
+			sourceTree = "<group>";
+		};
+		47BE0BE0185B8C5BF5F1545D = {
+			isa = PBXBuildFile;
+			fileRef = 002539A3AFD1F67FF7070FE3;
+		};
+		29A9569DA56DD25DEEF23A8F = {
+			isa = PBXBuildFile;
+			fileRef = 7F9CE0CE59F33E14D1778448;
+		};
+		B91236709B0AF3F99773E905 = {
+			isa = PBXBuildFile;
+			fileRef = 97F923870B306B1387ECEA46;
+		};
+		49B91563F01E4A787ACABC67 = {
+			isa = PBXBuildFile;
+			fileRef = EDBBBA8234554A78C6D1DA81;
+		};
+		7504ACAABDB0DE391D1C57DC = {
+			isa = PBXBuildFile;
+			fileRef = 1D16AD681F09F4816FB76CD7;
+		};
+		2CC7FF7A557DD13DF44B804B = {
+			isa = PBXBuildFile;
+			fileRef = 63182B14BDD9AD968598C396;
+		};
+		AB334785E1EDA467D2B58AFA = {
+			isa = PBXBuildFile;
+			fileRef = D9E1125DAC000247E1158375;
+		};
+		645B0523DAF534A4DBCE1019 = {
+			isa = PBXBuildFile;
+			fileRef = A20243A8CFC1E30ED76EA324;
+		};
+		0E0EE4B7EDD4708AD47CAFA9 = {
+			isa = PBXBuildFile;
+			fileRef = BD344E593F56AC0E19FADD84;
+		};
+		52D8209EC51649DAAFDD4D59 = {
+			isa = PBXBuildFile;
+			fileRef = 31EACF2226804B801E30CCAA;
+		};
+		5CDE096020BC1EC688D464EE = {
+			isa = PBXBuildFile;
+			fileRef = 59FD2612C256A52BDCC56C98;
+		};
+		602E8000E11F02A29B358DE9 = {
+			isa = PBXBuildFile;
+			fileRef = 4187655E356C341B6F88DC6D;
+		};
+		6D97DD875E358C6FD8E8DFCC = {
+			isa = PBXBuildFile;
+			fileRef = D8FFC74CA923304D92AD32C8;
+		};
+		56405334D31292193043D0DB = {
+			isa = PBXBuildFile;
+			fileRef = 58EEBFFAE03CE1FE2D3ADC6B;
+		};
+		D87ED576AAAA9E0BAAE69285 = {
+			isa = PBXBuildFile;
+			fileRef = 980032847DF893F11FF5DE39;
+		};
+		F4498794C899CFEC5D8B36D5 = {
+			isa = PBXBuildFile;
+			fileRef = A863266F538E291969AFEE5B;
+		};
+		FBD07332B0BFABF76BB17DA7 = {
+			isa = PBXBuildFile;
+			fileRef = 2D524E2037FBCFF205775081;
+		};
+		B05BD9D661EF849544558419 = {
+			isa = PBXBuildFile;
+			fileRef = B6FBF508B869B02411CAF05C;
+		};
+		EEE18CA0C2863267E0F9A4CB = {
+			isa = PBXBuildFile;
+			fileRef = 3B476EB275EE5B91B82CA168;
+		};
+		DEAE2AC6B3C2957B563330AE = {
+			isa = PBXBuildFile;
+			fileRef = 66D78D32BDE44165025FF09A;
+		};
+		0EEB777FAACDA70AE4BE3CCA = {
+			isa = PBXBuildFile;
+			fileRef = B0D4EA0C6E6942C7D2FFB564;
+		};
+		1988FFC5E390EB61A500C7D7 = {
+			isa = PBXBuildFile;
+			fileRef = 739E0D59CF699D71AF320FF8;
+		};
+		44522A26298F24514BC9DB0F = {
+			isa = PBXBuildFile;
+			fileRef = 0B3C25EA9F9E99AC575D4C72;
+		};
+		BA62DEB682DAE14E5CD5189B = {
+			isa = PBXBuildFile;
+			fileRef = 0397076BC651114ACE85AC35;
+		};
+		0D4C916B0A287E00E46A090E = {
+			isa = PBXBuildFile;
+			fileRef = 00C6DBF16F99083AE66A64CD;
+		};
+		BADD6F27C6043A1DA45018E2 = {
+			isa = PBXBuildFile;
+			fileRef = BD5413F6F788B7108DCDB56F;
+		};
+		906E90C9F29EB6A93293BF80 = {
+			isa = PBXBuildFile;
+			fileRef = 309DB7C8CAA3F708D2194E34;
+		};
+		91A9BDB7C3D65D0984055B0F = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (47BE0BE0185B8C5BF5F1545D, 29A9569DA56DD25DEEF23A8F, B91236709B0AF3F99773E905, 49B91563F01E4A787ACABC67, 7504ACAABDB0DE391D1C57DC, 2CC7FF7A557DD13DF44B804B, AB334785E1EDA467D2B58AFA, 645B0523DAF534A4DBCE1019, 0E0EE4B7EDD4708AD47CAFA9, 52D8209EC51649DAAFDD4D59, 5CDE096020BC1EC688D464EE, 602E8000E11F02A29B358DE9, 6D97DD875E358C6FD8E8DFCC, 56405334D31292193043D0DB, D87ED576AAAA9E0BAAE69285, F4498794C899CFEC5D8B36D5, FBD07332B0BFABF76BB17DA7, B05BD9D661EF849544558419, EEE18CA0C2863267E0F9A4CB, DEAE2AC6B3C2957B563330AE, 0EEB777FAACDA70AE4BE3CCA, 1988FFC5E390EB61A500C7D7, 44522A26298F24514BC9DB0F, BA62DEB682DAE14E5CD5189B, 0D4C916B0A287E00E46A090E, BADD6F27C6043A1DA45018E2, 906E90C9F29EB6A93293BF80);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DFF3D3B0EC70FD6BF52FE5DF = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E2EB7CD20CDE1270E2D77EF9 = {
+			isa = PBXFileReference;
+			explicitFileType = "archive.ar";
+			includeInIndex = 0;
+			path = "libWorldCore.a";
+			sourceTree = "BUILT_PRODUCTS_DIR";
+		};
+		5E1800BF1CB768AA8E8D97CE = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = WorldCore;
+				PRODUCT_MODULE_NAME = WorldCore;
+				SWIFT_VERSION = "6.0";
+				CODE_SIGN_IDENTITY = "-";
+				DEFINES_MODULE = YES;
+				SKIP_INSTALL = YES;
+				SWIFT_INSTALL_OBJC_HEADER = NO;
+			};
+			name = Debug;
+		};
+		703700010D5F43EFF9BDB7DB = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = WorldCore;
+				PRODUCT_MODULE_NAME = WorldCore;
+				SWIFT_VERSION = "6.0";
+				CODE_SIGN_IDENTITY = "-";
+				DEFINES_MODULE = YES;
+				SKIP_INSTALL = YES;
+				SWIFT_INSTALL_OBJC_HEADER = NO;
+			};
+			name = Release;
+		};
+		741E17DD9ABBDDE649CDC345 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (5E1800BF1CB768AA8E8D97CE, 703700010D5F43EFF9BDB7DB);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		36211F5ECDFB15595FE60D61 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 741E17DD9ABBDDE649CDC345;
+			buildPhases = (91A9BDB7C3D65D0984055B0F, DFF3D3B0EC70FD6BF52FE5DF);
+			buildRules = ();
+			dependencies = ();
+			name = WorldCore;
+			productName = WorldCore;
+			productReference = E2EB7CD20CDE1270E2D77EF9;
+			productType = "com.apple.product-type.library.static";
+		};
+		E320DDC4C9D69936A29187FD = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Aftermath.swift";
+			sourceTree = "<group>";
+		};
+		4194D1FECB945D142F053417 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Architecture.swift";
+			sourceTree = "<group>";
+		};
+		82040F91E231B5F8ABA585A4 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/BirdFlight.swift";
+			sourceTree = "<group>";
+		};
+		8916D4868AFA95F160D8F8B2 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Ceremonies.swift";
+			sourceTree = "<group>";
+		};
+		D79E423A92E7093F58D62FAE = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Characters.swift";
+			sourceTree = "<group>";
+		};
+		FA9270488ABE32328FBA3A06 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Crossings.swift";
+			sourceTree = "<group>";
+		};
+		E5098167B8A60DB44F36292A = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Districts.swift";
+			sourceTree = "<group>";
+		};
+		E3052F0745F186CB8EB8B114 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/EdgeMap.swift";
+			sourceTree = "<group>";
+		};
+		18A34054835DFAC9D9E45C15 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Emblem.swift";
+			sourceTree = "<group>";
+		};
+		4048509C2960CA4F05727E9D = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Farms.swift";
+			sourceTree = "<group>";
+		};
+		AE36DF1B0366219B87F29A02 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/FilmEncoder.swift";
+			sourceTree = "<group>";
+		};
+		A2D4A87C39DDD55F4D533F88 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/FilmSound.swift";
+			sourceTree = "<group>";
+		};
+		D4287F570AC4F10BEAE9CEA2 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Foundry.swift";
+			sourceTree = "<group>";
+		};
+		CC242B8E56B68E7B3F8DDC65 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/HearthStories.swift";
+			sourceTree = "<group>";
+		};
+		CF4F8FEEB5C0B15C1F9021D8 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/HouseCache.swift";
+			sourceTree = "<group>";
+		};
+		5809E58DD4F02B58F227F889 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/KeepsakeArt.swift";
+			sourceTree = "<group>";
+		};
+		6DFA92C17C1345A53829CEDF = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Kingdom.swift";
+			sourceTree = "<group>";
+		};
+		DCB80810A6BE855501FCCA75 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Landscape.swift";
+			sourceTree = "<group>";
+		};
+		CD2472221F61175E6322C28D = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/LensProjection.swift";
+			sourceTree = "<group>";
+		};
+		D3A718ED4437F5D2F8DBCE31 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Life.swift";
+			sourceTree = "<group>";
+		};
+		137FA711C8EF55E15E1EA173 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/MarketStall.swift";
+			sourceTree = "<group>";
+		};
+		41A01946E329F63E22E2D281 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/MeetingScenes.swift";
+			sourceTree = "<group>";
+		};
+		2FAAF3B7552CF0676CA13FC3 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Metropolis.swift";
+			sourceTree = "<group>";
+		};
+		FD4AC724A1E60109CA814533 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/OldTown.swift";
+			sourceTree = "<group>";
+		};
+		81C426024DBB0B00278B443F = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Palette.swift";
+			sourceTree = "<group>";
+		};
+		C1340C53AA7EEED972EEDFBE = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Playback.swift";
+			sourceTree = "<group>";
+		};
+		78F129A747F360BEDDD4F9A5 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Rail.swift";
+			sourceTree = "<group>";
+		};
+		9C259CD43CF32BCB4BA2B399 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Raster.swift";
+			sourceTree = "<group>";
+		};
+		5BE4583E71976CE3DAC22032 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Renewal.swift";
+			sourceTree = "<group>";
+		};
+		C163A8D5F99A7F540D9C9622 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Retelling.swift";
+			sourceTree = "<group>";
+		};
+		719A84FF73023F0F6C1694AC = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/RiverFilm.swift";
+			sourceTree = "<group>";
+		};
+		A95CD2C21A057AA38B43A759 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/RiverTour.swift";
+			sourceTree = "<group>";
+		};
+		5DBC704EFB2BA01B2ACED6B5 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Riverside.swift";
+			sourceTree = "<group>";
+		};
+		FE5332BB455E5B7F10FBCE88 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Sheepdog.swift";
+			sourceTree = "<group>";
+		};
+		8BF5FF8FAC7932EAE5115174 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Sky.swift";
+			sourceTree = "<group>";
+		};
+		7126BBBC07A529AA27FF862D = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Spaceport.swift";
+			sourceTree = "<group>";
+		};
+		774054A6AB8F1D742F1DE137 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/SpellEchoes.swift";
+			sourceTree = "<group>";
+		};
+		38499C5E2D0C89AF049C8843 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Station.swift";
+			sourceTree = "<group>";
+		};
+		4D50C1F02E0C5955247F8721 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Steppe.swift";
+			sourceTree = "<group>";
+		};
+		A5F2C25DCDF61B4FCDBA3B15 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/StreetLayout.swift";
+			sourceTree = "<group>";
+		};
+		932F3CFF147C05268E80553F = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/StreetMusic.swift";
+			sourceTree = "<group>";
+		};
+		5582B74691B9B911631E6DF0 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Strip.swift";
+			sourceTree = "<group>";
+		};
+		BD3C8EAB54BFABD1B460478D = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Trades.swift";
+			sourceTree = "<group>";
+		};
+		92B67A91CE84DDA3C9EEFBFD = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Transport.swift";
+			sourceTree = "<group>";
+		};
+		2A04FC99AE239DE73CEDFBD4 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Vignette.swift";
+			sourceTree = "<group>";
+		};
+		EA5559BADA4463C7EEA52856 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/VillageFairs.swift";
+			sourceTree = "<group>";
+		};
+		77EFE53EBC639BCE2544341A = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Weather.swift";
+			sourceTree = "<group>";
+		};
+		D22BB22784DFB1F9377049B5 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelArt/Witness.swift";
+			sourceTree = "<group>";
+		};
+		2B02C061140410A188D54FD2 = {
+			isa = PBXGroup;
+			children = (E320DDC4C9D69936A29187FD, 4194D1FECB945D142F053417, 82040F91E231B5F8ABA585A4, 8916D4868AFA95F160D8F8B2, D79E423A92E7093F58D62FAE, FA9270488ABE32328FBA3A06, E5098167B8A60DB44F36292A, E3052F0745F186CB8EB8B114, 18A34054835DFAC9D9E45C15, 4048509C2960CA4F05727E9D, AE36DF1B0366219B87F29A02, A2D4A87C39DDD55F4D533F88, D4287F570AC4F10BEAE9CEA2, CC242B8E56B68E7B3F8DDC65, CF4F8FEEB5C0B15C1F9021D8, 5809E58DD4F02B58F227F889, 6DFA92C17C1345A53829CEDF, DCB80810A6BE855501FCCA75, CD2472221F61175E6322C28D, D3A718ED4437F5D2F8DBCE31, 137FA711C8EF55E15E1EA173, 41A01946E329F63E22E2D281, 2FAAF3B7552CF0676CA13FC3, FD4AC724A1E60109CA814533, 81C426024DBB0B00278B443F, C1340C53AA7EEED972EEDFBE, 78F129A747F360BEDDD4F9A5, 9C259CD43CF32BCB4BA2B399, 5BE4583E71976CE3DAC22032, C163A8D5F99A7F540D9C9622, 719A84FF73023F0F6C1694AC, A95CD2C21A057AA38B43A759, 5DBC704EFB2BA01B2ACED6B5, FE5332BB455E5B7F10FBCE88, 8BF5FF8FAC7932EAE5115174, 7126BBBC07A529AA27FF862D, 774054A6AB8F1D742F1DE137, 38499C5E2D0C89AF049C8843, 4D50C1F02E0C5955247F8721, A5F2C25DCDF61B4FCDBA3B15, 932F3CFF147C05268E80553F, 5582B74691B9B911631E6DF0, BD3C8EAB54BFABD1B460478D, 92B67A91CE84DDA3C9EEFBFD, 2A04FC99AE239DE73CEDFBD4, EA5559BADA4463C7EEA52856, 77EFE53EBC639BCE2544341A, D22BB22784DFB1F9377049B5);
+			name = PixelArt;
+			sourceTree = "<group>";
+		};
+		202DB1FA7A1C79547C76E355 = {
+			isa = PBXBuildFile;
+			fileRef = E320DDC4C9D69936A29187FD;
+		};
+		AE39A67D51EC635169AE4ABB = {
+			isa = PBXBuildFile;
+			fileRef = 4194D1FECB945D142F053417;
+		};
+		E5FDF80EE29EAD17C74368FF = {
+			isa = PBXBuildFile;
+			fileRef = 82040F91E231B5F8ABA585A4;
+		};
+		26B550A41A5EDFA70A0E2F89 = {
+			isa = PBXBuildFile;
+			fileRef = 8916D4868AFA95F160D8F8B2;
+		};
+		82187495D9EBBBA23392DFAB = {
+			isa = PBXBuildFile;
+			fileRef = D79E423A92E7093F58D62FAE;
+		};
+		0C615C2C734F2F6EDBED3398 = {
+			isa = PBXBuildFile;
+			fileRef = FA9270488ABE32328FBA3A06;
+		};
+		98E5ED2423CE5CB6CC063F39 = {
+			isa = PBXBuildFile;
+			fileRef = E5098167B8A60DB44F36292A;
+		};
+		8136503D57A68ABC4D5F6C47 = {
+			isa = PBXBuildFile;
+			fileRef = E3052F0745F186CB8EB8B114;
+		};
+		8AD863259EAF4DF7ABFCC6A6 = {
+			isa = PBXBuildFile;
+			fileRef = 18A34054835DFAC9D9E45C15;
+		};
+		EBEA99A758C36C48C660814E = {
+			isa = PBXBuildFile;
+			fileRef = 4048509C2960CA4F05727E9D;
+		};
+		36EF6A2DB69CEFD031668DF7 = {
+			isa = PBXBuildFile;
+			fileRef = AE36DF1B0366219B87F29A02;
+		};
+		DD1E3D57DB66DD74D072A19F = {
+			isa = PBXBuildFile;
+			fileRef = A2D4A87C39DDD55F4D533F88;
+		};
+		AD0BF968BC1B566B0DE9EB8D = {
+			isa = PBXBuildFile;
+			fileRef = D4287F570AC4F10BEAE9CEA2;
+		};
+		D37A331F6EDCCAF723E1B2FB = {
+			isa = PBXBuildFile;
+			fileRef = CC242B8E56B68E7B3F8DDC65;
+		};
+		610609D63AE3CF86E77BA287 = {
+			isa = PBXBuildFile;
+			fileRef = CF4F8FEEB5C0B15C1F9021D8;
+		};
+		7007F5D204E971121337C23E = {
+			isa = PBXBuildFile;
+			fileRef = 5809E58DD4F02B58F227F889;
+		};
+		2D3CEFA27255144D2CEB8B4C = {
+			isa = PBXBuildFile;
+			fileRef = 6DFA92C17C1345A53829CEDF;
+		};
+		16A57C496059156F2B14CAA2 = {
+			isa = PBXBuildFile;
+			fileRef = DCB80810A6BE855501FCCA75;
+		};
+		817FBA800D68D1D10945C1AA = {
+			isa = PBXBuildFile;
+			fileRef = CD2472221F61175E6322C28D;
+		};
+		A539E3DB805B87B63D2B033E = {
+			isa = PBXBuildFile;
+			fileRef = D3A718ED4437F5D2F8DBCE31;
+		};
+		DFAB666790AE7F26544C4FF3 = {
+			isa = PBXBuildFile;
+			fileRef = 137FA711C8EF55E15E1EA173;
+		};
+		7FC6B5E77C915BEF1C503986 = {
+			isa = PBXBuildFile;
+			fileRef = 41A01946E329F63E22E2D281;
+		};
+		A9524E65C7D3FB9E4BCDE7EC = {
+			isa = PBXBuildFile;
+			fileRef = 2FAAF3B7552CF0676CA13FC3;
+		};
+		977836E67CFC38E7459D000E = {
+			isa = PBXBuildFile;
+			fileRef = FD4AC724A1E60109CA814533;
+		};
+		7CCFE15FFD5D97591E58506C = {
+			isa = PBXBuildFile;
+			fileRef = 81C426024DBB0B00278B443F;
+		};
+		7213D5E6D142764D09DC73B1 = {
+			isa = PBXBuildFile;
+			fileRef = C1340C53AA7EEED972EEDFBE;
+		};
+		07181BDA143C52EE5F895207 = {
+			isa = PBXBuildFile;
+			fileRef = 78F129A747F360BEDDD4F9A5;
+		};
+		0B3B1024989E323C3B1FD22A = {
+			isa = PBXBuildFile;
+			fileRef = 9C259CD43CF32BCB4BA2B399;
+		};
+		4FD809D2007E394FAA1E02E5 = {
+			isa = PBXBuildFile;
+			fileRef = 5BE4583E71976CE3DAC22032;
+		};
+		B85C4B2EE4C0C5836F672005 = {
+			isa = PBXBuildFile;
+			fileRef = C163A8D5F99A7F540D9C9622;
+		};
+		E29E2D1ACE09F85A3508E113 = {
+			isa = PBXBuildFile;
+			fileRef = 719A84FF73023F0F6C1694AC;
+		};
+		D8A4729F4E230AA6DB38D846 = {
+			isa = PBXBuildFile;
+			fileRef = A95CD2C21A057AA38B43A759;
+		};
+		424252E6D7E08F123DE75532 = {
+			isa = PBXBuildFile;
+			fileRef = 5DBC704EFB2BA01B2ACED6B5;
+		};
+		DE970338B0046FB236366132 = {
+			isa = PBXBuildFile;
+			fileRef = FE5332BB455E5B7F10FBCE88;
+		};
+		B4F00F92166425B7A0C8B304 = {
+			isa = PBXBuildFile;
+			fileRef = 8BF5FF8FAC7932EAE5115174;
+		};
+		B187F607D5417C4A1CF531AD = {
+			isa = PBXBuildFile;
+			fileRef = 7126BBBC07A529AA27FF862D;
+		};
+		445D6BBA26275D562B1FDD9B = {
+			isa = PBXBuildFile;
+			fileRef = 774054A6AB8F1D742F1DE137;
+		};
+		94E0E905768E9E0A8B20A85F = {
+			isa = PBXBuildFile;
+			fileRef = 38499C5E2D0C89AF049C8843;
+		};
+		8CBA18BBF44E918B124E3DBE = {
+			isa = PBXBuildFile;
+			fileRef = 4D50C1F02E0C5955247F8721;
+		};
+		40D7FC79120F9A2BD7803C57 = {
+			isa = PBXBuildFile;
+			fileRef = A5F2C25DCDF61B4FCDBA3B15;
+		};
+		9B23F18C98836F0F81C3F265 = {
+			isa = PBXBuildFile;
+			fileRef = 932F3CFF147C05268E80553F;
+		};
+		05AB0B7CFEAB4F6893117935 = {
+			isa = PBXBuildFile;
+			fileRef = 5582B74691B9B911631E6DF0;
+		};
+		90CB73ADDC262F4CF2587FB8 = {
+			isa = PBXBuildFile;
+			fileRef = BD3C8EAB54BFABD1B460478D;
+		};
+		5D24A1F4A586274293116046 = {
+			isa = PBXBuildFile;
+			fileRef = 92B67A91CE84DDA3C9EEFBFD;
+		};
+		7391175EBD9C32B554A12161 = {
+			isa = PBXBuildFile;
+			fileRef = 2A04FC99AE239DE73CEDFBD4;
+		};
+		F22A8FFF48A980A436486459 = {
+			isa = PBXBuildFile;
+			fileRef = EA5559BADA4463C7EEA52856;
+		};
+		555B180BFB7A15971086C522 = {
+			isa = PBXBuildFile;
+			fileRef = 77EFE53EBC639BCE2544341A;
+		};
+		03197167F87FDA40CE10E110 = {
+			isa = PBXBuildFile;
+			fileRef = D22BB22784DFB1F9377049B5;
+		};
+		FFAB2571C03F8D13BDE4BF0A = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (202DB1FA7A1C79547C76E355, AE39A67D51EC635169AE4ABB, E5FDF80EE29EAD17C74368FF, 26B550A41A5EDFA70A0E2F89, 82187495D9EBBBA23392DFAB, 0C615C2C734F2F6EDBED3398, 98E5ED2423CE5CB6CC063F39, 8136503D57A68ABC4D5F6C47, 8AD863259EAF4DF7ABFCC6A6, EBEA99A758C36C48C660814E, 36EF6A2DB69CEFD031668DF7, DD1E3D57DB66DD74D072A19F, AD0BF968BC1B566B0DE9EB8D, D37A331F6EDCCAF723E1B2FB, 610609D63AE3CF86E77BA287, 7007F5D204E971121337C23E, 2D3CEFA27255144D2CEB8B4C, 16A57C496059156F2B14CAA2, 817FBA800D68D1D10945C1AA, A539E3DB805B87B63D2B033E, DFAB666790AE7F26544C4FF3, 7FC6B5E77C915BEF1C503986, A9524E65C7D3FB9E4BCDE7EC, 977836E67CFC38E7459D000E, 7CCFE15FFD5D97591E58506C, 7213D5E6D142764D09DC73B1, 07181BDA143C52EE5F895207, 0B3B1024989E323C3B1FD22A, 4FD809D2007E394FAA1E02E5, B85C4B2EE4C0C5836F672005, E29E2D1ACE09F85A3508E113, D8A4729F4E230AA6DB38D846, 424252E6D7E08F123DE75532, DE970338B0046FB236366132, B4F00F92166425B7A0C8B304, B187F607D5417C4A1CF531AD, 445D6BBA26275D562B1FDD9B, 94E0E905768E9E0A8B20A85F, 8CBA18BBF44E918B124E3DBE, 40D7FC79120F9A2BD7803C57, 9B23F18C98836F0F81C3F265, 05AB0B7CFEAB4F6893117935, 90CB73ADDC262F4CF2587FB8, 5D24A1F4A586274293116046, 7391175EBD9C32B554A12161, F22A8FFF48A980A436486459, 555B180BFB7A15971086C522, 03197167F87FDA40CE10E110);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F1FD895D57C7CD6B9F469DF1 = {
+			isa = PBXBuildFile;
+			fileRef = E2EB7CD20CDE1270E2D77EF9;
+		};
+		6FB3C166D11BDB39FF81BD7C = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (F1FD895D57C7CD6B9F469DF1);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		113B38DC9BA0C387FFE647E2 = {
+			isa = PBXFileReference;
+			explicitFileType = "archive.ar";
+			includeInIndex = 0;
+			path = "libPixelArt.a";
+			sourceTree = "BUILT_PRODUCTS_DIR";
+		};
+		3C6975BA3A5D008F223C43A0 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = PixelArt;
+				PRODUCT_MODULE_NAME = PixelArt;
+				SWIFT_VERSION = "6.0";
+				CODE_SIGN_IDENTITY = "-";
+				DEFINES_MODULE = YES;
+				SKIP_INSTALL = YES;
+				SWIFT_INSTALL_OBJC_HEADER = NO;
+			};
+			name = Debug;
+		};
+		966C9F37E529B838A19DCDC3 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = PixelArt;
+				PRODUCT_MODULE_NAME = PixelArt;
+				SWIFT_VERSION = "6.0";
+				CODE_SIGN_IDENTITY = "-";
+				DEFINES_MODULE = YES;
+				SKIP_INSTALL = YES;
+				SWIFT_INSTALL_OBJC_HEADER = NO;
+			};
+			name = Release;
+		};
+		231A5F2DC3B9E3954294223B = {
+			isa = XCConfigurationList;
+			buildConfigurations = (3C6975BA3A5D008F223C43A0, 966C9F37E529B838A19DCDC3);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AEF6EB40F99950832603CD9B = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B4005B835BD9CBB3E2E7B6D3;
+			proxyType = 1;
+			remoteGlobalIDString = 36211F5ECDFB15595FE60D61;
+			remoteInfo = WorldCore;
+		};
+		699C8A0ED7F18D5FC0433F55 = {
+			isa = PBXTargetDependency;
+			target = 36211F5ECDFB15595FE60D61;
+			targetProxy = AEF6EB40F99950832603CD9B;
+		};
+		CBC639EC331CF9853D5CA8F1 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 231A5F2DC3B9E3954294223B;
+			buildPhases = (FFAB2571C03F8D13BDE4BF0A, 6FB3C166D11BDB39FF81BD7C);
+			buildRules = ();
+			dependencies = (699C8A0ED7F18D5FC0433F55);
+			name = PixelArt;
+			productName = PixelArt;
+			productReference = 113B38DC9BA0C387FFE647E2;
+			productType = "com.apple.product-type.library.static";
+		};
+		26AE54BD4E86E1806C19A733 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/Aiming.swift";
+			sourceTree = "<group>";
+		};
+		930AA4188BF7BC637E786C6A = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/AlbumPage.swift";
+			sourceTree = "<group>";
+		};
+		DA982D7C62857085B8F0BB91 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/App.swift";
+			sourceTree = "<group>";
+		};
+		D77F9365B55C210B86724612 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/Atmosphere.swift";
+			sourceTree = "<group>";
+		};
+		BF34CA30BD8C9DA49630928F = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/BayPage.swift";
+			sourceTree = "<group>";
+		};
+		004BED7EA6AED01FC682CCDB = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/Birdwatch.swift";
+			sourceTree = "<group>";
+		};
+		8569B9095E2143A74629190D = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/CabinetPage.swift";
+			sourceTree = "<group>";
+		};
+		BBD5135F3B5BB545DD5DC20C = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/Commands.swift";
+			sourceTree = "<group>";
+		};
+		94C73EFE5AAF1FCA7BA26FFF = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/Comparison.swift";
+			sourceTree = "<group>";
+		};
+		6D0AB325D530D3DF0DAE17AF = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/Cues.swift";
+			sourceTree = "<group>";
+		};
+		1F6FE0392DC784640033CEBC = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/Desktop.swift";
+			sourceTree = "<group>";
+		};
+		BCACBF69F5171552DF8F32BE = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/DesktopChecks.swift";
+			sourceTree = "<group>";
+		};
+		DC0730E524A0E3320A816EEB = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/Diagnostics.swift";
+			sourceTree = "<group>";
+		};
+		4EF752F01B6AC94546125FB6 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/Duet.swift";
+			sourceTree = "<group>";
+		};
+		448FC89AF73B6DD74DC61117 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/EffectChecks.swift";
+			sourceTree = "<group>";
+		};
+		B4A40CBD60C81634E1D70831 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/FilmExport.swift";
+			sourceTree = "<group>";
+		};
+		CB6484302A1F7AB8A3F7801A = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/FrameSurfaces.swift";
+			sourceTree = "<group>";
+		};
+		B1642B112AE2796B1AFDE70F = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/Handbook.swift";
+			sourceTree = "<group>";
+		};
+		C5C8203B9C1D0F1FFA3DACDC = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/HistoryPages.swift";
+			sourceTree = "<group>";
+		};
+		0073DFF6735E7FB7220E6D15 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/Host.swift";
+			sourceTree = "<group>";
+		};
+		9862FCBEB93989239DE245C6 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/Journey.swift";
+			sourceTree = "<group>";
+		};
+		129074DBF1960A0000F2D5CA = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/Loop.swift";
+			sourceTree = "<group>";
+		};
+		6F569D7D3144E29CE13A2C73 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/MarketView.swift";
+			sourceTree = "<group>";
+		};
+		18C5B2DCB70F5942BD6A747C = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/MeetingPage.swift";
+			sourceTree = "<group>";
+		};
+		529A97A439C8C90432118AA3 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/MemoryReel.swift";
+			sourceTree = "<group>";
+		};
+		907279C4C912AC8AA7A39325 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/Menu.swift";
+			sourceTree = "<group>";
+		};
+		7A3BD4375F72D2CFDAEF1732 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/MetalContours.swift";
+			sourceTree = "<group>";
+		};
+		40045488DCA03068C845C3D2 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/Observatory.swift";
+			sourceTree = "<group>";
+		};
+		9441ADF80A4B1A7EAB49E0AC = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/PastureView.swift";
+			sourceTree = "<group>";
+		};
+		8DF08AFD6BCBBE71EE130A87 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/Postcard.swift";
+			sourceTree = "<group>";
+		};
+		CAC4926F91F673CD5CAF6209 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/RideView.swift";
+			sourceTree = "<group>";
+		};
+		C78A5BECC595A4F085A81D27 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/Screening.swift";
+			sourceTree = "<group>";
+		};
+		1CBEEF60D56E27BBEF0BB203 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/SensorChecks.swift";
+			sourceTree = "<group>";
+		};
+		9AE897E9C7E63C83DF300476 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/SettingsPage.swift";
+			sourceTree = "<group>";
+		};
+		92941745A5DD0E281EBCC6B8 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/Shortcuts.swift";
+			sourceTree = "<group>";
+		};
+		408082CA4111F0BC14722F26 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/SoundBox.swift";
+			sourceTree = "<group>";
+		};
+		9DCDE58CBBC182CC3FF9D9EA = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/Spectacle.swift";
+			sourceTree = "<group>";
+		};
+		0B08B35DDFAD105CEBEA4F3C = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/Studio.swift";
+			sourceTree = "<group>";
+		};
+		F2224B377CDDDB6AFB4B2CE5 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/SystemRhythm.swift";
+			sourceTree = "<group>";
+		};
+		FBC1641E35825340EA691756 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/TimeDial.swift";
+			sourceTree = "<group>";
+		};
+		78AA5155BC7E053B7FB3E3A2 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/TourView.swift";
+			sourceTree = "<group>";
+		};
+		271F7AC144A0D3A4807230C0 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/Viewport.swift";
+			sourceTree = "<group>";
+		};
+		68F364F3008EADE89426ADE8 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/WeatherFeed.swift";
+			sourceTree = "<group>";
+		};
+		DF596D52EF8352B4678AF4F8 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/WorkshopPage.swift";
+			sourceTree = "<group>";
+		};
+		9DC0EFC97AF2E27192916E92 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/WriterLease.swift";
+			sourceTree = "<group>";
+		};
+		C5C4D851C3F6D19E0CD7AD3F = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelLife/Writing.swift";
+			sourceTree = "<group>";
+		};
+		5714E961F87B3BD88F6CE03C = {
+			isa = PBXGroup;
+			children = (26AE54BD4E86E1806C19A733, 930AA4188BF7BC637E786C6A, DA982D7C62857085B8F0BB91, D77F9365B55C210B86724612, BF34CA30BD8C9DA49630928F, 004BED7EA6AED01FC682CCDB, 8569B9095E2143A74629190D, BBD5135F3B5BB545DD5DC20C, 94C73EFE5AAF1FCA7BA26FFF, 6D0AB325D530D3DF0DAE17AF, 1F6FE0392DC784640033CEBC, BCACBF69F5171552DF8F32BE, DC0730E524A0E3320A816EEB, 4EF752F01B6AC94546125FB6, 448FC89AF73B6DD74DC61117, B4A40CBD60C81634E1D70831, CB6484302A1F7AB8A3F7801A, B1642B112AE2796B1AFDE70F, C5C8203B9C1D0F1FFA3DACDC, 0073DFF6735E7FB7220E6D15, 9862FCBEB93989239DE245C6, 129074DBF1960A0000F2D5CA, 6F569D7D3144E29CE13A2C73, 18C5B2DCB70F5942BD6A747C, 529A97A439C8C90432118AA3, 907279C4C912AC8AA7A39325, 7A3BD4375F72D2CFDAEF1732, 40045488DCA03068C845C3D2, 9441ADF80A4B1A7EAB49E0AC, 8DF08AFD6BCBBE71EE130A87, CAC4926F91F673CD5CAF6209, C78A5BECC595A4F085A81D27, 1CBEEF60D56E27BBEF0BB203, 9AE897E9C7E63C83DF300476, 92941745A5DD0E281EBCC6B8, 408082CA4111F0BC14722F26, 9DCDE58CBBC182CC3FF9D9EA, 0B08B35DDFAD105CEBEA4F3C, F2224B377CDDDB6AFB4B2CE5, FBC1641E35825340EA691756, 78AA5155BC7E053B7FB3E3A2, 271F7AC144A0D3A4807230C0, 68F364F3008EADE89426ADE8, DF596D52EF8352B4678AF4F8, 9DC0EFC97AF2E27192916E92, C5C4D851C3F6D19E0CD7AD3F);
+			name = PixelLife;
+			sourceTree = "<group>";
+		};
+		B5FA3D02C21E7F64575B7693 = {
+			isa = PBXBuildFile;
+			fileRef = 26AE54BD4E86E1806C19A733;
+		};
+		1B2A78C86F842752825678FA = {
+			isa = PBXBuildFile;
+			fileRef = 930AA4188BF7BC637E786C6A;
+		};
+		DD75D2E20AC843A78A4D07B7 = {
+			isa = PBXBuildFile;
+			fileRef = DA982D7C62857085B8F0BB91;
+		};
+		ED5F252F46B291CC008F45CB = {
+			isa = PBXBuildFile;
+			fileRef = D77F9365B55C210B86724612;
+		};
+		F3E0E21D5206728CF735D517 = {
+			isa = PBXBuildFile;
+			fileRef = BF34CA30BD8C9DA49630928F;
+		};
+		267E0C0572816DAC9658F4E2 = {
+			isa = PBXBuildFile;
+			fileRef = 004BED7EA6AED01FC682CCDB;
+		};
+		17346340DC164D76CB19C3DD = {
+			isa = PBXBuildFile;
+			fileRef = 8569B9095E2143A74629190D;
+		};
+		A9CAE1CB9BF5DEF93E4F9361 = {
+			isa = PBXBuildFile;
+			fileRef = BBD5135F3B5BB545DD5DC20C;
+		};
+		E062772F165F26C709645F7A = {
+			isa = PBXBuildFile;
+			fileRef = 94C73EFE5AAF1FCA7BA26FFF;
+		};
+		95DB1B9CA9068EEEB2F98247 = {
+			isa = PBXBuildFile;
+			fileRef = 6D0AB325D530D3DF0DAE17AF;
+		};
+		D479E522D4D9B447C4F78FB8 = {
+			isa = PBXBuildFile;
+			fileRef = 1F6FE0392DC784640033CEBC;
+		};
+		58F23D63BA5B33EC83C47FBF = {
+			isa = PBXBuildFile;
+			fileRef = BCACBF69F5171552DF8F32BE;
+		};
+		19F17CAD3E24E896D5E4C2D2 = {
+			isa = PBXBuildFile;
+			fileRef = DC0730E524A0E3320A816EEB;
+		};
+		203227AB48B3DEEF23492539 = {
+			isa = PBXBuildFile;
+			fileRef = 4EF752F01B6AC94546125FB6;
+		};
+		A0E550108D07A21DF243B374 = {
+			isa = PBXBuildFile;
+			fileRef = 448FC89AF73B6DD74DC61117;
+		};
+		D4F5E69167FDA81E5A70E654 = {
+			isa = PBXBuildFile;
+			fileRef = B4A40CBD60C81634E1D70831;
+		};
+		55760085845AC764300415B4 = {
+			isa = PBXBuildFile;
+			fileRef = CB6484302A1F7AB8A3F7801A;
+		};
+		6939AF8640B13E031B2504AC = {
+			isa = PBXBuildFile;
+			fileRef = B1642B112AE2796B1AFDE70F;
+		};
+		664450DF28E03E5099954EC3 = {
+			isa = PBXBuildFile;
+			fileRef = C5C8203B9C1D0F1FFA3DACDC;
+		};
+		77C6675AE97FA25F3322AED7 = {
+			isa = PBXBuildFile;
+			fileRef = 0073DFF6735E7FB7220E6D15;
+		};
+		BE0528878E8A89674A121AC3 = {
+			isa = PBXBuildFile;
+			fileRef = 9862FCBEB93989239DE245C6;
+		};
+		2EE10517D264B2BCE2257C2F = {
+			isa = PBXBuildFile;
+			fileRef = 129074DBF1960A0000F2D5CA;
+		};
+		43996537362171A76B907D34 = {
+			isa = PBXBuildFile;
+			fileRef = 6F569D7D3144E29CE13A2C73;
+		};
+		1EAE777C6E26A08384F22CC8 = {
+			isa = PBXBuildFile;
+			fileRef = 18C5B2DCB70F5942BD6A747C;
+		};
+		D63F079843FFC501015B6A35 = {
+			isa = PBXBuildFile;
+			fileRef = 529A97A439C8C90432118AA3;
+		};
+		5217575FB233BF95D5282514 = {
+			isa = PBXBuildFile;
+			fileRef = 907279C4C912AC8AA7A39325;
+		};
+		14A55B3B8EE1900E4119AFF7 = {
+			isa = PBXBuildFile;
+			fileRef = 7A3BD4375F72D2CFDAEF1732;
+		};
+		ED8740D9FA52023928AC0F61 = {
+			isa = PBXBuildFile;
+			fileRef = 40045488DCA03068C845C3D2;
+		};
+		A4FCD45710713CBA44958B50 = {
+			isa = PBXBuildFile;
+			fileRef = 9441ADF80A4B1A7EAB49E0AC;
+		};
+		A59227934D98CBEA8EC557A1 = {
+			isa = PBXBuildFile;
+			fileRef = 8DF08AFD6BCBBE71EE130A87;
+		};
+		D4BCDCE841A50B1E7061C649 = {
+			isa = PBXBuildFile;
+			fileRef = CAC4926F91F673CD5CAF6209;
+		};
+		1F68AC64298C41BD7F4A34B4 = {
+			isa = PBXBuildFile;
+			fileRef = C78A5BECC595A4F085A81D27;
+		};
+		24A0886E9CC2C756271E5690 = {
+			isa = PBXBuildFile;
+			fileRef = 1CBEEF60D56E27BBEF0BB203;
+		};
+		252CD8547A4BDF56AD939AC8 = {
+			isa = PBXBuildFile;
+			fileRef = 9AE897E9C7E63C83DF300476;
+		};
+		66DDA6D45BAB6C174C14EC80 = {
+			isa = PBXBuildFile;
+			fileRef = 92941745A5DD0E281EBCC6B8;
+		};
+		2AAFB81FF2F0BC7F8A51CB80 = {
+			isa = PBXBuildFile;
+			fileRef = 408082CA4111F0BC14722F26;
+		};
+		A69DD5CE5465E5A51941B2EA = {
+			isa = PBXBuildFile;
+			fileRef = 9DCDE58CBBC182CC3FF9D9EA;
+		};
+		32EDC44A5E6377A723EA1F86 = {
+			isa = PBXBuildFile;
+			fileRef = 0B08B35DDFAD105CEBEA4F3C;
+		};
+		77AEC4EAB0F0494C454341C4 = {
+			isa = PBXBuildFile;
+			fileRef = F2224B377CDDDB6AFB4B2CE5;
+		};
+		1F6FFDF9A9079A3D758546EB = {
+			isa = PBXBuildFile;
+			fileRef = FBC1641E35825340EA691756;
+		};
+		3916687C858ECF1497A52E0B = {
+			isa = PBXBuildFile;
+			fileRef = 78AA5155BC7E053B7FB3E3A2;
+		};
+		C1433844F4AB88B4266F9859 = {
+			isa = PBXBuildFile;
+			fileRef = 271F7AC144A0D3A4807230C0;
+		};
+		F655FE828FCADD8A654FAC67 = {
+			isa = PBXBuildFile;
+			fileRef = 68F364F3008EADE89426ADE8;
+		};
+		69521A255B7C5C725D9A031D = {
+			isa = PBXBuildFile;
+			fileRef = DF596D52EF8352B4678AF4F8;
+		};
+		56035A83378C7EB5FCC0A1B9 = {
+			isa = PBXBuildFile;
+			fileRef = 9DC0EFC97AF2E27192916E92;
+		};
+		14C3523A4624A843943AA268 = {
+			isa = PBXBuildFile;
+			fileRef = C5C4D851C3F6D19E0CD7AD3F;
+		};
+		123B073715622FB12C7CEE34 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (B5FA3D02C21E7F64575B7693, 1B2A78C86F842752825678FA, DD75D2E20AC843A78A4D07B7, ED5F252F46B291CC008F45CB, F3E0E21D5206728CF735D517, 267E0C0572816DAC9658F4E2, 17346340DC164D76CB19C3DD, A9CAE1CB9BF5DEF93E4F9361, E062772F165F26C709645F7A, 95DB1B9CA9068EEEB2F98247, D479E522D4D9B447C4F78FB8, 58F23D63BA5B33EC83C47FBF, 19F17CAD3E24E896D5E4C2D2, 203227AB48B3DEEF23492539, A0E550108D07A21DF243B374, D4F5E69167FDA81E5A70E654, 55760085845AC764300415B4, 6939AF8640B13E031B2504AC, 664450DF28E03E5099954EC3, 77C6675AE97FA25F3322AED7, BE0528878E8A89674A121AC3, 2EE10517D264B2BCE2257C2F, 43996537362171A76B907D34, 1EAE777C6E26A08384F22CC8, D63F079843FFC501015B6A35, 5217575FB233BF95D5282514, 14A55B3B8EE1900E4119AFF7, ED8740D9FA52023928AC0F61, A4FCD45710713CBA44958B50, A59227934D98CBEA8EC557A1, D4BCDCE841A50B1E7061C649, 1F68AC64298C41BD7F4A34B4, 24A0886E9CC2C756271E5690, 252CD8547A4BDF56AD939AC8, 66DDA6D45BAB6C174C14EC80, 2AAFB81FF2F0BC7F8A51CB80, A69DD5CE5465E5A51941B2EA, 32EDC44A5E6377A723EA1F86, 77AEC4EAB0F0494C454341C4, 1F6FFDF9A9079A3D758546EB, 3916687C858ECF1497A52E0B, C1433844F4AB88B4266F9859, F655FE828FCADD8A654FAC67, 69521A255B7C5C725D9A031D, 56035A83378C7EB5FCC0A1B9, 14C3523A4624A843943AA268);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		84DF31F2F77F68768557BA01 = {
+			isa = PBXBuildFile;
+			fileRef = 113B38DC9BA0C387FFE647E2;
+		};
+		966B6881DC7F26A369E53937 = {
+			isa = PBXBuildFile;
+			fileRef = E2EB7CD20CDE1270E2D77EF9;
+		};
+		B761387EF6C8FD57947A35E3 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (84DF31F2F77F68768557BA01, 966B6881DC7F26A369E53937);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8434B7016BA263D3522FEB9B = {
+			isa = PBXBuildFile;
+			fileRef = 646F1DCA7FCE0E83C420A63E;
+		};
+		845508E9F10AA10210C203B1 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (8434B7016BA263D3522FEB9B);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2EFE1DAE483D3351FE2DA174 = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.application";
+			includeInIndex = 0;
+			path = "PixelLife.app";
+			sourceTree = "BUILT_PRODUCTS_DIR";
+		};
+		FE2FDFBA079C6A2F96FF08AB = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = PixelLife;
+				PRODUCT_MODULE_NAME = PixelLife;
+				SWIFT_VERSION = "6.0";
+				CODE_SIGN_IDENTITY = "-";
+				INFOPLIST_FILE = "Resources/Info.plist";
+				GENERATE_INFOPLIST_FILE = NO;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.pixel-life.weibay";
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks");
+				ENABLE_HARDENED_RUNTIME = YES;
+				COMBINE_HIDPI_IMAGES = YES;
+			};
+			name = Debug;
+		};
+		B135BFB3EF64A359ABED0A26 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = PixelLife;
+				PRODUCT_MODULE_NAME = PixelLife;
+				SWIFT_VERSION = "6.0";
+				CODE_SIGN_IDENTITY = "-";
+				INFOPLIST_FILE = "Resources/Info.plist";
+				GENERATE_INFOPLIST_FILE = NO;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.pixel-life.weibay";
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks");
+				ENABLE_HARDENED_RUNTIME = YES;
+				COMBINE_HIDPI_IMAGES = YES;
+			};
+			name = Release;
+		};
+		7B3866C31C65F3D45B98637F = {
+			isa = XCConfigurationList;
+			buildConfigurations = (FE2FDFBA079C6A2F96FF08AB, B135BFB3EF64A359ABED0A26);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		8994082FCB1273D6B198A991 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B4005B835BD9CBB3E2E7B6D3;
+			proxyType = 1;
+			remoteGlobalIDString = CBC639EC331CF9853D5CA8F1;
+			remoteInfo = PixelArt;
+		};
+		7149A0C0B2732973FD4AF270 = {
+			isa = PBXTargetDependency;
+			target = CBC639EC331CF9853D5CA8F1;
+			targetProxy = 8994082FCB1273D6B198A991;
+		};
+		1DEA55B7639388792C26AB59 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B4005B835BD9CBB3E2E7B6D3;
+			proxyType = 1;
+			remoteGlobalIDString = 36211F5ECDFB15595FE60D61;
+			remoteInfo = WorldCore;
+		};
+		3FACCF14EBE11D6A843FD2CA = {
+			isa = PBXTargetDependency;
+			target = 36211F5ECDFB15595FE60D61;
+			targetProxy = 1DEA55B7639388792C26AB59;
+		};
+		B7C771D797A5A7EA9388F4D7 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7B3866C31C65F3D45B98637F;
+			buildPhases = (123B073715622FB12C7CEE34, B761387EF6C8FD57947A35E3, 845508E9F10AA10210C203B1);
+			buildRules = ();
+			dependencies = (7149A0C0B2732973FD4AF270, 3FACCF14EBE11D6A843FD2CA);
+			name = PixelLife;
+			productName = PixelLife;
+			productReference = 2EFE1DAE483D3351FE2DA174;
+			productType = "com.apple.product-type.application";
+		};
+		73B3B77CE3184A59240B5A55 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelCheck/ArtChecks.swift";
+			sourceTree = "<group>";
+		};
+		069A7A93B7BFDDB1F8526449 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelCheck/Benchmark.swift";
+			sourceTree = "<group>";
+		};
+		995B2360E17A6B787AFEF906 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelCheck/Cinema.swift";
+			sourceTree = "<group>";
+		};
+		C39E80182688F002606FF278 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelCheck/Export.swift";
+			sourceTree = "<group>";
+		};
+		976CE60D235F7C73B9CA3CDE = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelCheck/FilmAudio.swift";
+			sourceTree = "<group>";
+		};
+		ACECC3BFD78237556D04E5A3 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelCheck/Gallery.swift";
+			sourceTree = "<group>";
+		};
+		DD245B7093239ABAC6B60C1E = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelCheck/Icon.swift";
+			sourceTree = "<group>";
+		};
+		EA0109DAC5902E86DDB3CB6C = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelCheck/MovieWriter.swift";
+			sourceTree = "<group>";
+		};
+		3E8D924DEBEC1CD00B24CFCC = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelCheck/NarrativeChecks.swift";
+			sourceTree = "<group>";
+		};
+		9D99AE7B17764A270CE46628 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelCheck/RiverStoryChecks.swift";
+			sourceTree = "<group>";
+		};
+		C531E77D9A0D54D93D40A4A0 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelCheck/SaveChecks.swift";
+			sourceTree = "<group>";
+		};
+		02A6EFE41887630498A93871 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelCheck/Sweep.swift";
+			sourceTree = "<group>";
+		};
+		AC0708013A5A457332D41B14 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelCheck/Verification.swift";
+			sourceTree = "<group>";
+		};
+		84B7791F2D04AC2B8C785073 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Sources/PixelCheck/main.swift";
+			sourceTree = "<group>";
+		};
+		6E070E9E1F71ACAD56B17F26 = {
+			isa = PBXGroup;
+			children = (73B3B77CE3184A59240B5A55, 069A7A93B7BFDDB1F8526449, 995B2360E17A6B787AFEF906, C39E80182688F002606FF278, 976CE60D235F7C73B9CA3CDE, ACECC3BFD78237556D04E5A3, DD245B7093239ABAC6B60C1E, EA0109DAC5902E86DDB3CB6C, 3E8D924DEBEC1CD00B24CFCC, 9D99AE7B17764A270CE46628, C531E77D9A0D54D93D40A4A0, 02A6EFE41887630498A93871, AC0708013A5A457332D41B14, 84B7791F2D04AC2B8C785073);
+			name = PixelCheck;
+			sourceTree = "<group>";
+		};
+		F0E2E39C6EB5017158CD3FBC = {
+			isa = PBXBuildFile;
+			fileRef = 73B3B77CE3184A59240B5A55;
+		};
+		DA21196E1931A6DB6AD7D087 = {
+			isa = PBXBuildFile;
+			fileRef = 069A7A93B7BFDDB1F8526449;
+		};
+		9A440A94DAE9A51386E65A6F = {
+			isa = PBXBuildFile;
+			fileRef = 995B2360E17A6B787AFEF906;
+		};
+		5B6998069C57C2A25A26AFD9 = {
+			isa = PBXBuildFile;
+			fileRef = C39E80182688F002606FF278;
+		};
+		FDB74FFDA60C8A6CAB50B54D = {
+			isa = PBXBuildFile;
+			fileRef = 976CE60D235F7C73B9CA3CDE;
+		};
+		BA8247AAA16109B4877672BD = {
+			isa = PBXBuildFile;
+			fileRef = ACECC3BFD78237556D04E5A3;
+		};
+		49CA933505461C132F26B77A = {
+			isa = PBXBuildFile;
+			fileRef = DD245B7093239ABAC6B60C1E;
+		};
+		08DF22B345D03C4836B463DC = {
+			isa = PBXBuildFile;
+			fileRef = EA0109DAC5902E86DDB3CB6C;
+		};
+		EEDC3D9FAB4984D2CDDE3F13 = {
+			isa = PBXBuildFile;
+			fileRef = 3E8D924DEBEC1CD00B24CFCC;
+		};
+		F49F128E8F04AB5B472B7899 = {
+			isa = PBXBuildFile;
+			fileRef = 9D99AE7B17764A270CE46628;
+		};
+		8103595D6FC00CAF6381FB3C = {
+			isa = PBXBuildFile;
+			fileRef = C531E77D9A0D54D93D40A4A0;
+		};
+		A543CDE402D49EA557BCD7BA = {
+			isa = PBXBuildFile;
+			fileRef = 02A6EFE41887630498A93871;
+		};
+		450B56284846EB752EA63E3A = {
+			isa = PBXBuildFile;
+			fileRef = AC0708013A5A457332D41B14;
+		};
+		8D1DF392D8A158EB87D83F6A = {
+			isa = PBXBuildFile;
+			fileRef = 84B7791F2D04AC2B8C785073;
+		};
+		E4559F1AF08422EBBA56C2B5 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (F0E2E39C6EB5017158CD3FBC, DA21196E1931A6DB6AD7D087, 9A440A94DAE9A51386E65A6F, 5B6998069C57C2A25A26AFD9, FDB74FFDA60C8A6CAB50B54D, BA8247AAA16109B4877672BD, 49CA933505461C132F26B77A, 08DF22B345D03C4836B463DC, EEDC3D9FAB4984D2CDDE3F13, F49F128E8F04AB5B472B7899, 8103595D6FC00CAF6381FB3C, A543CDE402D49EA557BCD7BA, 450B56284846EB752EA63E3A, 8D1DF392D8A158EB87D83F6A);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9945C5DF0B3E95A045081961 = {
+			isa = PBXBuildFile;
+			fileRef = 113B38DC9BA0C387FFE647E2;
+		};
+		044F598979DE1E354FFC011A = {
+			isa = PBXBuildFile;
+			fileRef = E2EB7CD20CDE1270E2D77EF9;
+		};
+		2CB3FC4DEF8295922CD796B3 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (9945C5DF0B3E95A045081961, 044F598979DE1E354FFC011A);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C7EAEB47833E04B9AB858430 = {
+			isa = PBXFileReference;
+			explicitFileType = "compiled.mach-o.executable";
+			includeInIndex = 0;
+			path = PixelCheck;
+			sourceTree = "BUILT_PRODUCTS_DIR";
+		};
+		299C8038FAF65D3B7D93CE74 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = PixelCheck;
+				PRODUCT_MODULE_NAME = PixelCheck;
+				SWIFT_VERSION = "6.0";
+				CODE_SIGN_IDENTITY = "-";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		81499855CA521063A41AAA7F = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = PixelCheck;
+				PRODUCT_MODULE_NAME = PixelCheck;
+				SWIFT_VERSION = "6.0";
+				CODE_SIGN_IDENTITY = "-";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		FDA2D68608E6CC211461BB3D = {
+			isa = XCConfigurationList;
+			buildConfigurations = (299C8038FAF65D3B7D93CE74, 81499855CA521063A41AAA7F);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		2CB233D8444EB4C040DA38A0 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B4005B835BD9CBB3E2E7B6D3;
+			proxyType = 1;
+			remoteGlobalIDString = CBC639EC331CF9853D5CA8F1;
+			remoteInfo = PixelArt;
+		};
+		990A1DC412EBFDF57D2ACFE1 = {
+			isa = PBXTargetDependency;
+			target = CBC639EC331CF9853D5CA8F1;
+			targetProxy = 2CB233D8444EB4C040DA38A0;
+		};
+		F64D4A1539423BF1C255FBA4 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B4005B835BD9CBB3E2E7B6D3;
+			proxyType = 1;
+			remoteGlobalIDString = 36211F5ECDFB15595FE60D61;
+			remoteInfo = WorldCore;
+		};
+		701685CA4F108A45A0DE9B0A = {
+			isa = PBXTargetDependency;
+			target = 36211F5ECDFB15595FE60D61;
+			targetProxy = F64D4A1539423BF1C255FBA4;
+		};
+		C09C18FD6E745FBF68D05CCA = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FDA2D68608E6CC211461BB3D;
+			buildPhases = (E4559F1AF08422EBBA56C2B5, 2CB3FC4DEF8295922CD796B3);
+			buildRules = ();
+			dependencies = (990A1DC412EBFDF57D2ACFE1, 701685CA4F108A45A0DE9B0A);
+			name = PixelCheck;
+			productName = PixelCheck;
+			productReference = C7EAEB47833E04B9AB858430;
+			productType = "com.apple.product-type.tool";
+		};
+		D217BFB882B86070CBD1CF74 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Tests/PixelLifeTests/Tests.swift";
+			sourceTree = "<group>";
+		};
+		3D93580924D27BE68367F295 = {
+			isa = PBXGroup;
+			children = (D217BFB882B86070CBD1CF74);
+			name = PixelLifeTests;
+			sourceTree = "<group>";
+		};
+		973A62136B2B73966B9C17B2 = {
+			isa = PBXBuildFile;
+			fileRef = D217BFB882B86070CBD1CF74;
+		};
+		4458A873C1DED214D303D023 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (973A62136B2B73966B9C17B2);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		04899396DF41AAF6438B3F03 = {
+			isa = PBXBuildFile;
+			fileRef = 113B38DC9BA0C387FFE647E2;
+		};
+		4BEE932F8D7A3633BEDF31D8 = {
+			isa = PBXBuildFile;
+			fileRef = E2EB7CD20CDE1270E2D77EF9;
+		};
+		99DD19CF7AD8E6564130F295 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (04899396DF41AAF6438B3F03, 4BEE932F8D7A3633BEDF31D8);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		95F0441A3131CBAAB44D15DE = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.cfbundle";
+			includeInIndex = 0;
+			path = "PixelLifeTests.xctest";
+			sourceTree = "BUILT_PRODUCTS_DIR";
+		};
+		3CF6A48DA2B3A1B34AAF3FEE = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = PixelLifeTests;
+				PRODUCT_MODULE_NAME = PixelLifeTests;
+				SWIFT_VERSION = "6.0";
+				CODE_SIGN_IDENTITY = "-";
+				SKIP_INSTALL = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.pixel-life.weibay.tests";
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@loader_path/../Frameworks");
+				TEST_HOST = "";
+				BUNDLE_LOADER = "";
+			};
+			name = Debug;
+		};
+		B7A94F1B6C1161D40A1F4B4D = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_NAME = PixelLifeTests;
+				PRODUCT_MODULE_NAME = PixelLifeTests;
+				SWIFT_VERSION = "6.0";
+				CODE_SIGN_IDENTITY = "-";
+				SKIP_INSTALL = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "com.pixel-life.weibay.tests";
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@loader_path/../Frameworks");
+				TEST_HOST = "";
+				BUNDLE_LOADER = "";
+			};
+			name = Release;
+		};
+		E6E25AE828C47C2C8B994ED7 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (3CF6A48DA2B3A1B34AAF3FEE, B7A94F1B6C1161D40A1F4B4D);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A417C90DF49652673272BABC = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B4005B835BD9CBB3E2E7B6D3;
+			proxyType = 1;
+			remoteGlobalIDString = CBC639EC331CF9853D5CA8F1;
+			remoteInfo = PixelArt;
+		};
+		E3922342450F808F540C7DF7 = {
+			isa = PBXTargetDependency;
+			target = CBC639EC331CF9853D5CA8F1;
+			targetProxy = A417C90DF49652673272BABC;
+		};
+		8E1BF6B07EC084FC7C7E5F88 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B4005B835BD9CBB3E2E7B6D3;
+			proxyType = 1;
+			remoteGlobalIDString = 36211F5ECDFB15595FE60D61;
+			remoteInfo = WorldCore;
+		};
+		4B662C7616DCC4972A2B13DE = {
+			isa = PBXTargetDependency;
+			target = 36211F5ECDFB15595FE60D61;
+			targetProxy = 8E1BF6B07EC084FC7C7E5F88;
+		};
+		C1056922741A8DF1A0E7882E = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E6E25AE828C47C2C8B994ED7;
+			buildPhases = (4458A873C1DED214D303D023, 99DD19CF7AD8E6564130F295);
+			buildRules = ();
+			dependencies = (E3922342450F808F540C7DF7, 4B662C7616DCC4972A2B13DE);
+			name = PixelLifeTests;
+			productName = PixelLifeTests;
+			productReference = 95F0441A3131CBAAB44D15DE;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		A3BAF71CB5965B39ED2C0020 = {
+			isa = PBXGroup;
+			children = (E2EB7CD20CDE1270E2D77EF9, 113B38DC9BA0C387FFE647E2, 2EFE1DAE483D3351FE2DA174, C7EAEB47833E04B9AB858430, 95F0441A3131CBAAB44D15DE);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		11E50DCFE566CE3CD49BBF07 = {
+			isa = PBXFileReference;
+			lastKnownFileType = "net.daringfireball.markdown";
+			path = "README.md";
+			sourceTree = "<group>";
+		};
+		3223411D1A756C39A860827D = {
+			isa = PBXFileReference;
+			lastKnownFileType = "sourcecode.swift";
+			path = "Package.swift";
+			sourceTree = "<group>";
+		};
+		3FF150B813ED204343E48347 = {
+			isa = PBXGroup;
+			children = (21C56F54B4DCFE4C3F54D2AE, 2B02C061140410A188D54FD2, 5714E961F87B3BD88F6CE03C, 6E070E9E1F71ACAD56B17F26, 3D93580924D27BE68367F295, D1A8F284A2C6DAA1EF52A399, 11E50DCFE566CE3CD49BBF07, 3223411D1A756C39A860827D, A3BAF71CB5965B39ED2C0020);
+			sourceTree = "<group>";
+		};
+		DC766B980A3970C1A0F9A534 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				SDKROOT = macosx;
+				MACOSX_DEPLOYMENT_TARGET = "14.0";
+				SWIFT_VERSION = "6.0";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_COMPILATION_MODE = singlefile;
+				ONLY_ACTIVE_ARCH = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+			};
+			name = Debug;
+		};
+		A2AED19B68E450EE134B1DF0 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				SDKROOT = macosx;
+				MACOSX_DEPLOYMENT_TARGET = "14.0";
+				SWIFT_VERSION = "6.0";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				ONLY_ACTIVE_ARCH = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_TESTABILITY = NO;
+			};
+			name = Release;
+		};
+		B84022D042744B122DC985E6 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (DC766B980A3970C1A0F9A534, A2AED19B68E450EE134B1DF0);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B4005B835BD9CBB3E2E7B6D3 = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = B84022D042744B122DC985E6;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = "zh-Hans";
+			hasScannedForEncodings = 0;
+			knownRegions = ("zh-Hans", en, Base);
+			mainGroup = 3FF150B813ED204343E48347;
+			productRefGroup = A3BAF71CB5965B39ED2C0020;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (B7C771D797A5A7EA9388F4D7, 36211F5ECDFB15595FE60D61, CBC639EC331CF9853D5CA8F1, C09C18FD6E745FBF68D05CCA, C1056922741A8DF1A0E7882E);
+		};
+	};
+	rootObject = B4005B835BD9CBB3E2E7B6D3;
+}
