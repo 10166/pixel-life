@@ -192,6 +192,7 @@ public struct World: Codable, Sendable, Equatable {
     public internal(set) var disaster: Disaster?
     var crisis: CrisisClock?
     public internal(set) var crisisTrace: CrisisTrace?
+    public internal(set) var lastLight: LastLight?
     public internal(set) var journal: [Entry] = []
     public internal(set) var memories: [Memory] = []
     public internal(set) var nextID = 0

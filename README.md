@@ -1,6 +1,6 @@
 # 一寸文明 · Pixel Life
 
-[下载 macOS 通用安装盘](https://github.com/10166/pixel-life/releases/download/v1.1.1/Pixel-Life-1.1.1-universal.dmg) · [1.1.1 发行说明](https://github.com/10166/pixel-life/releases/tag/v1.1.1) · [54 秒看完《一枚铜铃》](https://github.com/10166/pixel-life/releases/download/v1.1/Pixel-Life-1.1-Bell.mp4)
+[下载 macOS 通用安装盘](https://github.com/10166/pixel-life/releases/download/v1.2/Pixel-Life-1.2-universal.dmg) · [1.2 发行说明](https://github.com/10166/pixel-life/releases/tag/v1.2) · [38 秒看《余灯》](https://github.com/10166/pixel-life/releases/download/v1.2/Pixel-Life-1.2-LastLight.mp4) · [六代文明短片](https://github.com/10166/pixel-life/releases/download/v1.1/Pixel-Life-1.1-Bell.mp4)
 
 六个人带着两只羊在河边生起火。你可以给牧场下一场雨，也可以让他们自己决定去处。几百个游戏日以后，北门站的末班高铁滑进暮色，报站前响起的两声，还是开局那枚羊铃。
 
@@ -8,9 +8,11 @@
 
 ![同一片河湾的六个时代，从帐篷、谷仓和城楼到铁路、都市和发射场](docs/media/SixEras.png)
 
-**1.1 · 三处河湾，三种过节的方式**　[选择风土](#选一处河湾安家) · [灾变与重建](#遇到风波救还是等)
+**1.2 · 余灯**　[接听末日来电](#接听末日来电) · [选择风土](#选一处河湾安家) · [灾变与重建](#遇到风波救还是等)
 
-![同一时刻的三段游戏回放，江南放河灯，濑户内升风鲤，太平洋岸赛小帆](docs/media/Coasts.png)
+断电第 1,096 天，北门的电台里传来一段求救声。末班电车已经开不走了，雨幕里还有六个人等着回家。
+
+![从水下站台带着三个人和一只牧羊犬穿过雨中的旧城](docs/media/LastLight.png)
 
 ## 现在就玩
 
@@ -24,7 +26,7 @@
 make run
 ```
 
-**已安装 1.0.1 或 1.1** 的玩家可在小屋菜单点「检查更新…」，再点「更新并重启」。更新会先验证签名、保存河湾，再在原位置替换应用。从 1.0 升级时，请退出旧版，手动拖入新应用一次并选择替换。1.1.1 沿用 1.1 存档，缩短了自动存档和灾变时的等待。从 1.0 或 1.0.1 升级时，覆盖旧档前会把原件留在各河湾的 `Archive-v1` 子目录。这两个旧版本不能读取新格式的进度。[更新原理与发布步骤](docs/Updating.md)
+**已安装 1.0.1、1.1 或 1.1.1** 的玩家可在小屋菜单点「检查更新…」，再点「更新并重启」。更新会先验证签名、保存河湾，再在原位置替换应用。从 1.0 升级时，请退出旧版，手动拖入新应用一次并选择替换。1.2 可直接沿用 1.1 系列的存档。接听来电后，旧版本再写入同一份存档会丢失搜救进度。从 1.0 或 1.0.1 升级时，覆盖旧档前会把原件留在各河湾的 `Archive-v1` 子目录。这两个旧版本不能读取新格式的进度。[更新原理与发布步骤](docs/Updating.md)
 
 1. 在菜单栏找**小屋与太阳**。应用没有 Dock 图标。首次有 15 秒试放，拖动箭头调整位置，选「牧场」或「河湾」落下第一场雨。底部 Dock 改变宽度时，地面会跟随调整。「显示器与高度 → 贴合 Dock 上沿」可一键复位。若使用侧边 Dock，地面仍在屏幕底部。
 2. 选「观察苇湾…」，点**自动取景**，跟着镜头从羊群走到发射场。想自己看时，横拖画面平移，点小地图定位。既可以跟随居民、羊、牧羊犬和飞鸟，也能在铁路通车后随车旅行。右上角的问号打开漫游手册。
@@ -34,11 +36,26 @@ make run
 
 ![北门站的高铁、小地图、时刻和施法入口](docs/media/Observatory.png)
 
+### 接听末日来电
+
+点菜单栏小屋里的**末日来电…**，或点近景右上角的电台图标。观察窗在前台时也可以按 **⌘R**。六个时代都能接听。遇到预警、陨星或复绿时，先等河湾安全。
+
+电网瘫痪、太阳风暴或 AI 失控造成损失且文明幸存时，也可能有人主动呼救。点「接听末日来电」进入另一条时间线，点「暂不接听」就让河湾照常发展。即使选择了「平静岁月」，也能随时主动呼叫。
+
+1. **去北门。** 回应[求救信号](docs/media/DistressCall.png)，或等 9 秒接通。从[北门避难所](docs/media/Shelter.png)出发，去水下站台接三个人、天台菜园接两个人、海岬电台接一人。顺序自己选。点线路图上的地名可以先望过去。
+2. **找到声音。** 到站后把指针拖进亮区，稳住约 0.8 秒，就能读到一段[电台留言](docs/media/Tuning.png)。35 秒内没对准，牧羊犬会领着大家[踏上归途](docs/media/Escort.png)。不需要麦克风，静音也能玩。
+3. **让队伍自己找路。** 默认会自动出发。1× 时放手约 5 分 9 秒就能会合，切到 4× 会缩短路程，调频仍留足 35 秒。关掉观察窗，队伍会继续走在 Dock 上。点击「返回河湾」才会保存搜救进度，恢复原文明的时间。下次从菜单继续。
+4. **天亮之前。** 八个人会合后，决定怎样用掉[最后一度电](docs/media/LastCharge.png)。这一次的路线、收到的留言和选择会剪成一部 38 秒的有声短片。点「存为短片」保存到本地，或把[清晨的北门](docs/media/DawnCard.png)存成明信片。想试另一个结局，点「另走一条路」，先前的记录还能到编年史里找。
+
+![同一座北门在江南、濑户内与太平洋岸的屋顶和桥梁差别，下方是 20 pt 地面](docs/media/LastLightBays.png)
+
 ### 选一处河湾安家
 
 从左上角的存档名进入「河湾存档」，在「从头开始」里选一地，也可以交给种子。默认每一纪轮换，连续三纪会依次走过三地。在「设置 → 风土与变迁」点一张卡片，可以为当前河湾固定风格。过往的留影仍保留当时的屋檐。
 
 ![江南、濑户内和太平洋岸的住宅与地标，从游牧营地到航天时代，逐行对比](docs/media/Homelands.png)
+
+![同一时刻的三段游戏回放，江南放河灯，濑户内升风鲤，太平洋岸赛小帆](docs/media/Coasts.png)
 
 三种风土取材于各地的建筑与生活，故事里的时代和节庆是虚构的。通向农耕、换牧和航天的机会相同。点小屋菜单或近景顶部的地名，就能请邻居来过节。
 
@@ -105,6 +122,7 @@ make run
 
 | 样片 | 内容 | 时长 |
 | --- | --- | ---: |
+| [余灯](https://github.com/10166/pixel-life/releases/download/v1.2/Pixel-Life-1.2-LastLight.mp4) | 江南北门的搜救记录，含结局 | 38 秒 |
 | [一枚铜铃](https://github.com/10166/pixel-life/releases/download/v1.1/Pixel-Life-1.1-Bell.mp4) | 同步近景与全景的六代短片 | 54 秒 |
 | [第一场雨](https://github.com/10166/pixel-life/releases/download/v1.1/Pixel-Life-1.1-Rain.mp4) | 牧场、红布与来年的第一场春雨 | 29.75 秒 |
 | [第一束电](https://github.com/10166/pixel-life/releases/download/v1.1/Pixel-Life-1.1-Lightning.mp4) | 从落点到导体和街灯 | 27.5 秒 |
@@ -120,11 +138,15 @@ make run                    # 构建后在后台启动
 make lab                    # 独立试验场，切时代、天气、列车与虚拟感应
 make test                   # 模拟、存档、绘图、交互与叙事回归
 make unit                   # Swift Testing
-make verify                 # 工程、回归、四批快速推演、画册、原生界面、影片、桌面与特效检查
+make verify                 # 工程、回归、五批快速推演、画册、原生界面、影片、桌面与特效检查
 make sweep COUNT=10000      # 固定种子批量推演
 make epochs COUNT=10000 START=10000  # 并行快进两纪，核对存档、回信和第二次发射
 make storms COUNT=10000 START=20000  # 并行跑 600 日，检查灾变、救援、退化、重建和重生
 make homelands COUNT=10000 START=30000  # 每个种子跑三地，逐日对照进度和灾变
+make signals COUNT=10000 START=40000  # 1 万次搜救，另开 1 万个对照河湾
+make radio                  # 原生 Dock 搜救全程
+make radio-lens             # 展开观察窗，检验渲染与会合
+make check-radio            # AI 事件来电、跨进程继续、返回原文明
 make calamities             # 约一小时的原生应用灾变长测，逐次检查磁盘快照
 make compare                # 六时代逐一比较直接绘制和场景复用的 CPU 时间
 make check-saves            # 在临时目录比较两种存档方法，逐份读回核对
@@ -132,7 +154,8 @@ make gallery                # build/Gallery 下的六代三档透明原图和美
 make preview                # build/Preview 下的原生 SwiftUI 页面和明信片
 make film                   # 输出《一枚铜铃》，逐帧解码验证
 make stories                # 输出河湾三幕，验证中断恢复和音画完整性
-make highlights             # 三地节庆动画，逐帧解码验证
+make last-light             # 输出《余灯》有声短片，逐帧读取画面和音轨
+make highlights             # 三地节庆、末日北门对照和返程动画，逐帧解码验证
 make media                  # 刷新玩法截图、对照画册和节庆动画
 make release                # 含 arm64 和 x86_64 的 app、ZIP 与 SHA-256
 make dmg                    # 重建通用包，绘制安装盘并挂载、拷贝、启动验证
@@ -143,14 +166,14 @@ make report                 # 汇总与当前应用和源码一致的原生诊�
 python3 Scripts/report.py --replay  # 从种子重演已完成的实时时钟测试，核对完整世界及灾变顺序
 ```
 
-`make app` 和依赖它的目标默认生成本机架构。要带走通用包，最后执行 `make release` 或 `make dmg`。制作 DMG 另需 Python 3.11 及以上，首次会在 `.build/` 中安装两个按 SHA-256 固定的 Finder 元数据工具。游戏和常规编译没有这些依赖。发布页面也提供[通用 ZIP](https://github.com/10166/pixel-life/releases/download/v1.1.1/Pixel-Life-1.1.1-macOS.zip)和[校验清单](https://github.com/10166/pixel-life/releases/download/v1.1.1/SHA256SUMS.txt)。
+`make app` 和依赖它的目标默认生成本机架构。要带走通用包，最后执行 `make release` 或 `make dmg`。制作 DMG 另需 Python 3.11 及以上，首次会在 `.build/` 中安装两个按 SHA-256 固定的 Finder 元数据工具。游戏和常规编译没有这些依赖。发布页面也提供[通用 ZIP](https://github.com/10166/pixel-life/releases/download/v1.2/Pixel-Life-1.2-macOS.zip)和[校验清单](https://github.com/10166/pixel-life/releases/download/v1.2/SHA256SUMS.txt)。
 
 `make source` 会生成 `build/一寸文明-源码.zip`，含设计原稿、美术、测试、安装盘工具和 Xcode 工程。应用包、样片、独立测试世界和日志均不提交进源码仓库。
 
 ## 存档、联网与权限
 
 - 正式存档在 `~/Library/Application Support/PixelLife/`，试验场在同级的 `PixelLife-Lab/`。每 60 秒、重大事件、休眠和退出时保存。主档 `bay.plist`、上一份 `previous.plist`、陨星前 `before-impact.plist`、随机灾变前 `before-crisis.plist` 分开保存。附加存档位于 `Worlds/`，`worlds.plist` 记录当前选择。备份时应复制整个文件夹。
-- 锁屏、睡眠和退出期间默认暂停。可开启离线发展，最多结算 2 小时标准进度，第一次升空会等你回来。离线期间不会开始新的预警，已有的救援倒计时会暂停。主档损坏时尝试上一份有效存档，遇到更高版本或无法恢复的存档会停止写入。同一目录同时只允许一个进程写入。
+- 锁屏、睡眠和退出期间默认暂停。可开启离线发展，最多结算 2 小时标准进度，第一次升空会等你回来。离线期间不会开始新的预警，已有的救援倒计时会暂停。「余灯」连接期间，两边的进度在离线时都会暂停。主档损坏时尝试上一份有效存档，遇到更高版本或无法恢复的存档会停止写入。同一目录同时只允许一个进程写入。
 - 基础玩法完全离线，不要求精确定位、麦克风、录屏或辅助功能权限。全屏检测和可选窗口挡雨只使用普通窗口的几何信息，不保存标题和画面。可选 CPU 联动只取全机负载。
 - 「系统感应」可播放主动选取的本地曲目。macOS 14.2 以上另有单独的「系统节拍」开关，使用 [Core Audio Tap](https://developer.apple.com/documentation/coreaudio/capturing-system-audio-with-core-audio-taps)。默认关闭，主动确认并获得系统许可后才启用。系统声音可能包括通话和通知，只计算短时能量，不保存或上传音频。锁屏、切换音频设备、开启「工作中」或退出后需手动重开。导出影片只使用游戏自己的合成音。
 - 默认每天向 GitHub Releases 检查一次正式版。可以在「设置 → 关于与更新」关闭，之后仅在手动检查时访问 GitHub。联网失败不影响本地游戏。检查不上传游戏数据。安装在只读镜像中的应用需要先移到可写目录。
@@ -158,7 +181,7 @@ python3 Scripts/report.py --replay  # 从种子重演已完成的实时时钟测
 
 ## 已验证与边界
 
-本机为 Apple M6、macOS 27.2.1、Swift 6.4.2、macOS SDK 27.2。已通过命令行实机构建、运行、存档恢复、原生窗口、影片和 SpriteKit 取帧测试。种子 0–9999 的世界全部升空并重生，首次升空中位数为第 366 日。另用种子 10000–19999 跑完两纪，每局在途中重载一次存档，全部收到了第一纪的信号并再次发射卫星。再用种子 20000–29999 跑了 1 万局「偶有风波」，每局 600 日、各重载一次，覆盖三地、六代和八类随机事件。最后用种子 30000–39999 在每个地方各跑一局，三地 600 日的居民、生产、危机和升空进度逐日相符。实时时钟、资源占用、真机限制和复现办法见[验收记录](docs/Verification.md)。
+本机为 Apple M6、macOS 27.2.1、Swift 6.4.2、macOS SDK 27.2。已通过命令行实机构建、运行、存档恢复、原生窗口、影片和 SpriteKit 取帧测试。种子 0–9999 的世界全部升空并重生，首次升空中位数为第 366 日。另用种子 10000–19999 跑完两纪，每局在途中重载一次存档，全部收到了第一纪的信号并再次发射卫星。再用种子 20000–29999 跑了 1 万局「偶有风波」，每局 600 日、各重载一次，覆盖三地、六代和八类随机事件。种子 30000–39999 在每个地方各跑一局，三地 600 日的居民、生产、危机和升空进度逐日相符。种子 40000–49999 另跑 1 万次搜救和 1 万个对照河湾，覆盖 1,728 种组合，挂断后再走一个游戏日，进度依然一致。实时时钟、资源占用、真机限制和复现办法见[验收记录](docs/Verification.md)。
 
 编年史保留 512 条记录与 32 帧关键场景，旧画面散失时会按对应时代复原并标注。定位使用 Dock 窗口的点击区域，不读取画面或单枚图标。系统不提供准确边界时，会根据可用的整体尺寸或图标数量估算，支持手动微调。未上架商店或公证。本机只安装了 Command Line Tools，没有完整 Xcode、Intel 真机或第二台物理显示器。Xcode 图形界面编译、Intel 原生运行、真实多屏热插拔、系统休眠、各类全屏工作流和用户批准后的真实系统混音仍待对应环境补验。长测使用不可见的独立窗口，不能代替全天真实桌面使用。
 
@@ -171,7 +194,7 @@ python3 Scripts/report.py --replay  # 从种子重演已完成的实时时钟测
 | [PixelLife](Sources/PixelLife) | AppKit 菜单与透明面板、IOSurface、Core Animation、Metal 轮廓、SpriteKit、SwiftUI 近景和系统感应 |
 | [ReleaseKit](Sources/ReleaseKit) | 验证 GitHub 的更新签名，准备、替换、重启和回退应用 |
 | [PixelCheck](Sources/PixelCheck) | 无界面回归、批量统计、性能基准、图标、透明画册与样片导出 |
-| [Tests](Tests) | Swift Testing 单元测试、两纪与随机灾变并行推演工具 |
+| [Tests](Tests) | Swift Testing 单元测试、两纪、随机灾变、风土与末日搜救并行推演工具 |
 | [InstallerArt](Tools/InstallerArt) | 与游戏共用的像素素材、安装盘背景、磁盘图标和拖动示意 |
 
 增删 Swift 文件或修改故事原文后，使用 `make project` 同步工程和故事，再用 `make check-project` 核对。设计原稿保留在[开发提示](START-HERE.md)、[产品与工程设计](docs/Pixel-Life.md)、[分时代规范](docs/Era-Art.md)和[苇湾故事集](docs/Pixel-Life-Stories.md)。

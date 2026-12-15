@@ -11,6 +11,7 @@ PixelCheck · 一寸文明
   --compare [N]      六个时代分别比较直接绘制与场景复用，交替运行四轮
   --gallery [目录]    导出三档地面、六代列车和故事画面，默认 build/Gallery
   --film [文件]       输出原生绘制的《一枚铜铃》MP4 并逐帧回读
+  --last-light [文件]  导出「余灯」搜救短片并逐帧校验
   --stories [目录]    在固定种子中拍摄河湾三幕，验证中止、画面和声音
   --icon             导出原始图标至 .build/AppIcon.iconset
   --help             查看帮助
@@ -24,7 +25,7 @@ var actions = Set<String>()
 var values: [String:String] = [:]
 var cursor = 0
 let flags = ["--help","--test","--icon","--city","--raw"]
-let operands = ["--bench","--compare","--sweep","--gallery","--film","--stories"]
+let operands = ["--bench","--compare","--sweep","--gallery","--film","--stories","--last-light"]
 while cursor < arguments.count {
     let key = arguments[cursor]
     guard flags.contains(key) || operands.contains(key) else { badInput("未知参数 \(key)") }
@@ -75,6 +76,15 @@ if actions.contains("--film") {
     let path = values["--film"] ?? "build/一寸文明-一枚铜铃.mp4"
     guard path.lowercased().hasSuffix(".mp4") else { badInput("--film 需要 .mp4 文件路径") }
     do { try await writeFilm(path) }
+    catch {
+        FileHandle.standardError.write(Data("FAIL \(error.localizedDescription)\n".utf8))
+        exit(1)
+    }
+}
+if actions.contains("--last-light") {
+    let path = values["--last-light"] ?? "build/一寸文明-余灯.mp4"
+    guard path.lowercased().hasSuffix(".mp4") else { badInput("--last-light 需要 .mp4 文件路径") }
+    do { try await writeLastLight(path) }
     catch {
         FileHandle.standardError.write(Data("FAIL \(error.localizedDescription)\n".utf8))
         exit(1)

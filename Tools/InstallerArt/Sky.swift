@@ -61,8 +61,8 @@ extension Raster {
 
     mutating func dawnSky(frame: Int) {
         let colors: [(Int,Ink)] = [
-            (0,0xffbb81),(49,0xffb681),(68,0xffd393),(86,0x91c6b9),
-            (114,0x457e91),(142,0x2c5a7b),(177,0x204365),(214,0x122c4c),(240,0x0e213d)
+            (0,0xffbb81),(49,0xffb681),(68,0xffd393),(86,0xb0ccaf),
+            (114,0x538983),(142,0x2f6668),(177,0x1f4853),(214,0x132e39),(240,0x0a202b)
         ]
         for (a,b) in zip(colors,colors.dropFirst()) {
             for y in a.0..<b.0 {
@@ -71,7 +71,7 @@ extension Raster {
             }
         }
         glow(79,68,radius:123,color:0xff9a67,power:0.83)
-        glow(345,97,radius:145,color:0x357297,power:0.44)
+        glow(345,97,radius:145,color:0x326f78,power:0.44)
         var stars = Dice(seed:1206)
         for i in 0..<250 {
             let x = stars.pick(width), y = 118+stars.pick(122)

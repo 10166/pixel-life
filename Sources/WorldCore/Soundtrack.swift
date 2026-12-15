@@ -70,6 +70,30 @@ public enum Score {
         }
     }
 
+    /// A little rain on the receiver, followed by the valley's two notes.
+    /// The answer adds a lower, distant third note. No recording or input tap.
+    public static func radio(reply: Bool) -> Data {
+        var noise = Dice(seed:reply ? 979 : 197)
+        var low = 0.0
+        let length = reply ? 1.55 : 1.82
+        let notes: [(Double,Double)] = reply ?
+            [(0.08,motif[1]*0.5),(0.33,motif[0]*0.5),(0.72,329.63)] :
+            [(0.38,motif[0]*0.5),(0.69,motif[1]*0.5)]
+        return wave(duration:length) { t in
+            let raw = Double(noise.pick(2_001)-1_000)/1_000
+            low = low*0.78 + raw*0.22
+            let envelope = min(1,t*28)*min(1,(length-t)*8)
+            var sound = (raw-low) * (reply ? 0.012 : (0.03+0.026*cos(t*18))) + low*0.085
+            for (onset,pitch) in notes where t >= onset {
+                let x = t-onset
+                let phase = x*pitch*2*Double.pi + 0.08*sin(x*23)
+                let tone = sin(phase)+0.16*sin(phase*2.003)+0.07*sin(phase*3.1)
+                sound += 0.17*tone*min(1,x*90)*exp(-x*4)
+            }
+            return envelope*sound
+        }
+    }
+
     private static func wave(duration: Double, sample: (Double) -> Double) -> Data {
         let count = Int(duration*Double(rate))
         var data = Data(capacity:44+count*2)

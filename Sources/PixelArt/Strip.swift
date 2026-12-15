@@ -21,6 +21,7 @@ public struct Viewport: Equatable, Sendable {
 }
 
 public struct SceneInput: Sendable {
+    public var radioFraction = 0.0
     public var time: Double
     public var light: Light
     public var showSun = true
@@ -94,6 +95,7 @@ public struct Strip {
     private var crossing: Raster.Overlay?
     private var landInk, trackInk: Raster.Overlay?
     private var houses = HouseCache()
+    private var radio = LastLightStrip()
     private let reuseScenery: Bool
 
     /// Disable reuse to compare the same exposure with direct compositing.
@@ -104,6 +106,7 @@ public struct Strip {
     }
 
     public mutating func paint(_ world: World, in view: Viewport, input s: SceneInput) -> Raster {
+        if let signal = world.listening { return radio.paint(signal,view:view,input:s) }
         let weather = s.weather ?? world.weather
         let season = weather == .snow ? 3 : (world.day - 1) / 24 % 4
         let renewal = s.renewal.flatMap { $0.valid(for:world) && !s.reduced ? $0 : nil }

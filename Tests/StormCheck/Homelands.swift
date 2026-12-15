@@ -3,13 +3,25 @@ import WorldCore
 
 /// Same seed and actions, three independent towns. Only the Setouchi town
 /// reloads midway. The journal and its pictures intentionally vary by coast.
-private func sameDay(_ a: World, _ b: World) -> Bool {
+func sameDay(_ a: World, _ b: World, extraEntries: Int = 0) -> Bool {
     guard a.dice == b.dice, a.tick == b.tick, a.dawn == b.dawn, a.epoch == b.epoch,
           a.era == b.era, a.food == b.food, a.route == b.route, a.weather == b.weather,
           a.economy == b.economy, a.satellites == b.satellites, a.hasLaunched == b.hasLaunched,
           a.threat == b.threat, a.warningTicks == b.warningTicks, a.crisisTrace == b.crisisTrace,
           a.disaster == b.disaster else { return false }
-    return a.people == b.people && a.flock == b.flock && a.dog == b.dog && a.tiles == b.tiles
+    guard a.people == b.people, a.flock == b.flock, a.tiles == b.tiles else { return false }
+    if a.dog == b.dog { return true }
+    // The dog keeps a pointer to its first successful return. After a radio
+    // story this pointer moves by exactly the number of added journal rows.
+    guard extraEntries > 0, let left = a.dog, let right = b.dog,
+          let first = left.firstReturn, let other = right.firstReturn, first == other+extraEntries,
+          let l = a.journal.first(where:{ $0.id == first }), let r = b.journal.first(where:{ $0.id == other }),
+          l.kind == .rescue, r.kind == .rescue, l.tick == r.tick, l.text == r.text, l.radio == nil,
+          let data = try? JSONEncoder().encode(left),
+          var normalized = try? JSONSerialization.jsonObject(with:data) as? [String:Any] else { return false }
+    normalized["firstReturn"] = other
+    guard let changed = try? JSONSerialization.data(withJSONObject:normalized) else { return false }
+    return (try? JSONDecoder().decode(Sheepdog.self,from:changed)) == right
 }
 
 private struct Divergence: Error, CustomStringConvertible {

@@ -22,8 +22,9 @@ extension Host {
 
         let world = section("苇湾")
         world.addItem(ActionItem("河湾近景",key:"o") { [weak self] in self?.open(.watch) })
+        world.addItem(ActionItem("末日来电…",key:"r") { [weak self] in self?.listenToRadio() })
         world.addItem(ActionItem("自动取景",key:"g") { [weak self] in
-            guard let self else { return }
+            guard let self, self.world.listening == nil else { return }
             if self.guiding { self.endTour() }
             else { self.open(.watch); self.startTour() }
         })
@@ -31,7 +32,11 @@ extension Host {
         world.addItem(ActionItem("编年史",key:"j") { [weak self] in self?.open(.journal) })
         world.addItem(ActionItem("故事书",key:"b") { [weak self] in self?.open(.legends) })
         world.addItem(.separator())
-        world.addItem(ActionItem("暂停或继续文明",key:"p") { [weak self] in self?.prefs.pause.toggle() })
+        world.addItem(ActionItem("暂停或继续",key:"p") { [weak self] in
+            guard let self else { return }
+            if self.world.listening != nil { self.sendRadio(.pause) }
+            else { self.prefs.pause.toggle() }
+        })
         world.addItem(ActionItem("导出纪元明信片…",key:"s") { [weak self] in self?.exportPostcard() })
 
         let edit = section("编辑")

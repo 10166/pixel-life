@@ -84,6 +84,10 @@ extension World {
               (-1...1).contains(windDirection), (0...65).contains(windTicks), counter.contains(food),
               counter.contains(weatherUntilDay), counter.contains(nextID), counter.contains(prediction?.day ?? 0),
               journal.count <= 512, memories.count <= 32 else { return false }
+        if let signal = lastLight {
+            guard signal.valid(nextID:nextID),
+                  !signal.connected || (disaster == nil && threat == nil) else { return false }
+        }
         if let risk = crisis {
             guard risk.rate != .peaceful, (risk.cause ?? 0) <= nextID else { return false }
             if let warning = risk.omen {
@@ -116,6 +120,9 @@ extension World {
                   tileIDs.contains(e.tile), Legend.book.indices.contains(e.story ?? 0), (e.placeName?.count ?? 0) <= 128,
                   e.cast?.valid ?? true, counter.contains(e.cause ?? 0), counter.contains(e.frameID ?? 0)
             else { return false }
+            if let scene = e.radio {
+                guard scene.connected, e.kind == .rescue, scene.valid(nextID:e.id) else { return false }
+            }
             if let song = e.song {
                 guard e.kind == .festival, e.tile == ValleySong.tile, (1...7).contains(song) else { return false }
             }
@@ -138,7 +145,7 @@ extension World {
 
 extension GameFile {
     var valid: Bool {
-        if let cast = pendingImpact, !cast.valid || cast.spell != .meteor || world.disaster != nil { return false }
+        if let cast = pendingImpact, !cast.valid || cast.spell != .meteor || world.disaster != nil || world.listening != nil { return false }
         let duration = 0.0...1_000_000_000_000.0
         return version == Self.version && savedAt.timeIntervalSince1970.isFinite &&
             duration.contains(timetable.seconds) && duration.contains(timetable.trainSeconds) &&

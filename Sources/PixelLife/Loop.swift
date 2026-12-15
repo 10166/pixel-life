@@ -97,7 +97,7 @@ extension Host {
             refreshEnvironment()
             updates.schedule(for:self)
             configureDesktop()
-            if prefs.firstRun { showTrial() }
+            if world.listening == nil && prefs.firstRun { showTrial() }
             clockTick()
         }
     }
@@ -138,7 +138,7 @@ extension Host {
                 clearFlight(settle:true)
             } else {
                 if !panel.isVisible { panel.orderFrontRegardless() }
-                if prefs.firstRun && !options.has("probe") && test == nil { showTrial() }
+                if prefs.firstRun && world.listening == nil && !options.has("probe") && test == nil { showTrial() }
             }
             input.wind = prefs.senseWindows ? sample.gust(after:previous) : 0
             let state = ProcessInfo.processInfo
@@ -169,6 +169,10 @@ extension Host {
         }
         if momentary != nil && (!panelVisible || section != .watch || !NSApp.isActive ||
                                  NSEvent.pressedMouseButtons & 1 == 0) { momentary = nil }
+        if world.listening != nil {
+            radioTick(delta,at:time)
+            return
+        }
         if momentary.map({ $0 != .hold }) ?? !prefs.pause {
             let before = world.nextID
             let era = world.era
@@ -366,7 +370,7 @@ extension Host {
 
     func arm(_ spell: Spell) {
         disarm()
-        guard !inactive, !sample.fullScreen, pendingImpact == nil else { return }
+        guard world.listening == nil, !inactive, !sample.fullScreen, pendingImpact == nil else { return }
         if !panel.isVisible { panel.orderFrontRegardless() }
         let target = Targeting(spell:spell,layout:layout,now:now)
         target.onCancel = { [weak self] in self?.disarm() }
@@ -386,7 +390,7 @@ extension Host {
     }
 
     func cast(_ cast: Cast) {
-        guard pendingImpact == nil else { return }
+        guard world.listening == nil, pendingImpact == nil else { return }
         if cast.spell == .meteor {
             guard world.disaster == nil else { return }
             if cast.fatal && !persist(sync:true,slot:.beforeImpact) {

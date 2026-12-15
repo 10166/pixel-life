@@ -1,0 +1,342 @@
+import Foundation
+import Testing
+@testable import WorldCore
+@testable import PixelArt
+
+private func reloadRadio(_ world: World) throws -> World {
+    let encoder = PropertyListEncoder()
+    encoder.outputFormat = .binary
+    return try SaveStore.decode(encoder.encode(GameFile(world:world))).world
+}
+
+private func reach(_ phase: LastLight.Phase, in w: inout World) throws {
+    for _ in 0..<2_200 {
+        if w.listening?.phase == phase { return }
+        w.step(crises:.frequent)
+    }
+    throw SaveFailure.invalid
+}
+
+@Suite("末日 · 余灯")
+struct LastLightTests {
+    @Test("六代都能手动接听，离开、休眠与施法不改写原河湾",arguments:Era.allCases)
+    func manual(_ era: Era) throws {
+        var w = World.showcase(era,seed:640,population:24)
+        let original = w
+        #expect(w.radio(.connect) == true)
+        #expect(w.radio(.connect) == false)
+        #expect(w.radio(.answer) == true)
+        #expect(w.radio(.depart(.tram)) == true)
+        #expect(w.radio(.depart(.garden)) == false)
+        for _ in 0..<15 { w.step() }
+        #expect(w.radio(.pause) == true)
+        let snapshot = w
+        for _ in 0..<730 { w.step(commands:[Cast(.meteor,tile:13,held:2)],crises:.frequent) }
+        w.perform(Cast(.bolt,tile:11))
+        #expect(w == snapshot)
+        #expect(w.offline(seconds:18_200) == 0)
+        var file = GameFile(world:w)
+        file.preferences.offline = true
+        #expect(file.resume(at:file.savedAt.addingTimeInterval(5_400)) == 0)
+        #expect(file.world == snapshot)
+        w = try reloadRadio(w)
+        #expect(w == snapshot)
+        #expect(w.radio(.pause) == true)
+        try reach(.searching,in:&w)
+        let position = w.listening?.position()
+        #expect(position == Double(Refuge.tram.position))
+        #expect(w.radio(.disconnect) == true)
+        let parked = try #require(w.lastLight)
+        #expect(w.listening == nil)
+        #expect(w.tick == original.tick && w.epoch == original.epoch)
+        #expect(w.weather == original.weather && w.dice == original.dice)
+        #expect(w.people == original.people && w.tiles == original.tiles)
+        #expect(w.economy == original.economy && w.food == original.food)
+        #expect(w.flock == original.flock && w.satellites == original.satellites)
+        w.step()
+        #expect(w.tick == original.tick+1)
+        #expect(w.lastLight == parked)
+        #expect(w.radio(.connect) == true)
+        #expect(w.listening?.position() == position)
+    }
+
+    @Test("断电、太阳风暴和失控后只发出邀请，救援或新纪不强制切场景")
+    func event() throws {
+        for kind in Calamity.allCases {
+            for outcome in [Consequence.saved,.damage,.retreat,.collapse,.extinction] {
+                var w = World.showcase(.orbital,seed:177)
+                w.resolveCrisis(kind,at:14,result:outcome,cause:nil)
+                let expected = [.blackout,.solar,.runawayAI].contains(kind) &&
+                    outcome != .saved && outcome != .extinction
+                #expect(w.incomingCall == expected)
+                #expect(w.listening == nil)
+                #expect(w.canListen == (outcome != .extinction))
+                #expect(try reloadRadio(w) == w)
+                if expected {
+                    #expect(w.lastLight?.cause == kind)
+                    var skipped = w
+                    #expect(skipped.radio(.dismiss) == true)
+                    #expect(skipped.lastLight == nil)
+                    #expect(skipped.radio(.connect) == true)
+                    #expect(skipped.listening?.cause == nil)
+                    #expect(skipped.radio(.disconnect) == true)
+                    #expect(!skipped.incomingCall)
+                    #expect(skipped.radio(.dismiss) == false)
+                    let tick = w.tick
+                    w.step()
+                    #expect(w.tick == tick+1)
+                    #expect(w.radio(.connect) == true)
+                    #expect(w.listening?.cause == kind)
+                    #expect(w.radio(.disconnect) == true)
+                    #expect(!w.incomingCall)
+                    #expect(w.radio(.dismiss) == false)
+                    #expect(w.radio(.connect) == true)
+                    #expect(w.listening?.cause == kind)
+                }
+            }
+        }
+        var danger = World.showcase(.orbital,seed:79)
+        for _ in 0..<4_500 where danger.threat == nil { danger.step(crises:.frequent) }
+        #expect(danger.threat != nil)
+        #expect(danger.radio(.connect) == false)
+    }
+
+    @Test("进入、途中、调频、返程、最后一度电和结局均可存取，三地都有两种结局",arguments:Homeland.allCases)
+    func play(_ region: Homeland) throws {
+        var w = World(seed:815,homeland:region)
+        #expect(w.radio(.connect) == true)
+        #expect(w.radio(.restart) == false)
+        #expect(w.radio(.finish(.passage)) == false)
+        #expect(w.radio(.tune(480)) == false)
+        #expect(try reloadRadio(w) == w)
+        try reach(.home,in:&w)
+        #expect(w.radio(.automatic) == true)
+        for _ in 0..<600 { w.step() }
+        #expect(w.listening?.phase == .home)
+        for site in [Refuge.garden,.relay,.tram] {
+            #expect(w.radio(.depart(site)) == true)
+            #expect(try reloadRadio(w) == w)
+            var x = w.listening!.position()
+            for _ in 0..<240 where w.listening?.phase == .outbound {
+                w.step()
+                let next = w.listening!.position()
+                #expect(abs(next-x) <= 3.00001)
+                x = next
+            }
+            let tuning = try #require(w.listening)
+            #expect(tuning.phase == .searching)
+            #expect(w.radio(.tune(tuning.frequency-36)) == true)
+            for _ in 0..<3 { w.step() }
+            #expect(w.listening?.tuned == 3)
+            #expect(w.radio(.tune(tuning.frequency+37)) == true)
+            #expect(w.listening?.tuned == 0)
+            #expect(w.radio(.tune(Int.max)) == false)
+            #expect(w.radio(.tune(tuning.frequency)) == true)
+            for _ in 0..<3 { w.step() }
+            w = try reloadRadio(w)
+            w.step()
+            #expect(w.listening?.phase == .escort)
+            #expect(w.listening?.heard.last == site)
+            #expect(w.listening?.position() == Double(site.position))
+            #expect(try reloadRadio(w) == w)
+            try reach(site == .tram ? .decision : .home,in:&w)
+            #expect(w.listening?.rescued.last == site)
+            #expect(w.radio(.depart(site)) == false)
+        }
+        #expect(w.listening?.atHome == 8)
+        #expect(w.listening?.heard.count == 3)
+        #expect(try reloadRadio(w) == w)
+        for end in SafeHaven.allCases {
+            var finished = w
+            #expect(finished.radio(.finish(end)) == true)
+            #expect(finished.radio(.finish(end)) == false)
+            #expect(finished.listening?.ending == end)
+            #expect(try reloadRadio(finished) == finished)
+            let journal = finished.journal.filter { $0.radio != nil }
+            #expect(journal.count == 5)
+            let record = try #require(journal.last)
+            #expect(record.title.contains(end.title))
+            #expect(finished.radio(.disconnect) == true)
+            finished.chooseHomeland(region == .pacific ? .jiangnan : .pacific)
+            for entry in journal {
+                #expect(finished.recalling(entry).listening == entry.radio)
+                #expect(finished.recalling(entry).listening?.region == region)
+                let scene = try #require(entry.radio)
+                let untouched = finished
+                for width in [360,2_644,7_000] {
+                    var replay = Retelling(entry,in:finished,width:width)
+                    let aim = scene.position()/Double(LastLight.length)
+                    #expect(abs(replay.center-aim) < 1e-7)
+                    let later = replay.frame(at:22,in:finished,width:width)
+                    let at = try #require(later.0.listening)
+                    #expect(abs(at.position()/Double(LastLight.length)-aim)*Double(width) < 80)
+                    #expect(!later.1.showSun && !later.1.showMoon)
+                    let start = replay.frame(at:0,in:finished,width:width)
+                    #expect(start.0.listening == scene)
+                }
+                #expect(finished == untouched)
+            }
+            finished.memories.removeAll()
+            #expect(finished.recalling(record).listening?.ending == end)
+            #expect(finished.radio(.connect) == true)
+            #expect(finished.radio(.restart) == true)
+            #expect(finished.listening?.heard.isEmpty == true)
+            #expect(finished.listening?.rescued.isEmpty == true)
+            #expect(finished.recalling(record).listening?.ending == end)
+            #expect(try reloadRadio(finished) == finished)
+        }
+    }
+
+    @Test("未调频也能找到所有人，快走不会缩短收听留言的 35 秒")
+    func clock() throws {
+        var w = World(seed:79)
+        #expect(w.radio(.connect) == true)
+        #expect(w.radio(.answer) == true)
+        #expect(w.radio(.speed) == true)
+        var driver = Driver()
+        for _ in 0..<60 where w.listening?.phase != .searching {
+            driver.advance(&w,elapsed:0.5,pace:.tour,momentary:.ninetySix)
+        }
+        #expect(w.listening?.phase == .searching)
+        #expect(w.listening?.age == 0)
+        for _ in 0..<69 { driver.advance(&w,elapsed:0.5,pace:.tour,momentary:.ninetySix) }
+        #expect(w.listening?.phase == .searching)
+        driver.advance(&w,elapsed:0.5,pace:.tour,momentary:.ninetySix)
+        #expect(w.listening?.phase == .escort)
+        try reach(.decision,in:&w)
+        #expect(w.listening?.atHome == 8)
+        #expect(w.listening?.heard.isEmpty == true)
+        for _ in 0..<500 { w.step() }
+        #expect(w.listening?.phase == .decision)
+        #expect(w.tick == 0)
+    }
+
+    @Test("短片复述玩家的路线、错过的留言和清晨，无法提前导出",arguments:SafeHaven.allCases)
+    func film(_ ending: SafeHaven) throws {
+        var world = World(seed:3108,homeland:.pacific)
+        world.radio(.connect)
+        let start = try #require(world.listening)
+        #expect(LastLightFilm(start) == nil)
+        world.radio(.answer)
+        for site in [Refuge.relay,.tram,.garden] {
+            #expect(world.radio(.depart(site)) == true)
+            try reach(.searching,in:&world)
+            if site != .tram, let dial = world.listening?.frequency { world.radio(.tune(dial)) }
+            try reach(site == .garden ? .decision : .home,in:&world)
+        }
+        world.radio(.finish(ending))
+        let record = try #require(world.listening)
+        let film = try #require(LastLightFilm(record))
+        #expect(film.sceneLengths.reduce(0,+) == 38*24)
+        #expect(film.captions[2] == Refuge.relay.whisper)
+        #expect(film.captions[3] == Refuge.relay.reply)
+        #expect(film.captions[4] == Refuge.tram.whisper)
+        #expect(!film.captions.contains(Refuge.tram.reply))
+        #expect(film.captions[7] == Refuge.garden.reply)
+        #expect(film.captions.last == ending.story)
+        world.radio(.restart)
+        #expect(film.captions.last == ending.story)
+        #expect(world.listening?.ending == nil)
+    }
+
+    @Test("磁盘恢复后，正常进度与末日路线可以各自分支")
+    func branch() throws {
+        let folder = testFolder()
+        defer { try? FileManager.default.removeItem(at:folder) }
+        let disk = SaveStore(folder:folder)
+        var source = World(seed:418)
+        try disk.write(GameFile(world:source))
+        source.radio(.connect)
+        source.radio(.answer)
+        source.radio(.depart(.relay))
+        for _ in 0..<19 { source.step() }
+        try disk.write(GameFile(world:source))
+        let a = try disk.read(.current)
+        let b = try disk.read(.backup)
+        #expect(a.world == source)
+        #expect(b.world.lastLight == nil)
+        #expect(b.world.dice == a.world.dice)
+        #expect(b.world.tick == a.world.tick)
+        var resumed = try #require(try disk.restore())
+        resumed.world.step()
+        #expect(resumed.world.listening?.age == 20)
+        #expect(resumed.world.radio(.disconnect) == true)
+        try disk.write(resumed)
+        #expect(try disk.read(.backup).world == source)
+        #expect(try disk.restore()?.world == resumed.world)
+    }
+
+    @Test("损坏的指针、进度、站点或历史场景无法通过解码")
+    func reject() throws {
+        var w = World(seed:772)
+        w.radio(.connect)
+        w.radio(.answer)
+        w.radio(.depart(.garden))
+        let good = try PropertyListEncoder().encode(GameFile(world:w))
+        let state = try #require(PropertyListSerialization.propertyList(from:good,format:nil) as? [String:Any])
+        let fields = try #require(state["world"] as? [String:Any])
+        let scene = try #require(fields["lastLight"] as? [String:Any])
+        let errors: [(String,Any)] = [
+            ("age",10_000),("dial",-1),("elapsed",-1),("tuning",101),("previous",999_999),
+            ("previous",0),("cause",Calamity.quake.rawValue),
+            ("rescued",["天台菜园"]),("heard",["海岬电台"]),("phase","dawn"),("tuned",1)
+        ]
+        for (key,value) in errors {
+            var file = state, current = fields, modified = scene
+            modified[key] = value
+            current["lastLight"] = modified
+            file["world"] = current
+            let data = try PropertyListSerialization.data(fromPropertyList:file,format:.binary,options:0)
+            #expect(throws:(any Error).self) { _ = try SaveStore.decode(data) }
+        }
+        var journal = try #require(fields["journal"] as? [[String:Any]])
+        var modified = scene, current = fields, file = state
+        modified["dial"] = 9_000
+        journal[journal.count-1]["radio"] = modified
+        current["journal"] = journal
+        file["world"] = current
+        let data = try PropertyListSerialization.data(fromPropertyList:file,format:.binary,options:0)
+        #expect(throws:(any Error).self) { _ = try SaveStore.decode(data) }
+    }
+
+    @Test("末日街道在窄 Dock 和宽 Dock 上都只占地面，三种地区、昼夜与减弱动态可重绘")
+    func art() throws {
+        var cinema = LastLightCinema()
+        var strip = Strip()
+        var pictures = Set<[Ink]>()
+        for region in Homeland.allCases {
+            var w = World(seed:101,homeland:region)
+            w.radio(.connect)
+            let place = try #require(w.listening)
+            for width in [320,399,540,812,1_024,2_644,5_120] {
+                let view = Viewport(artWidth:width,sky:28)
+                let first = strip.paint(w,in:view,light:Light(hour:14),time:0)
+                let move = strip.paint(w,in:view,light:Light(hour:14),time:0.7)
+                #expect(first.pixels != move.pixels)
+                #expect(move.pixels.prefix(width*28).allSatisfy { $0 == 0 })
+                #expect(move.pixels.suffix(width).allSatisfy { $0 != 0 })
+                var still = SceneInput(time:1.5)
+                still.reduced = true
+                still.groundOnly = true
+                let layer = strip.paint(w,in:view,input:still)
+                #expect(layer.height == 40 && layer.width == width)
+                #expect(first.pixels.suffix(width*40).elementsEqual(layer.pixels))
+            }
+            let poster = cinema.frame(place,time:0)
+            #expect(pictures.insert(poster.pixels).inserted)
+            #expect(poster.pixels.allSatisfy({ $0 != 0 }))
+            #expect(cinema.frame(place,time:1).pixels != poster.pixels)
+            #expect(cinema.frame(place,time:2,reduced:true).pixels == cinema.frame(place,time:7,reduced:true).pixels)
+            try reach(.decision,in:&w)
+            var dawns = Set<[Ink]>()
+            for end in SafeHaven.allCases {
+                var fork = w
+                fork.radio(.finish(end))
+                let sun = cinema.frame(try #require(fork.listening),time:0)
+                #expect(dawns.insert(sun.pixels).inserted)
+                #expect(sun.pixels != poster.pixels)
+            }
+        }
+        #expect(Score.radio(reply:true) != Score.radio(reply:false))
+    }
+}

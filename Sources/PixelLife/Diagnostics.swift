@@ -114,11 +114,55 @@ extension DesktopChecks {
         report("PAGE \(name) \(Int(rect.width))×\(Int(rect.height)) pt  \(data.count) bytes")
     }
 
+    private func signalScenes(_ folder: URL) async throws {
+        let original = host.world
+        defer {
+            host.world = original
+            host.relayScreen.reset()
+            host.choosePage(.watch)
+        }
+        host.world = World(seed:1206,homeland:.jiangnan)
+        host.listenToRadio()
+        guard let view = host.inspector?.contentView else { throw SaveFailure.invalid }
+        func photo(_ name: String) async throws {
+            guard host.world.isConsistent, host.world.listening != nil else { throw SaveFailure.invalid }
+            host.relayScreen.time = Double(host.world.listening?.elapsed ?? 0)/5
+            host.refreshRadio()
+            host.objectWillChange.send()
+            try await capture(view,named:name,in:folder)
+        }
+        try await photo("余灯-来电")
+        guard host.sendRadio(.answer) else { throw SaveFailure.invalid }
+        try await photo("余灯-北门")
+        for site in Refuge.allCases {
+            guard host.sendRadio(.depart(site)) else { throw SaveFailure.invalid }
+            for _ in 0..<300 where host.world.listening?.phase == .outbound { host.world.stepRadio() }
+            guard let s = host.world.listening, s.phase == .searching else { throw SaveFailure.invalid }
+            if site == .tram { try await photo("余灯-调频") }
+            guard host.sendRadio(.tune(s.frequency)) else { throw SaveFailure.invalid }
+            for _ in 0..<25 { host.world.stepRadio() }
+            if site == .tram { try await photo("余灯-返程") }
+            for _ in 0..<300 where host.world.listening?.phase == .escort { host.world.stepRadio() }
+        }
+        try await photo("余灯-选择")
+        let choice = host.world
+        for end in SafeHaven.allCases {
+            host.world = choice
+            guard host.sendRadio(.finish(end)) else { throw SaveFailure.invalid }
+            for _ in 0..<185 { host.world.stepRadio() }
+            try await photo("余灯-"+end.rawValue)
+        }
+        guard let data = Postcard.png(world:host.world,scene:host.input,center:0.5,quote:"") else { throw SaveFailure.invalid }
+        try data.write(to:folder.appendingPathComponent("余灯明信片.png"))
+        guard host.sendRadio(.disconnect), host.world.listening == nil else { throw SaveFailure.invalid }
+    }
+
     func renderUI() async throws {
         let folder = host.store.folder.appendingPathComponent("UI")
         try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
         host.prefs.pause = true
         let expanded = host.options.has("all-pages")
+        if host.options.has("radio-only") { try await signalScenes(folder); return }
         if expanded {
             let trial = NSHostingView(rootView:TrialView(host:host,introduction:true).frame(width:512,height:86))
             let panel = GlassPanel(frame:host.layout.pad(width:512,height:86))
@@ -358,6 +402,7 @@ extension DesktopChecks {
             host.browseKeepsakes(.blueThread)
             try await capture(view,named:"未寻集",in:folder)
         }
+        if expanded { try await signalScenes(folder) }
         let quote = Legend.book[0].chapters[host.world.era.rawValue]
         let art = Postcard.png(world:host.world,scene:host.input,center:host.camera,quote:quote)
         try art?.write(to:folder.appendingPathComponent("Postcard.png"))
@@ -395,9 +440,16 @@ extension Host {
         let journeyOK = !options.has("journey") || (world.epoch >= 2 && world.satellites.contains(1))
         let stored = persist(sync:true)
         let roundTrip = (try? store.restore())?.world == world
+        var advanced = world.tick > Int(limit*4)
+        if let baseline = radioBaseline, let scene = world.listening {
+            let rendered = !guideProbe || (relayScreen.picture != nil && relayScreen.canvas?.hasFrame == true)
+            advanced = world.tick == baseline.tick && scene.elapsed-baseline.elapsed > Int(limit*4) && rendered
+            let line = "[radio] begin=\(baseline.elapsed) end=\(scene.elapsed) phase=\(scene.phase.rawValue) rescued=\(scene.atHome) lens=\(guideProbe) rendered=\(rendered)\n"
+            FileHandle.standardOutput.write(Data(line.utf8))
+        }
         let ok = elapsed >= limit - 0.1 && world.isConsistent && stored && roundTrip &&
                  journeyOK && panels <= 1 && !panel.isKeyWindow && targeting == nil &&
-                 stat.frames > Int(limit*4) && world.tick > Int(limit*4)
+                 stat.frames > Int(limit*4) && advanced
         let result = "\(ok ? "PASS" : "FAIL") longevity \(readings) epoch=\(world.epoch) day=\(world.day) era=\(world.era.title) residents=\(world.people.count) saves=\(roundTrip) panels=\(panels) tick=\(world.tick)\n"
         FileHandle.standardOutput.write(Data(result.utf8))
         if !ok { exit(1) }

@@ -14,7 +14,7 @@ enum Postcard {
     static func png(world: World, scene: SceneInput, center: Double, quote: String,
                     item: Keepsake? = nil, find: Find? = nil, bird: Int? = nil,
                     present: Comparison? = nil, heading: String? = nil, imprint: String? = nil,
-                    illustration: Bool = false) -> Data? {
+                    illustration: Bool = false, receiver: Int? = nil) -> Data? {
         let size = CGSize(width:1600,height:940)
         guard let paper = NSBitmapImageRep(bitmapDataPlanes:nil,pixelsWide:Int(size.width),pixelsHigh:Int(size.height),
             bitsPerSample:8,samplesPerPixel:4,hasAlpha:true,isPlanar:false,colorSpaceName:.deviceRGB,bytesPerRow:0,bitsPerPixel:0),
@@ -41,6 +41,22 @@ enum Postcard {
             NSString(string:string).draw(with:NSRect(x:x,y:y,width:w,height:h),
                                           options:[.usesLineFragmentOrigin,.truncatesLastVisibleLine],
                                           attributes:[.font:font,.foregroundColor:color(c),.paragraphStyle:style])
+        }
+        if let signal = world.listening, present == nil {
+            var city = LastLightCinema()
+            let photo = city.frame(signal,time:scene.time,fraction:scene.radioFraction,
+                                   center:receiver,reduced:scene.reduced)
+            fill(0,0,1600,940,0x102021)
+            let day = signal.ending == nil ? 1096 : 1097
+            text("余 灯   /   "+signal.region.locality,54,815,840,83,48,0xffe9bc,bold:true)
+            text("北门 07    ·    断电第 \(day) 天",1056,821,520,65,30,0xffc87c)
+            g.draw(photo.image(),in:CGRect(x:53,y:275,width:1494,height:518))
+            fill(53,267,1494,4,0xf2b461)
+            text(heading ?? signal.title,55,173,1460,73,43,0xfff0cf,bold:true)
+            text(heading == nil ? signal.detail : quote,55,57,1460,106,29,0xc2dac8)
+            text("一 寸 文 明      /      P I X E L   L I F E",56,15,1490,48,19,0x92aea1,bold:true)
+            g.flush()
+            return paper.representation(using:.png,properties:[:])
         }
         fill(0,0,1600,940,0xf9f5e9)
         if let present {
@@ -262,7 +278,10 @@ extension Host {
             }
         }
         let art: Data?
-        if comparing, let entry = currentEntry, section == .journal {
+        if let signal = world.listening {
+            save.nameFieldStringValue = "余灯-" + signal.region.locality + "-" + signal.title + ".png"
+            art = Postcard.png(world:world,scene:input,center:0.5,quote:signal.detail,receiver:relayScreen.focus)
+        } else if comparing, let entry = currentEntry, section == .journal {
             save.nameFieldStringValue = "苇湾-" + world.name(at:entry) + "的今昔.png"
             art = comparisonPostcard()
         } else if let item = cabinetItem {

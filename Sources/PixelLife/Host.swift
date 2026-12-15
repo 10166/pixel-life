@@ -73,6 +73,8 @@ final class Host: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableObj
     @Published var saveProblem = ""
     var savedThrough = Date.distantPast
     var world = World()
+    let relayScreen = RelayScreen()
+    var radioBaseline: (elapsed: Int, tick: Int)?
     var timetable = Timetable()
     var driver = Driver()
     @Published var prefs = Preferences() {
@@ -274,16 +276,22 @@ final class Host: NSObject, NSApplicationDelegate, NSMenuDelegate, ObservableObj
         diagnosticStart = lastFrame
         lastSave = now
         if options.has("smoke") || options.has("render-ui") { test = DesktopChecks(self) }
+        if options.longRun && options.has("probe") && options.has("radio") {
+            if options.has("fresh") { world.radio(.connect) }
+            guard let expedition = world.listening else { print("FAIL missing expedition"); exit(1) }
+            radioBaseline = (expedition.elapsed,world.tick)
+        }
+        if let signal = world.listening { relayScreen.reset(at:signal.elapsed) }
         guideProbe = options.longRun && options.has("guide")
         if guideProbe {
             open(.watch)
             inspector?.contentView?.layoutSubtreeIfNeeded()
-            startTour()
+            if world.listening == nil { startTour() }
         }
         if options.has("journey") && options.has("profile") && options.has("data") {
             journey = Journey(self)
         }
-        if !inactive && prefs.firstRun && !options.has("probe") && test == nil { showTrial() }
+        if !inactive && world.listening == nil && prefs.firstRun && !options.has("probe") && test == nil { showTrial() }
         if !inactive && options.has("inspect") { open(.watch) }
         if !inactive && options.has("lab-window") { open(.lab) }
         if options.has("probe") || test != nil {

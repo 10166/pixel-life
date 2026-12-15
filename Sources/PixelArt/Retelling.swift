@@ -26,7 +26,7 @@ public struct Retelling: Sendable {
         if recorded.kind == .extinction {
             previewAftermath = viewed.aftermath(of:recorded)
         }
-        var aim = World.center(recorded.tile)
+        var aim = recorded.radio.map { $0.position()/Double(LastLight.length) } ?? World.center(recorded.tile)
         if recorded.ceremony == .ribbon { aim = World.center(3) }
         if recorded.ceremony == .firstStar { aim = min(1,aim+0.032+7/Double(max(320,width))) }
         if recorded.ceremony == .grid {
@@ -64,6 +64,20 @@ public struct Retelling: Sendable {
         local.showMoon = moon
         local.weather = viewed.weather
         local.trainTime = local.time
+        if let story = viewed.listening {
+            local.showSun = false
+            local.showMoon = false
+            local.weather = story.ending == nil ? .rain : .clear
+            if !reduced && (story.phase == .escort || story.phase == .dawn) {
+                // Replay a short walk entirely inside the same crop. Treat
+                // the end of the clip as a hold, never a live game command.
+                let top = story.phase == .dawn ? 190 : min(22,27_000/max(320,width))
+                let step = min(Double(top),second*5)
+                for _ in 0..<Int(step) { viewed.stepRadio() }
+                local.radioFraction = step-Double(Int(step))
+            }
+            return (viewed,local)
+        }
         if let activePair {
             let phase = local.time.truncatingRemainder(dividingBy:MeetingFrame.duration)
             local.meeting = MeetingFrame(activePair,age:phase,wind:entry?.changed == true)

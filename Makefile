@@ -7,10 +7,10 @@ BIN = $(shell swift build -c $(CONFIG) --show-bin-path)
 CHECK = "$(BIN)/PixelCheck"
 APP = build/一寸文明.app
 UNIVERSAL = --arch arm64 --arch x86_64 --scratch-path .build/Universal
-DIAGNOSTICS = smoke stress weather effects preview screening profile contrast lens guide journey soak standard calamities
+DIAGNOSTICS = smoke stress weather effects preview screening profile contrast lens guide journey soak standard calamities radio radio-lens
 
-.PHONY: app run lab compile test unit sweep epochs storms homelands gallery bench compare icon project check-project verify \
-        ownership launch-check universal release film stories media highlights report source dmg dmg-existing check-dmg sign-update check-update check-live-update check-saves $(DIAGNOSTICS)
+.PHONY: app run lab compile test unit sweep epochs storms homelands signals gallery bench compare icon project check-project verify \
+        ownership launch-check universal release film stories last-light media highlights report source dmg dmg-existing check-dmg sign-update check-update check-live-update check-saves check-radio $(DIAGNOSTICS)
 
 app: compile
 	bash Scripts/package.sh $(CONFIG)
@@ -42,6 +42,9 @@ storms:
 homelands: compile
 	"$(BIN)/StormCheck" --homelands "$(COUNT)" "$(START)" "$(JOBS)"
 
+signals: compile
+	"$(BIN)/StormCheck" --radio "$(COUNT)" "$(START)" "$(JOBS)"
+
 gallery: compile
 	$(CHECK) --gallery build/Gallery
 
@@ -54,6 +57,9 @@ media: gallery preview highlights
 film: compile
 	$(CHECK) --film
 
+last-light: compile
+	$(CHECK) --last-light
+
 stories: compile
 	$(CHECK) --stories
 
@@ -62,6 +68,9 @@ bench: compile
 
 compare: compile
 	$(CHECK) --compare 4320
+
+check-radio: app
+	bash Scripts/check-radio.sh
 
 check-saves:
 	mkdir -p .build
@@ -91,7 +100,7 @@ ownership: app
 $(DIAGNOSTICS): app
 	bash Scripts/diagnose.sh $@
 
-verify: check-project test unit sweep epochs storms homelands gallery screening preview effects ownership launch-check
+verify: check-project test unit sweep epochs storms homelands signals gallery screening preview effects ownership launch-check
 
 source:
 	python3 Scripts/source.py

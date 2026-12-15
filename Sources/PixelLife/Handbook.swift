@@ -3,11 +3,12 @@ import PixelArt
 import WorldCore
 
 enum HandbookChapter: Int, CaseIterable {
-    case arrival, spells, memory, desktop, cinema, homeland
-    var label: String { ["第一次来","施法与互市","前世今生","桌面陪伴","留影与放映","河湾风土"][rawValue] }
+    case arrival, spells, memory, desktop, cinema, homeland, receiver
+    var label: String { ["第一次来","施法与互市","前世今生","桌面陪伴","留影与放映","河湾风土","末日来电"][rawValue] }
 
     var title: String {
         switch self {
+        case .receiver: "北门还有一盏灯"
         case .homeland: "一座新家，一种风土"
         case .arrival: "沿着羊铃声走一程"
         case .spells: "第一场雨，落在哪里？"
@@ -19,6 +20,7 @@ enum HandbookChapter: Int, CaseIterable {
 
     var caption: String {
         switch self {
+        case .receiver: "一位守夜人、一只狗，三处未熄的信号。"
         case .homeland: "屋檐变了，老手稿里的日子还在。"
         case .arrival: "六个人，两只羊，一条向东的河。"
         case .spells: "改变一块土地，等他们自己做决定。"
@@ -30,7 +32,7 @@ enum HandbookChapter: Int, CaseIterable {
 }
 
 enum HandbookLink: CaseIterable {
-    case tour, flock, workshop, pasture, riverside, market, customs, magic, family, bell, relic, screen, clocks, sound, duet, encounter, plays, search, region, gathering
+    case tour, flock, workshop, pasture, riverside, market, customs, magic, family, bell, relic, screen, clocks, sound, duet, encounter, plays, search, region, gathering, radioHistory
 }
 
 @MainActor
@@ -90,6 +92,9 @@ extension Host {
         case .encounter: openMeetings(.ferry)
         case .plays: openScreening()
         case .search: choosePage(.journal)
+        case .radioHistory:
+            choosePage(.journal)
+            if let entry = world.journal.last(where:{ $0.radio != nil }) { showEntry(entry) }
         case .duet:
             if canSing { startDuet() }
             else { choosePage(.watch); frameTile(ValleySong.tile) }
@@ -105,9 +110,18 @@ struct Handbook: View {
     private var chapter: HandbookChapter { host.handbookChapter }
     private var world: World { host.world }
 
-    /// Small examples from the same 40-pixel renderer as the desktop. Cache
-    /// the illustrations so reading a page costs no ongoing redraw of its town.
+    /// Cache native scenes so a handbook page has no running simulation.
     private static let illustrations: [CGImage] = HandbookChapter.allCases.map { page in
+        if page == .receiver {
+            var bay = World(seed:1206,homeland:.jiangnan)
+            bay.radio(.connect)
+            var camera = LastLightCinema()
+            var inset = Raster(width:148,height:45)
+            if let place = bay.listening {
+                inset.stamp(camera.frame(place,time:2.4),x:-139,y:-7)
+            }
+            return inset.image()
+        }
         let era: Era = [.camp,.village,.electric,.orbital,.kingdom,.kingdom][page.rawValue]
         let tile = [7,8,14,21,World.fordTile,4][page.rawValue]
         let view = Viewport(artWidth:1032,sky:0)
@@ -154,6 +168,10 @@ struct Handbook: View {
                 row("先跟着镜头走","默认 1×，每 90 秒过一天。想快看六代文明，可以选「十分钟漫游」。手动拖动画面就能接过镜头。","自动取景",.tour)
                 row("认识一只羊","点居民、羊、牧羊犬或飞鸟，镜头就跟着它走。点小地图换个地方，也可以等铁路通车后直接随车。","找领头羊",.flock)
                 row(world.era < .steam ? "他们什么时候能造出火车？" : "蒸汽机是怎么造出来的？","工坊里能看研究条件、还差多少工时，以及哪天学会了哪门手艺。口粮告急或需要救火时，工匠得先去帮忙。","去工坊",.workshop)
+            case .receiver:
+                row("先听听是谁","电网瘫痪、太阳风暴或 AI 失控后，菜单栏可能收到求救信号。平时也可以点窗口上方的电台，或按 ⌘R 接听。河湾会停在这一刻。","风土与变迁",.region)
+                row("跟着牧羊犬走","到北门选一站。到站后，把指针拖进亮区，稍等就能读到留言，带走一件信物。即使错过，牧羊犬也能找到人。","声音设置",.sound)
+                row("把人带回北门","关窗后队伍仍在 Dock 上行走。点「返回河湾」保存进度，重接来电继续。八个人到齐后，用最后一度电点灯或发报，还能存为短片。","翻编年史",.radioHistory)
             case .homeland:
                 row("从「"+world.homeland.locality+"」出发","每一纪都会换一种风土。喜欢眼前的房子，就到「风土与变迁」里固定。点近景里的地名，和居民一起"+world.homeland.gathering+"。","去河岸",.gathering)
                 row("哪一天会有风波？","随时可能收到预警，快进也会减速。1× 下有 25 秒可从菜单栏或近景救援，0.5× 下有 50 秒。想安心看风景，可选「平静岁月」。","风土与变迁",.region)

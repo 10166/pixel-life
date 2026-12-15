@@ -19,30 +19,57 @@ final class FilmExport: ObservableObject {
 
     func choose(_ edition: Screening) {
         guard !running, !edition.story.pages.isEmpty else { return }
+        if let url = destination(for:"苇湾-" + edition.story.act.name) {
+            start(edition,to:url)
+        }
+    }
+
+    func choose(_ signal: LastLight) {
+        guard !running, let ending = signal.ending else { return }
+        if let url = destination(for:"余灯-" + signal.region.locality + "-" + ending.rawValue) {
+            start(signal,to:url)
+        }
+    }
+
+    private func destination(for name: String) -> URL? {
         let save = NSSavePanel()
         save.allowedContentTypes = [.mpeg4Movie]
-        save.nameFieldStringValue = "苇湾-" + edition.story.act.name + ".mp4"
+        save.nameFieldStringValue = name + ".mp4"
         save.title = "保存河湾短片"
-        save.message = "按这些日期的记录绘制，配上游戏乐声。不会录制桌面、麦克风或正在播放的音乐。"
+        save.message = "按这次经历重新绘制，配上游戏乐声。不会录制桌面、麦克风或正在播放的音乐。"
         save.prompt = "保存短片"
-        guard save.runModal() == .OK,let url = save.url else { return }
-        start(edition,to:url)
+        return save.runModal() == .OK ? save.url : nil
     }
 
     func start(_ edition: Screening,to destination: URL) {
         guard !running,!edition.story.pages.isEmpty else { return }
+        let story = edition.story
+        let archive = edition.archive
+        start(story.act.name,to:destination) { update in
+            try await FilmEncoder.write(to:destination,make:{ RiverFilm(story,archive:archive) },progress:update)
+        }
+    }
+
+    func start(_ signal: LastLight,to destination: URL) {
+        guard !running, let film = LastLightFilm(signal) else { return }
+        start("余灯",to:destination) { update in
+            try await FilmEncoder.write(to:destination,make:{ film },progress:update)
+        }
+    }
+
+    private typealias Render = @Sendable (@Sendable (Double) -> Void) async throws -> FilmReport
+
+    private func start(_ name: String, to destination: URL, render: @escaping Render) {
         let token = UUID()
         job = token
-        title = edition.story.act.name
+        title = name
         saved = nil
         problem = nil
         percent = 0
-        let story = edition.story
-        let archive = edition.archive
         let owner = self
         task = Task.detached(priority:.utility) {
             do {
-                _ = try await FilmEncoder.write(to:destination,make:{ RiverFilm(story,archive:archive) }) { fraction in
+                _ = try await render { fraction in
                     let guess = Int(fraction*100)
                     Task { @MainActor in
                         guard owner.job == token,let old = owner.percent,old >= 0,guess>old else { return }
@@ -81,7 +108,9 @@ final class FilmExport: ObservableObject {
 
 struct FilmExportButton: View {
     @ObservedObject var export: FilmExport
-    let edition: Screening
+    var edition: Screening?
+    var rescue: LastLight?
+    private var textInk: Color { rescue == nil ? .script : Color(hex:0xffefce) }
     var body: some View {
         if let progress = export.percent {
             HStack(spacing:4) {
@@ -91,7 +120,7 @@ struct FilmExportButton: View {
                     Image(systemName:"xmark.circle.fill").frame(width:21,height:21)
                 }.buttonStyle(.plain).disabled(progress<0)
                     .accessibilityLabel("取消保存短片")
-            }.foregroundStyle(Color.script).help("正在保存《" + export.title + "》")
+            }.foregroundStyle(textInk).help("正在保存《" + export.title + "》")
         } else if let error = export.problem {
             Button { export.clear() } label: {
                 Label("未保存",systemImage:"exclamationmark.triangle")
@@ -108,10 +137,15 @@ struct FilmExportButton: View {
                     .help("在访达中显示《" + export.title + "》")
                 Button { export.clear() } label: {
                     Image(systemName:"xmark").font(.system(size:10)).frame(width:18,height:22)
-                }.buttonStyle(.plain).foregroundStyle(Color.softPen)
+                }.buttonStyle(.plain).foregroundStyle(textInk)
                     .accessibilityLabel("关闭提示")
             }
-        } else if edition.page != nil {
+        } else if let signal = rescue, signal.ending != nil {
+            Button { export.choose(signal) } label: {
+                Label("存为短片",systemImage:"film")
+            }.buttonStyle(FlatButton(ink:textInk,paper:Color(hex:0x223a37),x:9))
+                .help("把这次搜救的路线、留言和结局存为 38 秒的本地 MP4，含游戏配乐")
+        } else if let edition, edition.page != nil {
             Button { export.choose(edition) } label: {
                 Label("存为短片",systemImage:"film")
             }.buttonStyle(FlatButton(ink:.script,border:.rule,x:9))

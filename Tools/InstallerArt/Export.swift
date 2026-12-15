@@ -35,9 +35,11 @@ enum InstallerArt {
         var art = Raster(width:380,height:240)
         art.dawnSky(frame:frame)
         art.coast()
+        art.northGate()
         art.viaduct(frame)
         art.life(frame)
         art.water(frame)
+        art.eaves()
         art.caption()
         art.path(frame)
         return art
@@ -94,6 +96,8 @@ enum InstallerArt {
             let gallery = cwd.appendingPathComponent("build/Gallery",isDirectory:true)
             try FileManager.default.createDirectory(at:gallery,withIntermediateDirectories:true)
             try festivities(at:gallery)
+            try longWalk(at:gallery)
+            try rescueBays(at:gallery)
             return
         }
         let output = cwd.appendingPathComponent(".build/Installer",isDirectory:true)

@@ -42,7 +42,7 @@ struct InstallAnimation {
         file.chunk("acTL",animation)
     }
 
-    mutating func add(_ image: CGImage, delay: Double) throws {
+    mutating func add(_ image: CGImage, delay: Double, sparse: Bool = false) throws {
         var current = [UInt32](repeating:0,count:w*h)
         try current.withUnsafeMutableBytes { buffer in
             guard let context = CGContext(data:buffer.baseAddress,width:w,height:h,bitsPerComponent:8,bytesPerRow:w*4,
@@ -67,10 +67,18 @@ struct InstallAnimation {
         for n in [x1-x0,y1-y0,x0,y0] { control.number(UInt32(n)) }
         control.number(UInt16((delay*1000).rounded()))
         control.number(UInt16(1000))
-        control.append(contentsOf:[0,0])
+        // A rain scene changes only a few pixels across the full width.
+        // Use APNG OVER for those frames and keep unchanged pixels clear.
+        // With opaque input, this is pixel-identical to replacing the frame.
+        let over = !first && sparse && current.allSatisfy { ($0 >> 24) == 255 }
+        control.append(contentsOf:[0,over ? 1 : 0])
         file.chunk("fcTL",control)
+        var patch = current
+        if over {
+            for i in patch.indices where patch[i] == previous[i] { patch[i] = 0 }
+        }
         var scan = Data()
-        current.withUnsafeBytes { bytes in
+        patch.withUnsafeBytes { bytes in
             for row in y0..<y1 {
                 scan.append(0)
                 scan.append(contentsOf:bytes[((row*w+x0)*4)..<((row*w+x1)*4)])

@@ -223,6 +223,7 @@ extension World {
             return
         }
         if result == .extinction { extinguish(at:tile,from:kind,cause:cause); return }
+        if kind.opensFrequency { intercept(kind) }
         let loss = min(result.lost,era.rawValue)
         food = max(people.count*2,food*2/3)
         if kind == .fire { tiles[tile].fire = 42 }

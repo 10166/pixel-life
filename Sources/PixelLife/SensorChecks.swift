@@ -170,7 +170,12 @@ extension DesktopChecks {
             let clip = try AVAudioPlayer(data:Score.spell(spell))
             try check(clip.duration > 0.1,"spell sound \(spell)")
         }
-        report("PASS windows, signed gusts, roof union, local rain shadow, CPU wrap and decay, music onset, 24 native audio clips")
+        for reply in [false,true] {
+            let clip = try AVAudioPlayer(data:Score.radio(reply:reply))
+            try check(clip.numberOfChannels == 1 && !clip.isPlaying &&
+                      abs(clip.duration-(reply ? 1.55 : 1.82)) < 0.001,"radio exchange")
+        }
+        report("PASS windows, signed gusts, roof union, local rain shadow, CPU wrap and decay, music onset, 26 native audio clips")
 
         var time = Date(timeIntervalSince1970:79_200)
         let api = MockWeather()

@@ -85,6 +85,7 @@ extension World {
     /// Input is serialized by the host. Inputs never depend on the system clock
     /// inside the simulation, including the explicit duration of a destructive cast.
     public mutating func perform(_ cast: Cast) {
+        guard listening == nil else { return }
         let id = cast.end
         let name = tiles[id].name
         if disaster != nil && ![.grow, .rain, .wind].contains(cast.spell) { return }

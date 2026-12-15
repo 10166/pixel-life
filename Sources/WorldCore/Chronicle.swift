@@ -60,6 +60,8 @@ public struct Entry: Identifiable, Codable, Equatable, Sendable {
     public let homeland: Homeland?
     public let calamity: Calamity?
     public let consequence: Consequence?
+    /// Retain the small rescue log even if its full keyframe is evicted.
+    public let radio: LastLight?
 
     var naming: Custom? {
         if let placeCustom { return placeCustom }
@@ -207,7 +209,7 @@ extension World {
                              frameID: frame?.id, weather: weather, changed:changed, cast:cast, ceremony:ceremony,
                              project:project,route:route,placeName:tiles[tile].name,inOrbit:hasLaunched,
                              placeCustom:placeCustom,meeting:meeting,song:song,homeland:homeland,
-                             calamity:calamity,consequence:consequence))
+                             calamity:calamity,consequence:consequence,radio:listening))
         if journal.count > 512 { pruneJournal() }
         return nextID
     }
@@ -285,6 +287,8 @@ extension World {
         if let frame = memories.first(where: { $0.id == entry.frameID }) {
             var value = frame.scene()
             if let oldStyle = entry.homeland { value.fixedHomeland = oldStyle }
+            value.lastLight = entry.radio
+            if entry.radio != nil { value.nextID = entry.id }
             value.weather = entry.weather
             value.tick = entry.tick
             value.dawn = max(0, entry.tick - (entry.day - 1) * Self.ticksPerDay)
@@ -296,6 +300,8 @@ extension World {
         // Old entries can outlive their exact keyframe. Reconstruct a diorama of
         // the correct time, with no machinery from the current era.
         var w = World.showcase(entry.era, seed:seed, route:entry.route == .pasture ? .pasture : .fields)
+        w.lastLight = entry.radio
+        if entry.radio != nil { w.nextID = max(w.nextID,entry.id) }
         w.weather = entry.weather
         w.epoch = entry.epoch
         w.fixedHomeland = entry.homeland

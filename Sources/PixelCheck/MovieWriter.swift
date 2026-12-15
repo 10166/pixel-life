@@ -64,3 +64,25 @@ func writeStories(_ path: String) async throws {
         print("\(result.summary) · \(act.name) · \(story.pages.count) scenes")
     }
 }
+
+func writeLastLight(_ path: String) async throws {
+    let destination = URL(fileURLWithPath:path)
+    try FileManager.default.createDirectory(at:destination.deletingLastPathComponent(),withIntermediateDirectories:true)
+    var w = World(seed:1206,homeland:.jiangnan)
+    w.radio(.connect)
+    for _ in 0..<1_800 {
+        guard let live = w.listening else { throw CheckFailure(text:"Lost receiver") }
+        if live.phase == .searching { w.radio(.tune(live.frequency)) }
+        if live.phase == .decision { break }
+        w.stepRadio()
+    }
+    guard w.radio(.finish(.passage)), let story = w.listening, let film = LastLightFilm(story) else {
+        throw CheckFailure(text:"Lost the last ferry")
+    }
+    let original = w
+    let stills = URL(fileURLWithPath:".build/LastLight",isDirectory:true)
+    let report = try await FilmEncoder.write(to:destination,stills:stills,make:{ film })
+    try check(report.frames == 38*24 && w == original,"The rescue film changed its world")
+    print(report.summary)
+    print("Film · \(path)")
+}

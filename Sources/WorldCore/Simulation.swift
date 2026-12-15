@@ -37,6 +37,7 @@ public enum MomentaryPace: Int, Sendable {
 extension World {
     public mutating func step(commands: [Cast] = [], override weatherOverride: Weather? = nil,
                               allowLaunch: Bool = true, crises: CrisisRate? = nil) {
+        if listening != nil { stepRadio(); return }
         for command in commands { perform(command) }
         tick += 1
         let newDay = (tick - dawn).isMultiple(of: Self.ticksPerDay)
@@ -78,7 +79,7 @@ extension World {
     /// Desktop sleep and offline development do not advance animations or real weather.
     /// Skip at most two standard hours and wait at the launchpad for the player's return.
     @discardableResult public mutating func offline(seconds: Double) -> Int {
-        guard seconds.isFinite && seconds > 0 else { return 0 }
+        guard listening == nil, seconds.isFinite && seconds > 0 else { return 0 }
         let limit = Int(min(7200, seconds) * 5)
         let start = tick
         for _ in 0..<limit {
@@ -104,6 +105,23 @@ public struct Driver: Sendable {
         outgoing = nil
         beforeCrisis = nil
         guard elapsed > 0, elapsed.isFinite, budget>0, momentary != .hold else { return 0 }
+        if let signal = world.listening {
+            guard !signal.paused else { return 0 }
+            // The expedition has its own speed. Even a 96× world cannot
+            // skip the arrival, tuning window, or the final decision.
+            let fast = signal.fast && signal.phase != .searching
+            pending += min(0.5,elapsed) * (fast ? 20 : 5)
+            let count = min(Int(pending),budget)
+            pending -= Double(count)
+            for i in 0..<count {
+                world.stepRadio()
+                if world.listening?.phase != signal.phase {
+                    pending = 0
+                    return i+1
+                }
+            }
+            return count
+        }
         let normal = pace.multiplier(world)
         let warned = world.threat?.sheltered == false && crises != nil && crises != .peaceful
         // The one-shot 96× drag must not skip the write barrier by creating

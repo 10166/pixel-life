@@ -21,6 +21,41 @@
 
 美术对照图采用实色衬底便于看清轮廓。常驻层的天空是透明像素。`make gallery` 另生成 18 张透明原图，位于 `build/Gallery/matrix`。`make preview` 在 `build/Preview` 保存原生界面和明信片。诊断只采集游戏自己的视图。
 
+## 1.2 · 余灯
+
+![搜救队走过北门的钟楼和积水的末班车](media/LastLight.png)
+
+[电台操作](media/SignalGuide.png) · [来电](media/DistressCall.png) · [避难所](media/Shelter.png) · [寻找信号](media/Tuning.png) · [返程](media/Escort.png) · [最后一度电](media/LastCharge.png) · [沿河点灯](media/LitWindows.png) · [向海发报](media/RescueBoat.png) · [清晨明信片](media/DawnCard.png) · [三地与桌面比例](media/LastLightBays.png)
+
+**从灾变到重启。** 用种子 79 让 AI 失控自然结算，航天时代倒退至电气都市，第 1,530 步收到呼救。用发行包的可执行文件接听，在搜救第 104 步正常退出。重启后打开近景，队伍继续找人，至第 1,727 步已接回六人，连同原有两人共八人在北门等待决定。期间河湾停在第 1,530 步。第三次启动返回河湾，5 秒后河湾走到第 1,555 步。逐步重演并比对两套时钟、存档和记录。
+
+**并行复验。** 五批合计 50,000 个种子，含地域副本和对照共 80,000 个世界，耗时 10 分 58 秒。前四批沿用下方 1.1 的种子，平静岁月入轨中位数仍是第 366 日。风波组的 101,122 次事件、三地组的 101,192 组事件和 10,000 次跨纪回信均与 1.1 对应结果相符。
+
+第五批从种子 40,000 到 49,999，每局另留一个未接听的对照。六个时代、三地、六种搜救顺序、八种收听结果和两个结局的 1,728 种组合全部覆盖。每局从七个阶段中选一处断开、存读再接通，包括调频尚未完成时。1,656 局自动出发。共听到 15,072 段留言，4,928 局沿河点灯，5,072 局向海发报。挂断后及再走一个游戏日后逐项核对居民、经济、地形、随机序列等状态，均与对照相符。
+
+### 发行包的搜救开销
+
+两次均用种子 1206，以 1× 自动搜救，主世界从第 0 步开始。定时采样与最终读数使用进程 RSS。CPU 百分之百代表占满一个核心。最慢帧包含界面和存档工作。回放使用独立编译的 WorldCore，比对实际持久化的状态。
+
+| 显示方式 | 实时 | 帧数 | 平均 CPU | 采样峰值 RSS | 最慢一帧 | 回放结果 |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| 仅桌面 | 345.00 秒 | 5,176 | 0.40% | 66.1 MiB | 2.80 ms | 第 1,722 步，八人到齐 |
+| 桌面和近景 | 345.06 秒 | 8,281 | 2.70% | 118.0 MiB | 13.76 ms | 第 1,723 步，八人到齐 |
+
+**界面和回归。** 独立目录重建通过 35 组命令行检查、13 组 60 项 Swift 测试、180 组 Dock 布局、63 个手册入口、69 张原生视图取景、54 帧 Metal 对照和 66 帧 SpriteKit 特效检查。一次穿越六代的实机加速漫游在 590.43 秒时完成卫星入轨、陨星和八人新生。锁屏期间没有测真人鼠标与 Dock 的接缝。
+
+**影片与安装。** [搜救短片](https://github.com/10166/pixel-life/releases/download/v1.2/Pixel-Life-1.2-LastLight.mp4)为 1,536 × 864，24 帧每秒，解码 912 帧、912,000 个声音采样。另测中断时保留原文件。DMG 只读挂载，复验 760 × 480 pt 的 Finder 窗口、1× 和 2× 背景、两枚图标、应用程序链接、包内文件和拷出启动。安装盘与应用采用临时签名，未经 Apple 公证，本机 Gatekeeper 分发检查拒绝。应用内更新的 Ed25519 签名另行校验。
+
+### 1.2 正式包
+
+| [下载与发行说明](https://github.com/10166/pixel-life/releases/tag/v1.2) | SHA-256 |
+| --- | --- |
+| 安装盘 | `c4e2d6f20303ca5c662ad6f32428a9a563b246b1a370d13b4aa268db32343592` |
+| 更新 ZIP | `4c5b56354679c75cb94f2ad6d55159edb15c6a7111ae026890bcc635b3f09132` |
+| 应用可执行文件 | `ef8c9f6d9ad697ed3ecd4be0f93ac62368bb39c643f26589ca9a6c321bc9b9e9` |
+| 应用内签名清单 | `d9887241144d47a19419eddfbc87b03e512a958603771785fa9e52beeffe482c` |
+| 余灯短片 | `1d8803ee31096c6ee542ee1231a8a1fcf92242312e9e7b42117ca52e58c63929` |
+
 ## 1.1.1 · 风波来时，留住前一刻
 
 - `make verify` 在独立目录通过 35 组命令行回归、12 组 52 项 Swift Testing、180 组 Dock 几何、54 帧 Metal 对照、66 帧 SpriteKit 特效、61 次界面取景与 4,320 帧复用对照。另测了锁屏时的窗口布局、100 次落雷和联网天气。
@@ -265,7 +300,9 @@ make verify
 make sweep COUNT=10000
 make epochs COUNT=10000 START=10000 JOBS=6
 make storms COUNT=10000 START=20000 JOBS=5
-make homelands COUNT=10000 START=30000 JOBS=9
+make homelands COUNT=10000 START=30000 JOBS=8
+make signals COUNT=10000 START=40000 JOBS=8
+make last-light
 make highlights
 make compare
 make check-saves
@@ -285,6 +322,9 @@ DURATION=240 bash Scripts/diagnose.sh lens
 SEED=1 DURATION=630 bash Scripts/diagnose.sh journey
 SEED=1206 DURATION=630 bash Scripts/diagnose.sh guide
 
+SEED=1206 DURATION=345 bash Scripts/diagnose.sh radio
+SEED=1206 DURATION=345 bash Scripts/diagnose.sh radio-lens
+bash Scripts/check-radio.sh
 SEED=79 DURATION=3605 bash Scripts/diagnose.sh calamities
 SEED=1206 DURATION=28805 bash Scripts/diagnose.sh soak
 SEED=1 DURATION=36005 bash Scripts/diagnose.sh standard

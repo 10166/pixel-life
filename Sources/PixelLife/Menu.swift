@@ -47,6 +47,11 @@ extension Host {
             button.toolTip = world.warningMessage
             button.setAccessibilityLabel(world.warningMessage ?? "河岸预警")
             button.image = NSImage(systemSymbolName:"exclamationmark.triangle.fill",accessibilityDescription:"河岸预警")
+        } else if world.incomingCall || world.listening != nil {
+            let title = world.radioTitle
+            button.toolTip = title
+            button.setAccessibilityLabel(title)
+            button.image = NSImage(systemSymbolName:"antenna.radiowaves.left.and.right",accessibilityDescription:title)
         } else if prefs.pause || prefs.hidden {
             button.image = NSImage(systemSymbolName:prefs.pause ? "pause.circle" : "eye.slash",accessibilityDescription:"一寸文明")
         } else {
@@ -94,6 +99,15 @@ extension Host {
     func menuNeedsUpdate(_ menu: NSMenu) {
         guard menu === self.menu else { return }
         menu.removeAllItems()
+        if let signal = world.listening {
+            radioMenu(signal)
+        } else {
+            valleyMenu()
+        }
+        sharedMenu()
+    }
+
+    private func valleyMenu() {
         let heading = NSMenuItem()
         let summary = MenuHeadline(era:world.era, title:world.title, region:world.homeland, epoch:world.epoch, day:world.day,
                                    population:world.people.count, forecast:weatherOverride ?? world.weather,
@@ -113,6 +127,14 @@ extension Host {
         }
         menu.addItem(.separator())
         menu.addItem(ActionItem("观察苇湾…","binoculars",key:"o") { [weak self] in self?.open(.watch) })
+        if canOpenRadio {
+            menu.addItem(ActionItem(world.radioTitle+"…","antenna.radiowaves.left.and.right",key:"r") {
+                [weak self] in self?.listenToRadio()
+            })
+            if world.incomingCall {
+                menu.addItem(ActionItem("暂不接听","bell.slash") { [weak self] in self?.sendRadio(.dismiss) })
+            }
+        }
         if pendingImpact == nil && world.disaster == nil && world.threat == nil && storeHealthy {
             menu.addItem(ActionItem(world.homeland.locality+" · "+world.homeland.gathering+"…",world.homeland.symbol) {
                 [weak self] in self?.inviteNeighbours()
@@ -153,6 +175,9 @@ extension Host {
                 self?.prefs.pause = false
             }
         })
+    }
+
+    private func sharedMenu() {
         if filmExport.running {
             menu.addItem(ActionItem("取消保存《" + filmExport.title + "》","film") { [weak self] in self?.filmExport.cancel() })
         }
@@ -174,7 +199,9 @@ extension Host {
         }
         screens.append(.separator())
         screens.append(ActionItem("贴合 Dock 上沿","dock.rectangle") { [weak self] in self?.fitDock() })
-        screens.append(ActionItem("试放与定位…","arrow.up.and.down") { [weak self] in self?.showTrial() })
+        if world.listening == nil {
+            screens.append(ActionItem("试放与定位…","arrow.up.and.down") { [weak self] in self?.showTrial() })
+        }
         submenu("显示器与高度",symbol:"display",items:screens)
         menu.addItem(ActionItem("风土与变迁…","mountain.2") { [weak self] in
             self?.preferencesPage = 7
@@ -212,6 +239,7 @@ extension Host {
     }
 
     func beginCast(_ spell: Spell) {
+        guard world.listening == nil else { return }
         inspector?.orderOut(nil)
         arm(spell)
     }

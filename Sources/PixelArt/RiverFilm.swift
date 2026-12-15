@@ -149,7 +149,7 @@ public struct RiverFilm: PixelMovie {
     }
 }
 
-private extension CGContext {
+extension CGContext {
     static func tone(_ c: Ink) -> CGColor {
         CGColor(srgbRed:Double(c >> 16 & 255)/255,green:Double(c >> 8 & 255)/255,
                 blue:Double(c & 255)/255,alpha:1)

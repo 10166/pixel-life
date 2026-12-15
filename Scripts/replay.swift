@@ -25,6 +25,13 @@ private func replay(_ folder: URL) throws -> String {
     let fixture = value("--fixture").flatMap(Int.init).flatMap { Era(rawValue:$0-1) }
     let population = value("--population").flatMap(Int.init)
     var expected = fixture.map { World.showcase($0,seed:seed,population:population) } ?? World(seed:seed)
+    if flags.contains("--radio") {
+        guard let scene = live.listening, scene.elapsed <= 1_000_000,
+              expected.radio(.connect) else { throw Difference(name,"no signal") }
+        for _ in 0..<scene.elapsed { expected.stepRadio() }
+        guard live == expected else { throw Difference(name,"rescue or primary world diverged") }
+        return "PASS \(name) · seed \(seed) · \(scene.elapsed) search ticks · \(scene.atHome) people · \(scene.phase.rawValue)"
+    }
     var events: [String] = []
     func reach(_ stop: Int) throws {
         guard expected.tick <= stop && stop <= live.tick else { throw Difference(name,"invalid step \(stop)") }

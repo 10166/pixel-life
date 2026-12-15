@@ -18,8 +18,8 @@ ROOT = Path(__file__).resolve().parent.parent
 BUILD = ROOT / "build"
 BINARY = BUILD / "一寸文明.app/Contents/MacOS/PixelLife"
 CHECKS = ROOT / ".build/Checks"
-KINDS = "smoke screening weather stress preview effects profile contrast lens guide journey soak standard calamities".split()
-RUNS = set("profile contrast lens guide journey soak standard calamities".split())
+KINDS = "smoke screening weather stress preview effects profile contrast lens guide journey soak standard calamities radio radio-lens".split()
+RUNS = set("profile contrast lens guide journey soak standard calamities radio radio-lens".split())
 INTERVAL = re.compile(
     r"(?P<utc>[\dTZ:-]+) cpu=(?P<cpu_pct>[\d.]+)% rss=(?P<rss_mib>[\d.]+)MiB "
     r"fps=(?P<fps>[\d.]+) render=(?P<render_ms>[\d.]+)ms max=(?P<max_ms>[\d.]+)ms "
@@ -82,6 +82,15 @@ def inspect_run(kind, folder):
                               for e in saved["journal"] if e["kind"] == "signal"]
         if float(elapsed)+0.11 < float(option("duration")):
             raise ValueError("short run")
+        if kind in ("radio","radio-lens"):
+            first, last, phase, count, lens = re.findall(
+                r"\[radio\] begin=(\d+) end=(\d+) phase=(\w+) rescued=(\d+) lens=(\w+) rendered=true",log)[-1]
+            rescue = saved["lastLight"]
+            if (int(first) != 0 or saved["tick"] != 0 or not rescue["connected"] or
+                    not rescue["automatic"] or rescue["elapsed"] != int(last) or rescue["phase"] != phase or
+                    (lens == "true") != (kind == "radio-lens")):
+                raise ValueError("invalid emergency campaign")
+            result.update(radio_steps=int(last),radio_phase=phase,at_shelter=int(count))
         if kind == "calamities":
             recorded = re.findall(r"\[crisis\] tick=(\d+) epoch=(\d+) area=(\w+) cause=(.+?) "
                                   r"outcome=(\S+) before=(\d+) after=(\d+) checkpoint=true", log)
@@ -132,7 +141,7 @@ def inspect_run(kind, folder):
             result["shots_to_rebirth"] = int(re.findall(r"PASS guide (\d+) shots",log)[0])
     elif kind == "preview":
         result["native_views"] = log.count("PAGE ")
-        if not all("PAGE "+page in log for page in ["河湾近景","少一拍的歌","编年史","工坊","第二次仰望"]):
+        if not all("PAGE "+page in log for page in ["河湾近景","少一拍的歌","编年史","工坊","第二次仰望","手册-末日来电","余灯-来电","余灯-调频","余灯-沿河点灯","余灯-向海发报"]):
             raise ValueError("missing views")
     elif kind == "effects":
         if "PASS SpriteKit" not in log:
@@ -141,6 +150,10 @@ def inspect_run(kind, folder):
     else:
         if "PASS desktop integration" not in log:
             raise ValueError("incomplete desktop checks")
+        if "PASS station, write failures" not in log:
+            raise ValueError("missing radio integration checks")
+        if kind == "screening" and "PASS native rescue film" not in log:
+            raise ValueError("missing rescue film")
         result["assertion_groups"] = log.count("PASS ")
         result["physical_input"] = "WindowServer" in log and "PASS real WindowServer hit tests" in log
         m = re.search(r"PASS 100 effects, visible panels=(\d+), RSS each 20 casts \(MiB\) (\[[0-9, ]+\])",log)
@@ -208,6 +221,10 @@ def main():
         for kind,minimum in [("soak",28800),("standard",36000)]:
             if report["results"][kind]["uptime_s"] < minimum:
                 parser.error(f"{kind} · 时长不足")
+        for key in ("radio","radio-lens"):
+            record = report["results"][key]
+            if record["radio_phase"] != "decision" or record["at_shelter"] != 8:
+                parser.error(f"{key} · 搜救尚未完成")
         dangers = report["results"]["calamities"]
         if (len(dangers["causes"]) != 8 or len(dangers["regions"]) != 3 or
                 not {"倒退一代","倒退两代","开启新纪","受损"}.issubset(dangers["consequences"])):

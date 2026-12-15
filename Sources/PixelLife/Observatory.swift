@@ -106,6 +106,7 @@ extension Host {
     }
 
     func choosePage(_ target: SectionID) {
+        if target != .watch && world.listening != nil && !sendRadio(.disconnect) { return }
         endDuet()
         reel.reset()
         if comparing { comparing = false }
@@ -176,6 +177,14 @@ struct Observatory: View {
     }
 
     var body: some View {
+        if let signal = host.world.listening {
+            LastLightPage(host:host,display:host.relayScreen,story:signal)
+        } else {
+            mainPage
+        }
+    }
+
+    var mainPage: some View {
         VStack(spacing:0) {
             HStack(spacing:0) {
                 Spacer().frame(width:82)
@@ -208,6 +217,14 @@ struct Observatory: View {
                 }
                 Spacer().frame(width:host.showTestMenu ? 5 : 14)
                 Rectangle().fill(Color.rule).frame(width:1,height:19)
+                if host.canOpenRadio {
+                    Button { host.listenToRadio() } label: {
+                        Image(systemName:"antenna.radiowaves.left.and.right")
+                            .font(.system(size:14,weight:.medium)).frame(width:17,height:16)
+                    }.buttonStyle(FlatButton(ink:host.world.incomingCall ? .tangerine : .script,x:7))
+                        .help(host.world.radioTitle+" · 接听来自断电后的求救信号")
+                        .accessibilityLabel(host.world.radioTitle)
+                }
                 Button { host.readHandbook() } label: {
                     Image(systemName:"questionmark.circle").font(.system(size:15)).frame(width:16,height:16)
                 }.buttonStyle(FlatButton(ink:.script,x:9))

@@ -489,7 +489,7 @@ extension DesktopChecks {
                 case .family: host.section == .journal && (scene.disaster != nil || host.album != nil)
                 case .bell: host.section == .legends && host.legendID == 0
                 case .relic: host.cabinetItem != nil && host.section == .legends
-                case .search: host.section == .journal && host.screening == nil
+                case .search,.radioHistory: host.section == .journal && host.screening == nil
                 case .plays: host.screening?.story.act == .rain && host.section == .journal
                 case .encounter: host.section == .legends && host.readingMeeting?.key == .ferry
                 case .duet: host.section == .watch && (scene.disaster != nil) == (host.duet == nil)
@@ -726,6 +726,82 @@ extension DesktopChecks {
         report("PASS native film job, one writer, independent game clock, cancellation and recovery")
     }
 
+    /// Use an offscreen inspector and a disposable bay. Exercise the actual
+    /// window delegate, writer and command guards without activating this app.
+    private func radioTests() async throws {
+        guard host.options.has("data") else { return }
+        let root = host.store.folder.appendingPathComponent("Relay-"+UUID().uuidString)
+        let fixture = Host(diagnosticsAt:root)
+        let disk = fixture.store, files = FileManager.default
+        try files.createDirectory(at:root,withIntermediateDirectories:true)
+        fixture.diagnosticsOnly = true
+        fixture.guideProbe = true
+        fixture.prefs.hidden = true
+        fixture.prefs.sound = false
+        fixture.prefs.firstRun = false
+        fixture.configureDesktop()
+        defer {
+            fixture.inspector?.close()
+            fixture.panel?.close()
+            fixture.writer.sync {}
+            try? files.removeItem(at:root)
+        }
+        let valley = World(seed:4930,homeland:.setouchi)
+        fixture.world = valley
+        try assertOK(fixture.persist(sync:true),"missing relay baseline")
+        let backup = disk.url(.backup)
+        try files.createDirectory(at:backup,withIntermediateDirectories:false)
+        try assertOK(!fixture.sendRadio(.connect) && fixture.world == valley && !fixture.saveProblem.isEmpty,
+                     "write failure opened a second clock")
+        try files.removeItem(at:backup)
+        fixture.listenToRadio()
+        try assertOK(fixture.inspector != nil && fixture.world.listening?.phase == .incoming &&
+                     fixture.saveProblem.isEmpty,"could not connect to receiver")
+        fixture.beginCast(.rain)
+        fixture.arm(.bolt)
+        try assertOK(fixture.targeting == nil && fixture.panel.ignoresMouseEvents,"radio caught a spell")
+        try assertOK(fixture.sendRadio(.answer) && fixture.sendRadio(.depart(.garden)),"first route")
+        fixture.inspector?.close()
+        fixture.radioTick(0.4,at:fixture.now)
+        try assertOK(fixture.inspector == nil && fixture.world.listening?.age == 2 &&
+                     fixture.world.tick == valley.tick && fixture.relayScreen.picture == nil,
+                     "closing the lens kept a canvas or stopped the party")
+        fixture.listenToRadio()
+        fixture.menuNeedsUpdate(fixture.menu)
+        try assertOK(fixture.menu.items.contains { $0.title == "返回河湾" } &&
+                     !fixture.menu.items.contains { $0.title == "施法" },"radio menu mixed the timelines")
+        let start = fixture.world
+        try files.removeItem(at:backup)
+        try files.createDirectory(at:backup,withIntermediateDirectories:false)
+        fixture.choosePage(.settings)
+        try assertOK(fixture.world == start && fixture.section == .watch && !fixture.saveProblem.isEmpty,
+                     "failed save let the player leave the rescue")
+        try files.removeItem(at:backup)
+        fixture.choosePage(.journal)
+        let parked = try disk.read(.current)
+        try assertOK(fixture.world.listening == nil && fixture.section == .journal &&
+                     parked.world == fixture.world && parked.world.lastLight?.age == 2,
+                     "leaving for the journal lost progress")
+        fixture.listenToRadio()
+        try assertOK(fixture.world == start && fixture.relayScreen.picture != nil,"return to rescue")
+        for _ in 0..<1_990 where fixture.world.listening?.phase != .decision { fixture.world.stepRadio() }
+        guard fixture.sendRadio(.finish(.lights)), let record = fixture.world.listening else { throw SaveFailure.invalid }
+        try assertOK(record.rescued == [.garden,.tram,.relay] && record.heard.isEmpty,"unexpected alternate route")
+        if host.options.has("film-check") {
+            let destination = root.appendingPathComponent("LastLight.mp4")
+            fixture.filmExport.start(record,to:destination)
+            guard let task = fixture.filmExport.task else { throw SaveFailure.invalid }
+            try assertOK(fixture.sendRadio(.restart) && fixture.sendRadio(.disconnect),"start another trip while encoding")
+            let active = fixture.world
+            await task.value
+            let bytes = try Data(contentsOf:destination)
+            try assertOK(bytes.count > 12_000 && fixture.filmExport.saved == destination && active == fixture.world,
+                         "lost the first ending during export")
+            report("PASS native rescue film, 38s, alternate path, game changed during export")
+        }
+        report("PASS station, write failures, closed lens, menu, paused river and resume")
+    }
+
     func desktopSuite() async throws {
         let before = NSScreen.screens.map(\.visibleFrame)
         let oldFront = NSWorkspace.shared.frontmostApplication?.processIdentifier
@@ -743,6 +819,7 @@ extension DesktopChecks {
         try checkpointTests()
         try historyTests()
         try await screeningTests()
+        try await radioTests()
         try hitTests()
         host.prefs.desktopOnly = true
         let original = host.sample

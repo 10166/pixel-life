@@ -11,6 +11,9 @@ case "$kind" in
   weather) args=(--smoke --weather-check);;
   effects) args=(--render-ui --fx-only --probe --fresh --duration 60);;
   preview) args=(--render-ui --all-pages --public-ui --probe --fresh --life-day "${DAY:-249}" --hour 14 --duration 60);;
+  radio|radio-lens)
+    args=(--profile --soak --probe --fresh --radio --public-ui --peaceful --interval 15 --duration "${DURATION:-345}")
+    if [[ "$kind" == radio-lens ]]; then args+=(--guide); fi;;
   profile) args=(--profile --soak --probe --fresh --pace 1 --fixture 5 --population 48 --interval 15 --duration "${DURATION:-120}");;
   lens) args=(--profile --soak --probe --fresh --guide --public-ui --pace 1 --fixture 5 --population 48 --interval 15 --duration "${DURATION:-180}");;
   guide) args=(--profile --soak --probe --fresh --journey --guide --public-ui --pace tour --interval 60 --duration "${DURATION:-630}");;
@@ -54,6 +57,7 @@ case "$kind" in
     cp -X "$run/files/UI/"[!._]*.png build/Preview/
     ;;
   guide) grep -q 'PASS first star and observer framed' "$run/runtime.log" && grep -q 'PASS guide' "$run/runtime.log" && grep -q 'PASS longevity' "$run/runtime.log";;
+  radio|radio-lens) grep -q "rendered=true" "$run/runtime.log" && grep -q 'PASS longevity' "$run/runtime.log";;
   profile|contrast|lens) grep -q 'PASS longevity' "$run/runtime.log";;
   calamities) grep -q 'checkpoint=true' "$run/runtime.log" && grep -q 'PASS longevity' "$run/runtime.log";;
   *) grep -q 'PASS 6 eras' "$run/runtime.log" && grep -q 'PASS longevity' "$run/runtime.log";;

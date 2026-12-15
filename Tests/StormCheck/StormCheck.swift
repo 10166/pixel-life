@@ -88,6 +88,11 @@ private func play(_ seed: UInt64) -> Verdict {
         let jobs = args.dropFirst(2).first ?? 0
         let slots = min(count,jobs>0 ? jobs : max(1,ProcessInfo.processInfo.activeProcessorCount-1))
         guard start<=Int.max-count else { exit(64) }
+        if CommandLine.arguments.contains("--radio") {
+            do { try await checkRadio(count:count,start:start,workers:slots) }
+            catch { print("FAIL",error); exit(1) }
+            return
+        }
         if CommandLine.arguments.contains("--homelands") {
             do { try await compareHomelands(count:count,start:start,workers:slots) }
             catch { print("FAIL",error); exit(1) }
