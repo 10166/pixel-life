@@ -10,7 +10,7 @@ UNIVERSAL = --arch arm64 --arch x86_64 --scratch-path .build/Universal
 DIAGNOSTICS = smoke stress weather effects preview screening profile contrast lens guide journey soak standard calamities radio radio-lens
 
 .PHONY: app run lab compile test unit sweep epochs storms homelands signals continuity gallery bench compare icon project check-project verify \
-        ownership launch-check universal release film stories last-light media highlights report source dmg dmg-existing check-dmg sign-update check-update check-live-update check-saves check-radio check-natural $(DIAGNOSTICS)
+        ownership launch-check universal release film stories last-light media highlights report source dmg dmg-existing check-dmg sign-update check-update check-live-update check-saves check-radio check-natural check-pace $(DIAGNOSTICS)
 
 app: compile
 	bash Scripts/package.sh $(CONFIG)
@@ -75,6 +75,13 @@ check-radio: app
 check-natural: app
 	python3 -B Scripts/check-natural.py
 
+check-pace: .build/check-pace
+	.build/check-pace
+
+.build/check-pace: Scripts/check-pace.swift $(wildcard Sources/WorldCore/[!._]*.swift) Makefile
+	mkdir -p .build
+	xcrun swiftc -O -whole-module-optimization -swift-version 6 -parse-as-library Sources/WorldCore/[!._]*.swift Scripts/check-pace.swift -o $@
+
 continuity:
 	mkdir -p .build
 	xcrun swiftc -O -whole-module-optimization -swift-version 6 -parse-as-library Sources/WorldCore/[!._]*.swift Scripts/check-continuity.swift -o .build/check-continuity
@@ -108,7 +115,7 @@ ownership: app
 $(DIAGNOSTICS): app
 	bash Scripts/diagnose.sh $@
 
-verify: check-project test unit sweep epochs storms homelands signals gallery screening preview effects ownership launch-check
+verify: check-project test unit sweep epochs storms homelands signals check-pace gallery screening preview effects ownership launch-check
 
 source:
 	python3 Scripts/source.py

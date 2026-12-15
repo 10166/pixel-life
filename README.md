@@ -150,6 +150,7 @@ make continuity COUNT=1024 START=50000 JOBS=8  # 调频中途存档，比较两�
 make radio                  # 原生 Dock 从停电到会合
 make radio-lens             # 展开观察窗，检验渲染与会合
 make check-radio            # AI 停电、跨进程继续、确认重建和口粮
+make check-pace             # 不等现实时间，以 1× 和 16× 从营地走到五次自然停电并逐日核对
 make check-natural          # 真实时钟约 4 小时，从六位居民开始，核对四次自然停电
 make calamities             # 约 90 分钟的原生应用灾变长测，逐次检查磁盘快照
 make compare                # 六时代逐一比较直接绘制和场景复用的 CPU 时间
