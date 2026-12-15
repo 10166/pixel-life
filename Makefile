@@ -9,7 +9,7 @@ APP = build/一寸文明.app
 UNIVERSAL = --arch arm64 --arch x86_64 --scratch-path .build/Universal
 DIAGNOSTICS = smoke stress weather effects preview screening profile contrast lens guide journey soak standard calamities radio radio-lens
 
-.PHONY: app run lab compile test unit sweep epochs storms homelands signals gallery bench compare icon project check-project verify \
+.PHONY: app run lab compile test unit sweep epochs storms homelands signals continuity gallery bench compare icon project check-project verify \
         ownership launch-check universal release film stories last-light media highlights report source dmg dmg-existing check-dmg sign-update check-update check-live-update check-saves check-radio $(DIAGNOSTICS)
 
 app: compile
@@ -71,6 +71,11 @@ compare: compile
 
 check-radio: app
 	bash Scripts/check-radio.sh
+
+continuity:
+	mkdir -p .build
+	xcrun swiftc -O -whole-module-optimization -swift-version 6 -parse-as-library Sources/WorldCore/[!._]*.swift Scripts/check-continuity.swift -o .build/check-continuity
+	.build/check-continuity "$(COUNT)" "$(START)" "$(JOBS)"
 
 check-saves:
 	mkdir -p .build

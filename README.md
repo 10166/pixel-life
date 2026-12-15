@@ -144,6 +144,7 @@ make epochs COUNT=10000 START=10000  # 并行快进两纪，核对存档、回�
 make storms COUNT=10000 START=20000  # 并行跑 600 日，检查灾变、救援、退化、重建和重生
 make homelands COUNT=10000 START=30000  # 每个种子跑三地，逐日对照进度和灾变
 make signals COUNT=10000 START=40000  # 1 万次搜救，另开 1 万个对照河湾
+make continuity COUNT=1024 START=50000 JOBS=8  # 调频一半挂断，跨纪接听，逐日对照 1,200 日
 make radio                  # 原生 Dock 搜救全程
 make radio-lens             # 展开观察窗，检验渲染与会合
 make check-radio            # AI 事件来电、跨进程继续、返回原文明
